@@ -22,7 +22,7 @@ const { chromium } = require("playwright");
   await role("button", "EN").click();
   assert.match(await page.locator("h1").innerText(), /Clear/);
 
-  for (const [width, height] of [[320, 568], [360, 640], [390, 700], [768, 1024], [1366, 650], [1920, 960]]) {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 700], [768, 1024], [1366, 650], [1536, 730], [1920, 960], [2560, 1300], [800, 600]]) {
     await page.setViewportSize({ width, height });
     for (const lang of ["ID", "EN"]) {
       await role("button", lang).click();

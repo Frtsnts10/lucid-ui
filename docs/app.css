@@ -300,6 +300,15 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .cmd > span { min-width: 0; overflow-x: auto; white-space: nowrap; }
 .cmd .lu-button { flex: none; }
 @media (max-width: 600px) { .cmd { font-size: 12px; gap: 8px; padding-left: 14px; } .top nav { order: 1; width: 100%; justify-content: space-around; margin: 0; } }
+/* Home hero grows with the screen; bounded by height too, so it never scrolls. */
+.home .hero h1 { font-size: clamp(32px, min(10vw, 12.5vh), 132px); margin: .2em 0; }
+.home .hero p { font-size: clamp(14px, min(4vw, 2.7vh), 23px); max-width: 30em; }
+.home .hero .lu-badge { font-size: clamp(12px, 1.8vh, 16px); padding-inline: 1em; }
+.home .hero a.lu-button { min-height: clamp(44px, 7.5vh, 62px); padding: 0 1.7em; font-size: clamp(14px, 2.3vh, 19px); }
+@media (min-width: 601px) {
+  .home .cmd { font-size: clamp(13px, 2.2vh, 18px); margin-top: clamp(20px, 3.5vh, 36px); padding: 6px 6px 6px 1.6em; }
+  .home .cmd .lu-button { min-height: clamp(36px, 6vh, 50px); padding: 0 1.3em; font-size: 1em; }
+}
 @media (max-width: 340px) { .cmd { font-size: 11px; } }
 @media (max-height: 620px) { .home .hero p { margin-bottom: 12px; font-size: 14px; } .home .cmd { margin-top: 10px; } }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
