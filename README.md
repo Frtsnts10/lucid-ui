@@ -4,11 +4,11 @@
 
 <p align="center">Glass-style UI components for Next.js: light and dark, no UI library beyond React.</p>
 
-<p align="center"><a href="https://lucid-ui-beta.vercel.app">Website</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://lucid-ui-beta.vercel.app">Website</a> · <a href="https://lucid-ui-beta.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 - 40+ components with frosted glass blur
 - Light and dark follow the device setting
-- Theme the accent color per project with CSS variables
+- Theme each project: color, corners, density, font and blur
 - Works with React 18 or later
 
 ## Requirements
@@ -73,7 +73,9 @@ export default function Page() {
 | Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip` |
 | Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress` |
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
+| Theme | `ThemeToggle`, `useThemeMode`, `makeTheme`, `themeScript` |
 | Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List` |
+| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
 
 Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
 
@@ -117,7 +119,6 @@ The pack's own icons, drawn on a 24px grid. They follow the text colour.
 `iconNames` lists them all; the website's Icons page lets you search and copy them.
 
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
-| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
 
 The website's Components page has a live demo and code for each one. TypeScript types list all props.
 
@@ -125,7 +126,7 @@ Built-in labels (such as the calendar's previous-month button) are English and c
 
 ## Theming per project
 
-In `globals.css`, imported after `lucid-ui/styles.css`:
+Use `makeTheme` above, or set the variables yourself in `globals.css`, imported after `lucid-ui/styles.css`:
 
 ```css
 :root:root { --lucid-accent: #ffae93; --lucid-accent-2: #ffcf8a; --lucid-on-accent: #14162a; }
