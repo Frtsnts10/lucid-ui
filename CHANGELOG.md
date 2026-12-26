@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 - 2026-12-26
+
+### Ditambah
+
+- 205 icon baru, total 276
+- 3 gaya gambar tangan untuk semua icon: doodle, sketch, dan marker
+
 ## 0.12.0 - 2026-12-26
 
 ### Ditambah
