@@ -160,6 +160,9 @@ const { chromium } = require("playwright");
     assert.notEqual(await mark.evaluate((e) => getComputedStyle(e).transform), before, `${name} highlight moves`);
   }
 
+  const [due, birth] = await Promise.all([/Due date/, /Birth date/].map((name) => card("DatePicker").getByRole("button", { name }).boundingBox()));
+  assert.ok(birth.y - (due.y + due.height) >= 8, "stacked fields have a gap");
+
   const city = card("Select").getByRole("combobox", { name: "City" });
   const native = card("Select").locator("select");
   await city.click();

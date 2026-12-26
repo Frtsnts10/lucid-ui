@@ -445,6 +445,8 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .icon-grid button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 84px; padding: 8px; border-radius: 18px; cursor: pointer; font: inherit; overflow-wrap: anywhere; transition: transform .2s; }
 .icon-grid button:hover { transform: translateY(-2px); }
 .icon-grid button:active { transform: scale(.94); }
+/* Controls stacked inside a demo card need air between them. */
+.appear .lu-card:not(.lu-stat) > * + * { margin-top: 10px; }
 /* Motion: transform and opacity only, so it stays smooth. */
 .page { animation: enter .35s cubic-bezier(.2, .8, .2, 1) backwards; }
 .home .page { flex: 1; display: flex; flex-direction: column; }
