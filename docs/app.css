@@ -424,7 +424,7 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .cmd { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-top: 20px; padding: 4px 4px 4px 18px; border-radius: 99px; font: 13px ui-monospace, monospace; }
 .cmd > span { min-width: 0; overflow-x: auto; white-space: nowrap; }
 .cmd .lu-button { flex: none; }
-@media (max-width: 600px) { .cmd { font-size: 12px; gap: 8px; padding-left: 14px; } .top nav { order: 1; width: 100%; justify-content: space-around; margin: 0; } }
+@media (max-width: 600px) { .cmd { font-size: 12px; gap: 8px; padding-left: 14px; } .top nav { order: 1; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 0; margin: 0; } }
 /* Home hero grows with the screen; bounded by height too, so it never scrolls. */
 .home .hero h1 { font-size: clamp(32px, min(10vw, 12.5vh), 132px); margin: .2em 0; }
 .home .hero p { font-size: clamp(14px, min(4vw, 2.7vh), 23px); max-width: 30em; }
