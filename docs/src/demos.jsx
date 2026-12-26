@@ -4,6 +4,7 @@ import {
   CircularProgress, Combobox, ConfirmDialog, Countdown, CurrencyInput, DatePicker, DateRangePicker, List, MultiSelect, StatCard, TimePicker, EmptyState, Icon, IconButton, Input, Menu, Modal, Navbar,
   OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar, Skeleton, Slider, Spinner, Stepper, Steps,
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
+  BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
 } from "velune-ui";
 
 // @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
@@ -444,6 +445,157 @@ export function CountdownDemo() {
     <>
       <Countdown until={until} />
       <Countdown until={until} variant="plain" size="sm" />
+    </>
+  );
+}
+
+// @demo Veil | Khas Velune|Velune signature | Isi sensitif di balik kaca buram. Geser "bulan" untuk mengintip.|Sensitive content behind frosted glass. Drag the "moon" to peek.
+export function VeilDemo() {
+  return (
+    <Veil>
+      <small>Balance</small>
+      <h2>Rp 48.250.000</h2>
+      <small>Account 8820 1145 903</small>
+    </Veil>
+  );
+}
+
+// @demo Popover | Overlay|Overlays | Panel kecil berisi apa saja.|A small panel with any content.
+export function PopoverDemo() {
+  return (
+    <Card>
+      <Popover label="Details"><strong>Order #1042</strong><br />Paid with QRIS.</Popover>
+    </Card>
+  );
+}
+
+// @demo ContextMenu | Overlay|Overlays | Klik kanan atau tekan lama.|Right click or long press.
+export function ContextMenuDemo() {
+  const toast = useToast();
+  return (
+    <ContextMenu items={[{ label: "Rename", onSelect: () => toast({ title: "Rename" }) }, { label: "Delete", danger: true, onSelect: () => toast({ title: "Deleted", tone: "danger" }) }]}>
+      <Card variant="outline">Right click here</Card>
+    </ContextMenu>
+  );
+}
+
+// @demo CommandPalette | Overlay|Overlays | Cari aksi dengan Ctrl+K.|Find actions with Ctrl+K.
+export function CommandPaletteDemo() {
+  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  return (
+    <>
+      <div className="demo-row">
+        <Button onClick={() => setOpen(true)}>Open commands</Button>
+        <Kbd>Ctrl K</Kbd>
+      </div>
+      <CommandPalette open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}
+        items={[{ label: "New order", icon: "plus", onSelect: () => toast({ title: "New order" }) }, { label: "Settings", icon: "settings", onSelect: () => toast({ title: "Settings" }) }]} />
+    </>
+  );
+}
+
+// @demo Divider | Tampilan|Display | Garis pemisah, bisa berlabel.|Separator line, with an optional label.
+export function DividerDemo() {
+  return (
+    <>
+      <Divider />
+      <Divider label="or" />
+      <Divider label="Today" variant="dashed" />
+    </>
+  );
+}
+
+// @demo Kbd | Tampilan|Display | Tombol keyboard.|Keyboard key.
+export function KbdDemo() {
+  return <div className="demo-row"><Kbd>Ctrl</Kbd><Kbd>K</Kbd><Kbd size="lg">Enter</Kbd></div>;
+}
+
+// @demo Rating | Form|Forms | Bintang 1 sampai 5.|One to five stars.
+export function RatingDemo() {
+  return (
+    <>
+      <Rating label="Your rating" defaultValue={4} />
+      <Rating label="Average" value={3} readOnly size="sm" />
+    </>
+  );
+}
+
+// @demo TagInput | Form|Forms | Ketik lalu Enter.|Type, then press Enter.
+export function TagInputDemo() {
+  return <TagInput label="Tags" defaultValue={["coffee", "new"]} placeholder="Add a tag" />;
+}
+
+// @demo ColorPicker | Form|Forms | Warna siap pakai atau bebas.|Swatches or any color.
+export function ColorPickerDemo() {
+  return <ColorPicker label="Accent" />;
+}
+
+// @demo PhoneInput | Form|Forms | Kode negara dan nomor.|Country code and number.
+export function PhoneInputDemo() {
+  const [phone, setPhone] = useState("");
+  return (
+    <Card>
+      <PhoneInput label="WhatsApp" onChange={setPhone} />
+      <small>{phone || "-"}</small>
+    </Card>
+  );
+}
+
+// @demo UploadList | Feedback|Feedback | Daftar unggahan dengan progress.|Uploads with progress.
+export function UploadListDemo() {
+  const [files, setFiles] = useState([{ name: "menu.pdf", progress: 100 }, { name: "photo.jpg", progress: 62 }, { name: "video.mov", progress: 0, error: "Too large" }]);
+  return <UploadList files={files} onRemove={(name) => setFiles(files.filter((f) => f.name !== name))} />;
+}
+
+// @demo Timeline | Data|Data | Riwayat kejadian.|History of events.
+export function TimelineDemo() {
+  return (
+    <Timeline items={[
+      { title: "Order placed", time: "09:12", icon: "cart", tone: "success" },
+      { title: "Packed", time: "10:40", icon: "check", tone: "success" },
+      { title: "On the way", description: "Courier: Budi", time: "11:05", icon: "send" },
+    ]} />
+  );
+}
+
+// @demo Tree | Data|Data | Folder dan file bertingkat.|Nested folders and files.
+export function TreeDemo() {
+  return (
+    <Tree label="Files" nodes={[
+      { id: "app", label: "app", children: [{ id: "page", label: "page.tsx" }, { id: "layout", label: "layout.tsx" }] },
+      { id: "readme", label: "README.md" },
+    ]} />
+  );
+}
+
+// @demo BarChart | Data|Data | Grafik batang.|Bar chart.
+export function BarChartDemo() {
+  return <BarChart label="Sales per day" data={[["Mon", 12], ["Tue", 19], ["Wed", 8], ["Thu", 24], ["Fri", 30]].map(([label, value]) => ({ label, value }))} />;
+}
+
+// @demo LineChart | Data|Data | Grafik garis atau area.|Line or area chart.
+export function LineChartDemo() {
+  return <LineChart label="Visitors" data={[["Jan", 40], ["Feb", 55], ["Mar", 48], ["Apr", 72], ["May", 90]].map(([label, value]) => ({ label, value }))} />;
+}
+
+// @demo DonutChart | Data|Data | Porsi dari total.|Parts of a total.
+export function DonutChartDemo() {
+  return <DonutChart label="Payments" format={(v) => `${v}%`} data={[{ label: "QRIS", value: 52 }, { label: "Cash", value: 28 }, { label: "Card", value: 20 }]} />;
+}
+
+// @demo Lightbox | Tampilan|Display | Galeri dengan tampilan penuh.|Gallery with a full view.
+export function LightboxDemo() {
+  const art = (from, to) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient><rect width="640" height="480" fill="url(#g)"/></svg>`)}`;
+  return <Lightbox images={[{ src: art("#ffcf8a", "#ff9a8b"), alt: "Sunrise" }, { src: art("#9ad7e6", "#8a6fd1"), alt: "Dusk" }, { src: art("#3fd0bd", "#c9c2ff"), alt: "Lagoon" }]} />;
+}
+
+// @demo ChatBubble | Tampilan|Display | Pesan masuk dan keluar.|Incoming and outgoing messages.
+export function ChatBubbleDemo() {
+  return (
+    <>
+      <ChatBubble author="Nadia" time="09:12">Is the order ready?</ChatBubble>
+      <ChatBubble side="out" time="09:13">On its way!</ChatBubble>
     </>
   );
 }

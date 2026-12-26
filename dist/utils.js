@@ -125,6 +125,7 @@ const backs = {
 /** Every icon in the pack, for pickers and docs. */
 export const iconNames = Object.keys(paths);
 /** Decorative by default. Give a `label` when the icon carries meaning on its own. */
-export function Icon({ name, size = 18, strokeWidth = 2, label, variant = "outline" }) {
+export const iconWeights = { regular: 2, medium: 2.25, bold: 2.5, heavy: 2.75 };
+export function Icon({ name, size = 18, weight = "regular", strokeWidth = iconWeights[weight], label, variant = "outline" }) {
     return (_jsxs("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", overflow: "visible", role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, focusable: "false", children: [variant === "duotone" && _jsx("path", { className: "vl-duo", d: backs[name] ?? disc, transform: "translate(1.5 1.5)" }), _jsx("path", { d: paths[name] })] }));
 }

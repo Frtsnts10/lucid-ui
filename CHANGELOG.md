@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 - 2026-12-26
+
+### Ditambah
+
+- Veil, component khas Velune: isi sensitif di balik kaca buram dengan lensa bulan untuk mengintip
+- 17 component baru: Popover, ContextMenu, CommandPalette, Divider, Kbd, Rating, TagInput, ColorPicker, PhoneInput, Timeline, Tree, BarChart, LineChart, DonutChart, Lightbox, ChatBubble, UploadList
+- Pilihan tebal icon: regular, medium, bold, heavy
+
 ## 0.10.0 - 2026-12-26
 
 ### Diperbarui
