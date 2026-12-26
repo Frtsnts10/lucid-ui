@@ -271,6 +271,11 @@ const { chromium } = require("playwright");
   await page.getByText("Glass blur").click();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.veluneBlur), "off");
   await noOverflow("theme");
+  // theme layout: controls stacked on the left, preview then CSS on the right, 16px apart
+  const cards = await page.$$eval(".theme-col .vl-card", (els) => els.map((c) => c.getBoundingClientRect().toJSON()));
+  assert.equal(cards.length, 4);
+  for (const [a, b] of [[cards[0], cards[1]], [cards[2], cards[3]]]) assert.deepEqual([Math.round(b.top - a.bottom), Math.round(b.left - a.left)], [16, 0], "theme cards stack with a gap");
+  if (page.viewportSize().width >= 700) assert.ok(cards[2].left > cards[0].right && Math.round(cards[2].top) === Math.round(cards[0].top), "preview sits to the right");
 
   // theme: the choice applies site-wide, survives reload, and keeps readable text
   const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--velune-accent").trim());
