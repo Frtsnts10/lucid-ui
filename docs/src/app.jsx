@@ -85,13 +85,9 @@ function Icons({ t }) {
       <h1>{t("Icon", "Icons")}</h1>
       <p>{iconNames.length} {t("icon bawaan Velune UI. Klik untuk menyalin kodenya.", "built-in Velune UI icons. Click one to copy its code.")}</p>
       <Search label={t("Cari icon", "Search icons")} value={query} onChange={(e) => setQuery(e.target.value)} />
-      <div className="size-pick">
+      <div className="icon-picks">
         <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
-      </div>
-      <div className="size-pick">
         <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[{ value: "outline", label: "Outline" }, { value: "duotone", label: "Duotone glass" }]} />
-      </div>
-      <div className="size-pick">
         <Tabs label={t("Tebal", "Weight")} value={weight} onChange={setWeight} items={[["regular", "Regular"], ["medium", "Medium"], ["bold", "Bold"], ["heavy", "Heavy"]].map(([value, label]) => ({ value, label }))} />
       </div>
       {/* fixed, so it shows wherever you are in the grid */}
