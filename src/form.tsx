@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx, Icon, zoom, type Size } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
 
@@ -68,16 +68,102 @@ export function Textarea({ label, error, size, className, ...props }: ComponentP
   return <Field {...{ label, error, size, id, className }}><textarea rows={3} {...props} {...aria(error, id)} /></Field>;
 }
 
-export function Select({ label, error, size, className, options, placeholder, ...props }:
-  Omit<ComponentPropsWithoutRef<"select">, "size"> & FieldProps & { options: Option[]; placeholder?: string }) {
+/**
+ * Lucid's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
+ * `name`, `required` and form reset behave as with the platform control.
+ */
+export function Select({ label, error, size = "md", className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }:
+  Omit<ComponentPropsWithRef<"select">, "size" | "multiple"> & FieldProps & { options: Option[]; placeholder?: string }) {
   const id = useId();
+  const native = useRef<HTMLSelectElement | null>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [current, setCurrent] = useState(String(props.value ?? props.defaultValue ?? (placeholder ? "" : options[0]?.value ?? "")));
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const pop = usePresence(open);
+  // The placeholder can be picked again unless a value is required.
+  const list = placeholder && !props.required ? [{ value: "", label: placeholder }, ...options] : options;
+  const selected = options.find((o) => o.value === current);
+  const sync = () => { if (native.current) setCurrent(native.current.value); };
+  useLayoutEffect(sync);
+  useEffect(() => {
+    const form = native.current?.form;
+    const reset = () => setTimeout(sync);
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, []);
+  useEffect(() => {
+    if (open) document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, id]);
+  const show = () => { setActive(Math.max(0, list.findIndex((o) => o.value === current))); setOpen(true); };
+  const pick = (o: Option) => {
+    close();
+    const el = native.current;
+    if (!el || el.value === o.value) return;
+    // The prototype setter plus a real event is what makes React call onChange.
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(el, o.value);
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    sync();
+  };
+  const setRef = (el: HTMLSelectElement | null) => {
+    native.current = el;
+    if (typeof outer === "function") outer(el);
+    else if (outer) outer.current = el;
+  };
+  const key = (e: KeyboardEvent) => {
+    const last = list.length - 1;
+    const typed = e.key.length === 1 && e.key !== " " ? e.key.toLowerCase() : "";
+    const move = e.key === "ArrowDown" ? Math.min(last, active + 1) : e.key === "ArrowUp" ? Math.max(0, active - 1)
+      : e.key === "Home" ? 0 : e.key === "End" ? last : null;
+    if (e.key === "Tab") return close();
+    if (e.key === "Escape") { if (open) { e.preventDefault(); e.stopPropagation(); close(); } return; }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!open) show();
+      else if (list[active]) pick(list[active]);
+    } else if (move !== null) {
+      e.preventDefault();
+      if (!open) show(); else setActive(move);
+    } else if (typed) {
+      // Jump to the next option starting with that letter.
+      const from = open ? active : list.findIndex((o) => o.value === current);
+      const hit = list.map((_, i) => (from + 1 + i) % list.length).find((i) => list[i].label.toLowerCase().startsWith(typed));
+      if (hit !== undefined) { setActive(hit); setOpen(true); }
+    }
+  };
   return (
-    <Field {...{ label, error, size, id, className }}>
-      <select {...props} {...aria(error, id)}>
+    <div ref={ref} className={cx("lu-select", zoom(size === "md" ? undefined : size), className)}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        close();
+        onBlur?.({ ...e, target: native.current!, currentTarget: native.current! });
+      }}>
+      <button type="button" ref={trigger} id={given ?? `${id}b`} className={cx("lu-glass lu-field lu-md", !!error && "lu-invalid")}
+        role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}l`} aria-labelledby={`${id}t`}
+        aria-activedescendant={open ? `${id}-${active}` : undefined} disabled={props.disabled} autoFocus={autoFocus}
+        {...aria(error, id)} onClick={() => (open ? close() : show())} onKeyDown={key}>
+        <span id={`${id}t`}>{label}</span>
+        <b className={selected ? undefined : "lu-empty-value"}><em>{selected?.label ?? placeholder ?? ""}</em><Icon name="down" /></b>
+      </button>
+      <select {...props} ref={setRef} className="lu-native" tabIndex={-1} aria-hidden
+        onFocus={() => trigger.current?.focus()} onChange={(e) => { setCurrent(e.target.value); props.onChange?.(e); }}>
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-    </Field>
+      {pop.shown && (
+        <ul className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done} role="listbox" id={`${id}l`} aria-label={label}>
+          {list.map((o, i) => (
+            <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === current} className={cx(i === active && "lu-active")}
+              onPointerDown={(e) => e.preventDefault()} onPointerEnter={() => setActive(i)} onClick={() => { pick(o); trigger.current?.focus(); }}>
+              {o.label}{o.value === current && <Icon name="check" size={16} />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="lu-error" id={id}>{error}</p>}
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { type ComponentPropsWithRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { type Size } from "./utils.js";
 export type Option = {
     value: string;
@@ -17,7 +17,11 @@ export type InputProps = Omit<ComponentPropsWithoutRef<"input">, "size"> & Field
 };
 export declare function Input({ label, error, size, className, type, onBlur, onChange, invalidEmailText, showPasswordText, hidePasswordText, ...props }: InputProps): import("react").JSX.Element;
 export declare function Textarea({ label, error, size, className, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps): import("react").JSX.Element;
-export declare function Select({ label, error, size, className, options, placeholder, ...props }: Omit<ComponentPropsWithoutRef<"select">, "size"> & FieldProps & {
+/**
+ * Lucid's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
+ * `name`, `required` and form reset behave as with the platform control.
+ */
+export declare function Select({ label, error, size, className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }: Omit<ComponentPropsWithRef<"select">, "size" | "multiple"> & FieldProps & {
     options: Option[];
     placeholder?: string;
 }): import("react").JSX.Element;

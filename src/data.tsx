@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { cx, Icon, zoom, type IconName, type Size } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
 import { Card } from "./basic.js";
-import { Checkbox, Search } from "./form.js";
+import { Checkbox, Search, Select } from "./form.js";
 import { Pagination } from "./nav.js";
 
 const day = (y: number, m: number, d: number) => new Date(y, m, d);
@@ -57,12 +57,10 @@ export function Calendar({ range, size, value, onChange, birthDate, min = birthD
       <header>
         {birthDate ? (
           <strong>
-            <select aria-label={monthLabel} value={m} onChange={(e) => go(y, +e.target.value)}>
-              {Array.from({ length: 12 }, (_, i) => <option key={i} value={i}>{day(2023, i, 1).toLocaleDateString(locale, { month: "short" })}</option>)}
-            </select>
-            <select aria-label={yearLabel} value={y} onChange={(e) => go(+e.target.value, m)}>
-              {Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => <option key={i} value={lastYear - i}>{lastYear - i}</option>)}
-            </select>
+            <Select label={monthLabel} value={String(m)} onChange={(e) => go(y, +e.target.value)}
+              options={Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: day(2023, i, 1).toLocaleDateString(locale, { month: "short" }) }))} />
+            <Select label={yearLabel} value={String(y)} onChange={(e) => go(+e.target.value, m)}
+              options={Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => ({ value: String(lastYear - i), label: String(lastYear - i) }))} />
           </strong>
         ) : <strong aria-live="polite">{focus.toLocaleDateString(locale, { month: "long", year: "numeric" })}</strong>}
         <button type="button" aria-label={prevLabel} disabled={day(y, m, 0) < first} onClick={() => month(-1)}><Icon name="left" /></button>
