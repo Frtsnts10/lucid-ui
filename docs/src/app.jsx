@@ -140,12 +140,12 @@ function Components({ t }) {
   return (
     <>
       <h1>{t("Komponen", "Components")}</h1>
-      <Search label={t("Cari komponen", "Search components")} value={query} onChange={(e) => setQuery(e.target.value)} />
-      <div className="size-pick">
+      <div className="find-row">
+        <Search label={t("Cari komponen", "Search components")} value={query} onChange={(e) => setQuery(e.target.value)} />
         <Tabs label={t("Ukuran", "Size")} value={size} onChange={setSize}
           items={[["sm", "Small"], ["md", "Medium"], ["lg", "Large"]].map(([value, label]) => ({ value, label }))} />
-        <small>{t('Di kode: size="sm" atau size="lg".', 'In code: size="sm" or size="lg".')}</small>
       </div>
+      <small>{t('Di kode: size="sm" atau size="lg".', 'In code: size="sm" or size="lg".')}</small>
       {groups.map((g) => (
         <section key={g}>
           <h2>{t(...found.find((d) => d.group[0] === g).group)}</h2>

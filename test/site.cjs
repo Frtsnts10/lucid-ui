@@ -47,6 +47,14 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
   const card = (name) => page.locator("#" + name);
 
+  // search and size picker: one row when there is room, stacked on a phone
+  const row = () => page.$$eval(".find-row > *", (els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok((await row())[1].top >= (await row())[0].bottom, "picker wraps under the search on a phone");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  const [findBox, pickBox] = await row();
+  assert.ok(pickBox.left > findBox.right && Math.abs(pickBox.top - findBox.top) < 2 && Math.abs(pickBox.height - findBox.height) < 2, "picker sits beside the search at the same height");
+  await page.setViewportSize({ width: 360, height: 740 });
+
   // demos mount only near the viewport
   assert.ok((await page.locator(".appear").count()) < 66, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
@@ -276,6 +284,10 @@ const { chromium } = require("playwright");
   assert.equal(cards.length, 4);
   for (const [a, b] of [[cards[0], cards[1]], [cards[2], cards[3]]]) assert.deepEqual([Math.round(b.top - a.bottom), Math.round(b.left - a.left)], [16, 0], "theme cards stack with a gap");
   if (page.viewportSize().width >= 700) assert.ok(cards[2].left > cards[0].right && Math.round(cards[2].top) === Math.round(cards[0].top), "preview sits to the right");
+  // the sticky header stays readable even with blur turned down to nothing
+  const headerBg = await page.locator("header.top").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const alpha = headerBg.includes("/") ? parseFloat(headerBg.split("/")[1]) : headerBg.startsWith("rgba") ? parseFloat(headerBg.split(",")[3]) : 1;
+  assert.ok(alpha >= 0.95, `header background too see-through: ${alpha}`);
 
   // theme: the choice applies site-wide, survives reload, and keeps readable text
   const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--velune-accent").trim());
