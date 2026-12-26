@@ -11,8 +11,12 @@ export function Button({ variant = "glass", size = "md", loading, className, chi
 export function IconButton({ label, className, children, ...props }) {
     return _jsx(Button, { ...props, "aria-label": label, title: label, className: cx("vl-icon", className), children: children });
 }
-export function Card({ variant = "glass", size = "md", className, ...props }) {
-    return _jsx("div", { ...props, className: cx("vl-card", `vl-card-${variant}`, variant !== "outline" && "vl-glass", `vl-card-${size}`, className) });
+/** Plain container, or a laid out card when given media, heading, description or footer.
+ *  With href the whole card is one link, so keep buttons and other links out of it. */
+export function Card({ variant = "glass", size = "md", layout = "vertical", media, heading, description, footer, href, className, children, ...props }) {
+    const Tag = (href ? "a" : "div");
+    const laidOut = media || heading || description || footer;
+    return (_jsxs(Tag, { ...props, ...(href ? { href } : {}), className: cx("vl-card", `vl-card-${variant}`, variant !== "outline" && "vl-glass", `vl-card-${size}`, href && "vl-card-link", !!media && layout === "horizontal" && "vl-card-row", className), children: [media && _jsx("div", { className: "vl-card-media", children: media }), laidOut ? (_jsxs("div", { className: "vl-card-body", children: [heading && _jsx("strong", { className: "vl-card-heading", children: heading }), description && _jsx("span", { className: "vl-card-description", children: description }), children, footer && _jsx("div", { className: "vl-card-footer", children: footer })] })) : children] }));
 }
 export function Badge({ tone = "neutral", variant = "soft", size, children }) {
     return _jsx("span", { className: cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size)), children: children });

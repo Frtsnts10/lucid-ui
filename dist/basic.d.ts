@@ -15,9 +15,17 @@ export declare function Button({ variant, size, loading, className, children, di
 export declare function IconButton({ label, className, children, ...props }: ButtonProps & {
     label: string;
 }): import("react").JSX.Element;
-export declare function Card({ variant, size, className, ...props }: ComponentPropsWithoutRef<"div"> & {
-    variant?: "glass" | "solid" | "outline";
+/** Plain container, or a laid out card when given media, heading, description or footer.
+ *  With href the whole card is one link, so keep buttons and other links out of it. */
+export declare function Card({ variant, size, layout, media, heading, description, footer, href, className, children, ...props }: ComponentPropsWithoutRef<"div"> & {
+    variant?: "glass" | "solid" | "outline" | "tint";
     size?: Size;
+    layout?: "vertical" | "horizontal";
+    media?: ReactNode;
+    heading?: ReactNode;
+    description?: ReactNode;
+    footer?: ReactNode;
+    href?: string;
 }): import("react").JSX.Element;
 export declare function Badge({ tone, variant, size, children }: {
     tone?: Tone;

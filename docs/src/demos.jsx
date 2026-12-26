@@ -392,13 +392,21 @@ export function TableDemo() {
   );
 }
 
-// @demo Card | Tampilan|Display | Wadah glass.|Glass container.
+// @demo Card | Tampilan|Display | Gambar, judul, aksi; tegak, mendatar, atau jadi link.|Media, heading, actions; stacked, side by side or a link.
 export function CardDemo() {
+  const art = (icon) => (
+    <div style={{ display: "grid", placeItems: "center", color: "var(--velune-on-accent)", background: "linear-gradient(135deg, var(--velune-accent), var(--velune-accent-2))" }}>
+      <Icon name={icon} size={28} />
+    </div>
+  );
   return (
     <>
-      <Card><strong>Cloud space</strong><br />168 of 200 GB</Card>
-      <Card variant="solid" size="sm">Solid, small</Card>
-      <Card variant="outline" size="sm">Outline, small</Card>
+      <Card media={art("star")} heading="Lumen lamp" description="Rp 420.000" href="#/components" />
+      <Card layout="horizontal" size="sm" media={art("cart")} heading="Order #1042" description="2 items, paid" />
+      <Card variant="tint" heading="Pro plan" description="200 GB and priority support."
+        footer={<><Button variant="primary" size="sm">Upgrade</Button><Button size="sm">Later</Button></>} />
+      <Card variant="solid" size="sm">Solid, plain</Card>
+      <Card variant="outline" size="sm">Outline, plain</Card>
     </>
   );
 }
