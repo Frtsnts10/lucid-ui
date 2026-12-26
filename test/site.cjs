@@ -305,6 +305,19 @@ const { chromium } = require("playwright");
   assert.ok(await page.locator(".pv-icons button").count() >= 70);
   await page.locator(".pv-icons").getByRole("button", { name: "star", exact: true }).click();
 
+  // header menu: every link fully inside the screen on small phones, in two rows of three
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const lang of ["EN", "ID"]) {
+      await role("button", lang).click();
+      const boxes = await page.locator(".top nav a").evaluateAll((l) => l.map((a) => a.getBoundingClientRect().toJSON()));
+      assert.ok(boxes.every((b) => b.left >= 0 && b.right <= width), `menu clipped at ${width} ${lang}`);
+      assert.equal(new Set(boxes.map((b) => Math.round(b.top))).size, 2, `menu is not two tidy rows at ${width} ${lang}`);
+    }
+    await role("button", "EN").click();
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
+
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
   assert.equal(await page.locator(".release").count(), 10);
