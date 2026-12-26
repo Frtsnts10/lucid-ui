@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
+import { iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
 import * as demos from "./demos.jsx";
 import releases from "../releases.json";
 
@@ -62,6 +62,33 @@ function Home({ t }) {
         </div>
         <div className="lu-glass cmd"><span>npm i github:Frtsnts10/lucid-ui</span><Copy text={INSTALL} t={t} /></div>
       </section>
+    </>
+  );
+}
+
+function Icons({ t }) {
+  const [query, setQuery] = useState("");
+  const [copied, setCopied] = useState("");
+  const [px, setPx] = useState("24");
+  const found = iconNames.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
+  const copy = (n) => navigator.clipboard.writeText(`<Icon name="${n}" />`).then(() => setCopied(n), () => setCopied(""));
+  return (
+    <>
+      <h1>{t("Icon", "Icons")}</h1>
+      <p>{iconNames.length} {t("icon bawaan Lucid UI. Klik untuk menyalin kodenya.", "built-in Lucid UI icons. Click one to copy its code.")}</p>
+      <Search label={t("Cari icon", "Search icons")} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div className="size-pick">
+        <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
+      </div>
+      <p role="status">{copied && `${t("Tersalin", "Copied")}: <Icon name="${copied}" />`}</p>
+      <div className="icon-grid">
+        {found.map((n) => (
+          <button type="button" key={n} className="lu-glass" onClick={() => copy(n)}>
+            <Icon name={n} size={+px} /><small>{n}</small>
+          </button>
+        ))}
+      </div>
+      {!found.length && <EmptyState title={t("Tidak ditemukan", "Nothing found")} />}
     </>
   );
 }
@@ -198,7 +225,7 @@ function App() {
   }, [accent]);
 
   const toggleMode = () => setTheme((root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark");
-  const Page = { "#/components": Components, "#/install": Install, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
+  const Page = { "#/components": Components, "#/install": Install, "#/icons": Icons, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
 
   return (
     <ToastProvider>
@@ -207,7 +234,7 @@ function App() {
         <header className="lu-glass top">
           <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Lucid UI</a>
           <nav>
-            {[["#/components", t("Komponen", "Components")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
+            {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
               .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
           </nav>
           <span className="langs" role="group" aria-label="Language">

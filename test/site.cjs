@@ -170,6 +170,17 @@ const { chromium } = require("playwright");
   assert.match(await page.locator("dialog[open] pre").innerText(), /import \{.*Calendar.*\} from "lucid-ui"/);
   await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
 
+  await page.goto(url + "#/icons");
+  const tiles = page.locator(".icon-grid button");
+  assert.ok((await tiles.count()) >= 70, "icon pack listed");
+  // every path must draw something inside the 24px grid
+  const bad = await page.locator(".icon-grid path").evaluateAll((all) => all.map((p) => [p.closest("button").innerText, p.getBBox()])
+    .filter(([, b]) => (!b.width && !b.height) || b.x < 1 || b.y < 1 || b.x + b.width > 23 || b.y + b.height > 23).map(([n]) => n));
+  assert.deepEqual(bad, []);
+  await noOverflow("icons");
+  await role("searchbox", "Search icons").fill("trash");
+  assert.equal(await tiles.count(), 1);
+
   await page.goto(url + "#/theme");
   await role("button", "Peach").click();
   assert.match(await page.locator("pre").innerText(), /--lucid-accent: #ffae93/);
@@ -178,8 +189,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 5);
+  assert.match(await page.locator("main").innerText(), /0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 6);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

@@ -94,6 +94,17 @@ Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes 
 
 `Avatar` and `AvatarGroup` also take `shape="circle" | "square"`.
 
+### Icons
+
+The pack's own icons, drawn on a 24px grid. They follow the text colour.
+
+```tsx
+<Icon name="home" size={24} />
+<Icon name="alert" label="Warning" />
+```
+
+`iconNames` lists them all; the website's Icons page lets you search and copy them.
+
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 | Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
 
