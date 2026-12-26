@@ -30,17 +30,26 @@ function Dashboard({ t }) {
       <Carousel label="Promo" slides={[[t("Promo akhir tahun", "Year-end sale"), "star"], [t("Gratis ongkir", "Free delivery"), "send"]].map(([text, icon]) => (
         <Card key={text} className="pv-slide"><Icon name={icon} size={32} /><strong>{text}</strong></Card>
       ))} />
-      <div className="pv-grid">
+      <div className="pv-split">
+        <div className="pv-stack pv-grow">
+          <Card>
+            <h3><Icon name="chart" /> {t("Target bulan ini", "Monthly target")}</h3>
+            <div className="pv-rings">
+              <figure><CircularProgress label={t("Penjualan", "Sales")} value={72} /><figcaption>{t("Penjualan", "Sales")}</figcaption></figure>
+              <figure><CircularProgress label={t("Stok", "Stock")} value={45} variant="gauge" /><figcaption>{t("Stok", "Stock")}</figcaption></figure>
+            </div>
+            <Progress label={t("Gudang", "Storage")} value={64} variant="segmented" />
+            <small>{t("Gudang terisi 64%", "Storage 64% full")}</small>
+          </Card>
+          <Card className="pv-center">
+            <h3><Icon name="clock" /> {t("Flash sale berakhir", "Flash sale ends")}</h3>
+            <Countdown until={until} labels={[t("hari", "days"), t("jam", "hours"), t("mnt", "min"), t("dtk", "sec")]} />
+          </Card>
+        </div>
         <Card>
-          <h3><Icon name="clock" /> {t("Flash sale berakhir", "Flash sale ends")}</h3>
-          <Countdown until={until} />
+          <h3><Icon name="calendar" /> {t("Jadwal", "Schedule")}</h3>
+          <Calendar value={day} onChange={setDay} locale={t("id-ID", "en-US")} />
         </Card>
-        <Card className="pv-row">
-          <CircularProgress label={t("Target bulan ini", "Monthly target")} value={72} />
-          <CircularProgress label={t("Stok", "Stock")} value={45} variant="gauge" />
-          <div className="pv-fill"><Progress label={t("Gudang", "Storage")} value={64} variant="segmented" /><small>{t("Gudang 64%", "Storage 64%")}</small></div>
-        </Card>
-        <Card><h3><Icon name="calendar" /> {t("Jadwal", "Schedule")}</h3><Calendar value={day} onChange={setDay} /></Card>
       </div>
     </>
   );
@@ -55,7 +64,7 @@ function Orders({ t }) {
   const [status, setStatus] = useState("all");
   return (
     <>
-      <div className="pv-row">
+      <div className="pv-tools">
         <DateRangePicker label={t("Periode", "Period")} />
         <Button onClick={() => setFilters(true)}><Icon name="filter" /> Filter</Button>
         <Menu label={<><Icon name="more" /> {t("Aksi", "Actions")}</>} items={[
@@ -64,30 +73,31 @@ function Orders({ t }) {
         ]} />
       </div>
       <Steps current={1} steps={[t("Dibayar", "Paid"), t("Dikemas", "Packed"), t("Dikirim", "Shipped")]} />
-      <Table caption={t("Pesanan", "Orders")} searchable selectable pageSize={4} rowKey={(r) => r.id} rows={ORDERS.filter((o) => status === "all" || o.status === status)}
+      <Table caption={t("Pesanan", "Orders")} searchable searchLabel={t("Cari pesanan", "Search orders")} selectable pageSize={4} rowKey={(r) => r.id} rows={ORDERS.filter((o) => status === "all" || o.status === status)}
         columns={[
           { key: "id", label: "ID", sortable: true },
           { key: "name", label: t("Nama", "Name"), sortable: true },
           { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "Paid" ? "success" : "warning"}>{r.status}</Badge> },
           { key: "total", label: "Total", sortable: true, render: (r) => rupiah(r.total) },
         ]} />
-      <List label={t("Terbaru", "Latest")} items={ORDERS.slice(0, 3).map((o) => ({
+      <h2 className="pv-title">{t("Terbaru", "Latest")}</h2>
+      <List label={t("Terbaru", "Latest")} items={ORDERS.slice((page - 1) * 3, page * 3).map((o) => ({
         key: o.id, title: o.name, description: `${o.id} · ${rupiah(o.total)}`, leading: <Avatar name={o.name} size="sm" />,
         trailing: <Icon name="right" />, onClick: () => setDetail(true),
       }))} />
+      <div className="pv-pager"><Pagination page={page} count={Math.ceil(ORDERS.length / 3)} onChange={setPage} /></div>
       <Modal open={detail} onClose={() => setDetail(false)} title={t("Detail pesanan", "Order details")}>
         <p><Icon name="pin" /> Jl. Melati 12, Medan</p>
         <p><Icon name="phone" /> 0812-0000-0000</p>
         <Button variant="primary" onClick={() => setDetail(false)}>{t("Tutup", "Close")}</Button>
       </Modal>
       <Sheet side="right" open={filters} onClose={() => setFilters(false)} title="Filter">
-        <RadioGroup label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }}
+        <RadioGroup label="Status" value={status} onChange={setStatus}
           options={[{ value: "all", label: t("Semua", "All") }, { value: "Paid", label: "Paid" }, { value: "Pending", label: "Pending" }]} />
         <Button variant="primary" onClick={() => setFilters(false)}>{t("Terapkan", "Apply")}</Button>
       </Sheet>
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} danger title={t("Hapus semua draf?", "Delete all drafts?")}
         confirmLabel={t("Hapus", "Delete")} cancelLabel={t("Batal", "Cancel")} onConfirm={() => toast({ title: t("Draf dihapus", "Drafts deleted") })} />
-      <div className="pv-row"><small>{t("Arsip", "Archive")}</small><Pagination page={page} count={9} onChange={setPage} /></div>
     </>
   );
 }
@@ -104,28 +114,30 @@ function Products({ t }) {
   };
   return (
     <form className="pv-stack" onSubmit={save} onReset={() => { setFiles([]); setTags([]); }}>
-      <Card className="pv-stack">
-        <h3><Icon name="tag" /> {t("Produk baru", "New product")}</h3>
-        <Input label={t("Nama produk", "Product name")} />
-        <Textarea label={t("Deskripsi", "Description")} />
+      <Card className="pv-form">
+        <h3 className="pv-wide"><Icon name="tag" /> {t("Produk baru", "New product")}</h3>
+        <div className="pv-wide"><Input label={t("Nama produk", "Product name")} /></div>
+        <div className="pv-wide"><Textarea label={t("Deskripsi", "Description")} /></div>
         <CurrencyInput label={t("Harga", "Price")} defaultValue={25000} />
         <Select label={t("Kategori", "Category")} placeholder={t("Pilih", "Choose")} options={opts(["Minuman", "Makanan", "Lainnya"])} />
         <Combobox label={t("Pemasok", "Supplier")} options={opts(["CV Sumber Rasa", "PT Tani Jaya", "UD Maju"])} />
         <MultiSelect label={t("Varian", "Variants")} options={opts(["Panas", "Dingin", "Less sugar"])} />
-        <div className="pv-row">
-          {tags.map((tag) => <Chip key={tag} removeLabel={`${t("Hapus", "Remove")} ${tag}`} onRemove={() => setTags(tags.filter((x) => x !== tag))}>{tag}</Chip>)}
-        </div>
-        <div className="pv-row">{t("Stok awal", "Opening stock")} <Stepper label={t("Stok", "Stock")} defaultValue={10} /></div>
-        <Slider label={t("Diskon", "Discount")} defaultValue={10} max={70} format={(v) => `${v}%`} />
         <DatePicker label={t("Tayang mulai", "Available from")} />
         <TimePicker label={t("Jam buka", "Opens at")} />
-        <Upload label={t("Foto produk", "Product photo")} hint={t("Tidak diunggah, hanya contoh", "Not uploaded, demo only")} accept="image/*" multiple onFiles={setFiles} />
-        {files.map((f) => <Chip key={f.name}><Icon name="image" size={14} />{f.name}</Chip>)}
-        <Toggle label={t("Tampilkan di toko", "Show in shop")} defaultChecked />
-        <Checkbox label={t("Kena pajak", "Taxable")} />
-        <div className="pv-row">
-          <Button type="submit" variant="primary" loading={saving}>{t("Simpan", "Save")}</Button>
+        <div className="pv-row">{t("Stok awal", "Opening stock")} <Stepper label={t("Stok", "Stock")} defaultValue={10} /></div>
+        <Slider label={t("Diskon", "Discount")} defaultValue={10} max={70} format={(v) => `${v}%`} />
+        <div className="pv-row pv-wide">
+          {tags.map((tag) => <Chip key={tag} removeLabel={`${t("Hapus", "Remove")} ${tag}`} onRemove={() => setTags(tags.filter((x) => x !== tag))}>{tag}</Chip>)}
+        </div>
+        <div className="pv-wide"><Upload label={t("Foto produk", "Product photo")} hint={t("Tidak diunggah, hanya contoh", "Not uploaded, demo only")} accept="image/*" multiple onFiles={setFiles} /></div>
+        {files.length > 0 && <div className="pv-row pv-wide">{files.map((f) => <Chip key={f.name}><Icon name="image" size={14} />{f.name}</Chip>)}</div>}
+        <div className="pv-row pv-wide pv-options">
+          <Toggle label={t("Tampilkan di toko", "Show in shop")} defaultChecked />
+          <Checkbox label={t("Kena pajak", "Taxable")} />
+        </div>
+        <div className="pv-row pv-wide pv-end">
           <Button type="reset" variant="ghost">Reset</Button>
+          <Button type="submit" variant="primary" loading={saving}>{t("Simpan", "Save")}</Button>
         </div>
       </Card>
     </form>
@@ -157,7 +169,7 @@ function Customers({ t }) {
 
 function Settings({ t, shopIcon, setShopIcon }) {
   return (
-    <>
+    <div className="pv-split pv-even">
       <Card className="pv-stack">
         <h3><Icon name="settings" /> {t("Akun", "Account")}</h3>
         <Input label="Email" type="email" defaultValue="toko@contoh.id" />
@@ -167,8 +179,9 @@ function Settings({ t, shopIcon, setShopIcon }) {
         <ThemeToggle label="Mode" labels={{ light: t("Terang", "Light"), dark: t("Gelap", "Dark"), system: t("Sistem", "System") }} />
         <a href="#/theme">{t("Atur warna dan bentuk di halaman Tema", "Change colors and shape on the Theme page")}</a>
       </Card>
+      <div className="pv-stack">
       <Card className="pv-stack">
-        <h3>{t("Icon toko", "Shop icon")}</h3>
+        <h3><Icon name="grid" /> {t("Icon toko", "Shop icon")}</h3>
         <small>{t("Pilih dari seluruh icon Lucid UI.", "Pick from every Lucid UI icon.")}</small>
         <div className="pv-icons">
           {iconNames.map((n) => (
@@ -182,7 +195,8 @@ function Settings({ t, shopIcon, setShopIcon }) {
         { title: t("Apakah data disimpan?", "Is data saved?"), content: t("Tidak. Halaman ini hanya contoh.", "No. This page is only a demo.") },
         { title: t("Bisa dipakai di project saya?", "Can I use this in my project?"), content: t("Bisa, semua dari package lucid-ui.", "Yes, it all comes from the lucid-ui package.") },
       ]} />
-    </>
+      </div>
+    </div>
   );
 }
 

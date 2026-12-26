@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 - 2026-12-26
+
+### Diperbarui
+
+- Kalender tidak meluber di kartu sempit; icon di Navbar, tombol hapus Chip, dan kolom centang Table lebih rapi
+- Website: tata letak halaman contoh dirapikan
+
 ## 0.8.0 - 2026-12-26
 
 ### Ditambah

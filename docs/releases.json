@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.1",
+    "date": "2026-12-26",
+    "updated": [
+      ["Kalender tidak meluber di kartu sempit; icon di Navbar, tombol hapus Chip, dan kolom centang Table lebih rapi", "Calendar no longer spills out of narrow cards; tidier Navbar icon, Chip remove button and Table checkbox column"],
+      ["Website: tata letak halaman contoh dirapikan", "Website: tidier example page layout"]
+    ]
+  },
+  {
     "version": "0.8.0",
     "date": "2026-12-26",
     "added": [
