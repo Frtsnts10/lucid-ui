@@ -10,7 +10,8 @@ a.vl-button { text-decoration: none; }
 .bg i:nth-child(3) { background: #cfd6ff; top: 70%; left: 10%; }
 html[data-theme="dark"] .bg i { opacity: .18; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .bg i { opacity: .18; } }
-.top { position: sticky; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 8px 18px; border-radius: 28px; background: color-mix(in srgb, var(--velune-bg) 96%, transparent); }
+.top { position: sticky; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 8px 18px; border-radius: 28px; background: color-mix(in srgb, var(--velune-bg) 55%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+:root[data-velune-blur="off"] .top { background: var(--velune-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .brand { display: flex; align-items: center; gap: 8px; margin-right: auto; font-weight: 700; text-decoration: none; }
 .top nav { display: flex; gap: 14px; margin-right: 12px; font-size: 14px; }
 .top nav a { display: flex; align-items: center; min-height: 36px; text-decoration: none; }
