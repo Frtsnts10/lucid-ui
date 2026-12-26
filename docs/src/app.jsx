@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "velune-ui";
+import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle, IconButton, useDismiss } from "velune-ui";
 import * as demos from "./demos.jsx";
 import { Preview } from "./preview.jsx";
 import releases from "../releases.json";
@@ -257,6 +257,11 @@ function App() {
     addEventListener("hashchange", change);
     return () => removeEventListener("hashchange", change);
   }, []);
+  // phones: pages and light/dark live behind one menu button
+  const [menu, setMenu] = useState(false);
+  const menuRef = useDismiss(menu, () => setMenu(false));
+  useEffect(() => setMenu(false), [route]);
+  const modeLabels = { light: t("Terang", "Light"), dark: t("Gelap", "Dark"), system: t("Sistem", "System") };
   useEffect(() => { root.lang = lang; store.set("lang", lang); }, [lang]);
   useEffect(() => { if (blur) delete root.dataset.veluneBlur; else root.dataset.veluneBlur = "off"; }, [blur]);
   useEffect(() => { store.set("theme-options", JSON.stringify(theme)); }, [theme]);
@@ -270,14 +275,24 @@ function App() {
       <main className={Page === Home ? "home" : undefined}>
         <header className="vl-glass top">
           <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Velune UI</a>
-          <nav>
-            {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/preview", t("Contoh", "Example")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
-              .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
-          </nav>
           <span className="langs" role="group" aria-label="Language">
             {["id", "en"].map((l) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </span>
-          <ThemeToggle variant="button" size="sm" label="Mode" />
+          <div className="menu-wrap" ref={menuRef}>
+            <IconButton size="sm" className="menu-button" label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+              <Icon name={menu ? "x" : "menu"} />
+            </IconButton>
+            <div className="menu-panel" data-open={menu || undefined}>
+              <div>
+                <nav>
+                  {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/preview", t("Contoh", "Example")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
+                    .map(([href, label]) => <a key={href} href={href} onClick={() => setMenu(false)} aria-current={route === href ? "page" : undefined}>{label}</a>)}
+                </nav>
+                <div className="menu-mode"><ThemeToggle label="Mode" labels={modeLabels} /></div>
+              </div>
+            </div>
+          </div>
+          <span className="mode-button"><ThemeToggle variant="button" size="sm" label="Mode" /></span>
         </header>
         <div className="page" key={route}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>
         <footer>Velune UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>

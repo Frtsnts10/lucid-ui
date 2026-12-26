@@ -15,8 +15,11 @@ const { chromium } = require("playwright");
 
   await page.goto(url);
   assert.equal(await bg(), "rgb(16, 17, 26)", "follows device dark mode");
-  await role("button", "Mode: System").click();
+  // phone: light/dark sits inside the menu; wide screens keep the icon button
+  await role("button", "Menu").click();
+  await page.locator(".menu-mode").getByRole("radio", { name: /^(Terang|Light)$/ }).click();
   assert.equal(await bg(), "rgb(247, 248, 252)");
+  await page.keyboard.press("Escape");
   await noOverflow("home");
   assert.ok(await page.locator(".brand img").evaluate((i) => i.complete && i.naturalWidth > 0), "header logo loads");
   await role("button", "EN").click();
@@ -374,13 +377,21 @@ const { chromium } = require("playwright");
   await page.locator(".pv-icons").getByRole("button", { name: "star", exact: true }).click();
 
   // header menu: every link fully inside the screen on small phones, in two rows of three
+  const links = page.locator(".top nav a");
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 800 });
     for (const lang of ["EN", "ID"]) {
       await role("button", lang).click();
+      assert.ok(!(await links.first().isVisible()), "menu starts closed on a phone");
+      await role("button", "Menu").click();
+      await page.waitForTimeout(400);
+      assert.ok(await page.locator(".menu-mode").isVisible(), "light/dark is inside the menu");
       const boxes = await page.locator(".top nav a").evaluateAll((l) => l.map((a) => a.getBoundingClientRect().toJSON()));
       assert.ok(boxes.every((b) => b.left >= 0 && b.right <= width), `menu clipped at ${width} ${lang}`);
       assert.equal(new Set(boxes.map((b) => Math.round(b.top))).size, 2, `menu is not two tidy rows at ${width} ${lang}`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(400);
+      assert.ok(!(await links.first().isVisible()), "Escape closes the menu");
     }
     await role("button", "EN").click();
   }
