@@ -13,17 +13,21 @@ export function Spinner({ label, variant = "ring", size }: { label?: string; var
 }
 
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
-  variant?: "glass" | "primary" | "danger" | "ghost";
+  variant?: "glass" | "primary" | "danger" | "ghost" | "outline" | "accent";
   size?: Size;
   loading?: boolean;
+  fullWidth?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 };
 
-export function Button({ variant = "glass", size = "md", loading, className, children, disabled, type = "button", ...props }: ButtonProps) {
+export function Button({ variant = "glass", size = "md", loading, fullWidth, leftIcon, rightIcon, className, children, disabled, type = "button", ...props }: ButtonProps) {
   return (
     <button {...props} type={type} disabled={disabled || loading} aria-busy={loading || undefined}
-      className={cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, className)}>
-      {loading && <Spinner />}
+      className={cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, fullWidth && "vl-full", className)}>
+      {loading ? <Spinner /> : leftIcon}
       {children}
+      {rightIcon}
     </button>
   );
 }
@@ -32,13 +36,36 @@ export function IconButton({ label, className, children, ...props }: ButtonProps
   return <Button {...props} aria-label={label} title={label} className={cx("vl-icon", className)}>{children}</Button>;
 }
 
-export function Card({ variant = "glass", size = "md", className, ...props }:
-  ComponentPropsWithoutRef<"div"> & { variant?: "glass" | "solid" | "outline"; size?: Size }) {
-  return <div {...props} className={cx("vl-card", `vl-card-${variant}`, variant !== "outline" && "vl-glass", `vl-card-${size}`, className)} />;
+/** Plain container, or a laid out card when given media, heading, description or footer.
+ *  With href the whole card is one link, so keep buttons and other links out of it. */
+export function Card({ variant = "glass", size = "md", layout = "vertical", media, heading, description, footer, href, className, children, ...props }:
+  ComponentPropsWithoutRef<"div"> & {
+    variant?: "glass" | "solid" | "outline" | "tint"; size?: Size; layout?: "vertical" | "horizontal";
+    media?: ReactNode; heading?: ReactNode; description?: ReactNode; footer?: ReactNode; href?: string;
+  }) {
+  const Tag = (href ? "a" : "div") as "div";
+  const laidOut = media || heading || description || footer;
+  return (
+    <Tag {...props} {...(href ? { href } : {})}
+      className={cx("vl-card", `vl-card-${variant}`, variant !== "outline" && "vl-glass", `vl-card-${size}`, href && "vl-card-link", !!media && layout === "horizontal" && "vl-card-row", className)}>
+      {media && <div className="vl-card-media">{media}</div>}
+      {laidOut ? (
+        <div className="vl-card-body">
+          {heading && <strong className="vl-card-heading">{heading}</strong>}
+          {description && <span className="vl-card-description">{description}</span>}
+          {children}
+          {footer && <div className="vl-card-footer">{footer}</div>}
+        </div>
+      ) : children}
+    </Tag>
+  );
 }
 
-export function Badge({ tone = "neutral", variant = "soft", size, children }: { tone?: Tone; variant?: "soft" | "solid" | "outline"; size?: Size; children: ReactNode }) {
-  return <span className={cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size))}>{children}</span>;
+export type BadgeTone = Tone | "info" | "accent";
+
+export function Badge({ tone = "neutral", variant = "soft", size, uppercase, mono, className, children }:
+  { tone?: BadgeTone; variant?: "soft" | "solid" | "outline"; size?: Size; uppercase?: boolean; mono?: boolean; className?: string; children: ReactNode }) {
+  return <span className={cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size), uppercase && "vl-upper", mono && "vl-mono", className)}>{children}</span>;
 }
 
 export function Avatar({ name, src, size = "md", shape = "circle" }: { name: string; src?: string; size?: Size; shape?: "circle" | "square" }) {

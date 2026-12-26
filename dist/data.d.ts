@@ -62,7 +62,7 @@ export type Column<T> = {
     render?: (row: T) => ReactNode;
 };
 export declare function compare(a: unknown, b: unknown): number;
-export declare function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText, size, variant, searchable, searchLabel, pageSize, selectable, selected, onSelect, selectLabel, selectAllLabel }: {
+export declare function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText, size, variant, searchable, searchLabel, pageSize, selectable, selected, onSelect, selectLabel, selectAllLabel, actions, actionsLabel, onRowClick, rowClassName, loading, empty }: {
     size?: Size;
     variant?: "lined" | "striped";
     searchable?: boolean;
@@ -78,6 +78,12 @@ export declare function Table<T extends Record<string, unknown>>({ columns, rows
     rowKey: (row: T) => string | number;
     caption: string;
     emptyText?: string;
+    /** Buttons for one row, shown in a last column. */ actions?: (row: T) => ReactNode;
+    actionsLabel?: string;
+    onRowClick?: (row: T) => void;
+    rowClassName?: string | ((row: T) => string | undefined);
+    loading?: boolean; /** Shown when there are no rows; wins over `emptyText`. */
+    empty?: ReactNode;
 }): import("react").JSX.Element;
 export declare function Carousel({ size, slides, label, prevLabel, nextLabel }: {
     size?: Size;

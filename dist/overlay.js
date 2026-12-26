@@ -39,7 +39,7 @@ export function usePresence(open) {
             setMounted(false); },
     };
 }
-export function Modal({ open, onClose, title, children, size = "md", className = "vl-modal" }) {
+export function Modal({ open, onClose, title, ariaLabel, children, size = "md", maxWidth, scrollable, hideClose, closeLabel = "Close", className = "vl-modal" }) {
     const ref = useRef(null);
     const id = useId();
     useEffect(() => {
@@ -51,13 +51,14 @@ export function Modal({ open, onClose, title, children, size = "md", className =
         if (!open && d.open)
             d.close();
     }, [open]);
-    return (_jsx("dialog", { ref: ref, className: cx("vl-glass", className, `vl-width-${size}`), "aria-labelledby": id, onClose: onClose, onClick: (e) => e.target === ref.current && onClose(), children: _jsxs("div", { children: [_jsx("h2", { id: id, children: title }), children] }) }));
+    const cap = typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+    return (_jsxs("dialog", { ref: ref, className: cx("vl-glass", className, `vl-width-${size}`, scrollable && "vl-scrollable", !hideClose && "vl-has-close", !title && "vl-untitled"), style: cap ? { width: `min(92vw, ${cap})` } : undefined, "aria-label": ariaLabel, "aria-labelledby": !ariaLabel && title ? id : undefined, onClose: onClose, onClick: (e) => e.target === ref.current && onClose(), children: [_jsxs("div", { children: [title && _jsx("h2", { id: id, children: title }), children] }), !hideClose && _jsx(IconButton, { className: "vl-close", variant: "ghost", size: "sm", label: closeLabel, onClick: onClose, children: _jsx(Icon, { name: "x", size: 16 }) })] }));
 }
 export function Sheet({ side = "bottom", ...props }) {
     return _jsx(Modal, { ...props, className: `vl-sheet vl-sheet-${side}` });
 }
 export function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }) {
-    return (_jsxs(Modal, { open: open, onClose: onClose, title: title, size: size, children: [description && _jsx("p", { children: description }), _jsxs("div", { className: "vl-actions", children: [_jsx(Button, { onClick: onClose, children: cancelLabel }), _jsx(Button, { variant: danger ? "danger" : "primary", onClick: () => { onConfirm(); onClose(); }, children: confirmLabel })] })] }));
+    return (_jsxs(Modal, { open: open, onClose: onClose, title: title, size: size, hideClose: true, children: [description && _jsx("p", { children: description }), _jsxs("div", { className: "vl-actions", children: [_jsx(Button, { onClick: onClose, children: cancelLabel }), _jsx(Button, { variant: danger ? "danger" : "primary", onClick: () => { onConfirm(); onClose(); }, children: confirmLabel })] })] }));
 }
 export function Menu({ label, items, size }) {
     const [open, setOpen] = useState(false);
@@ -81,10 +82,12 @@ export function ToastProvider({ children, closeLabel = "Close", size }) {
     const show = useCallback((t) => {
         const id = ++next.current;
         setList((l) => [...l, { ...t, id }]);
-        if (t.duration !== 0)
-            setTimeout(() => remove(id), t.duration ?? 4000);
+        // A toast without a close button must always leave by itself.
+        const after = t.closable === false ? t.duration || 3000 : t.duration ?? 4000;
+        if (after)
+            setTimeout(() => remove(id), after);
     }, [remove]);
-    return (_jsxs(ToastContext.Provider, { value: show, children: [children, _jsx("div", { className: cx("vl-toasts", zoom(size)), "aria-live": "polite", children: list.map((t) => (_jsxs("div", { className: cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out"), onAnimationEnd: (e) => t.out && e.target === e.currentTarget && drop(t.id), children: [_jsx("span", { children: t.title }), _jsx(IconButton, { variant: "ghost", size: "sm", label: closeLabel, onClick: () => remove(t.id), children: _jsx(Icon, { name: "x", size: 14 }) })] }, t.id))) })] }));
+    return (_jsxs(ToastContext.Provider, { value: show, children: [children, _jsx("div", { className: cx("vl-toasts", zoom(size)), "aria-live": "polite", children: list.map((t) => (_jsxs("div", { className: cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out"), onAnimationEnd: (e) => t.out && e.target === e.currentTarget && drop(t.id), children: [_jsx("span", { children: t.title }), t.closable !== false && _jsx(IconButton, { variant: "ghost", size: "sm", label: closeLabel, onClick: () => remove(t.id), children: _jsx(Icon, { name: "x", size: 14 }) })] }, t.id))) })] }));
 }
 export function useToast() {
     const show = useContext(ToastContext);

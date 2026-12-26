@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx, Icon, zoom, type IconName, type Size } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
-import { Card } from "./basic.js";
+import { Card, Skeleton } from "./basic.js";
 import { Checkbox, Search, Select } from "./form.js";
 import { Pagination } from "./nav.js";
 
@@ -197,9 +197,19 @@ export function compare(a: unknown, b: unknown) {
 }
 
 export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined",
-  searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all" }:
+  searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all",
+  actions, actionsLabel = "Actions", onRowClick, rowClassName, loading, empty }:
   { size?: Size; variant?: "lined" | "striped"; searchable?: boolean; searchLabel?: string; pageSize?: number;
-    selectable?: boolean; selected?: (string | number)[]; onSelect?: (keys: (string | number)[]) => void; selectLabel?: string; selectAllLabel?: string; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
+    selectable?: boolean; selected?: (string | number)[]; onSelect?: (keys: (string | number)[]) => void; selectLabel?: string; selectAllLabel?: string; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string;
+    /** Buttons for one row, shown in a last column. */ actions?: (row: T) => ReactNode; actionsLabel?: string;
+    onRowClick?: (row: T) => void; rowClassName?: string | ((row: T) => string | undefined);
+    loading?: boolean; /** Shown when there are no rows; wins over `emptyText`. */ empty?: ReactNode }) {
+  const width = columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0);
+  // A click or key on a control inside the row belongs to that control.
+  const fromControl = (target: EventTarget, row: Element) => {
+    const hit = (target as Element).closest("button, a, input, label, select, textarea, [role=button]");
+    return !!hit && row.contains(hit);
+  };
   const [sort, setSort] = useState<{ key: keyof T; dir: 1 | -1 }>();
   // Empty values stay last in both directions.
   const sorted = !sort ? rows : [...rows].sort((a, b) => {
@@ -264,13 +274,20 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
                 </th>
               );
             })}
+            {actions && <th scope="col" className="vl-actions-cell"><span className="vl-sr">{actionsLabel}</span></th>}
           </tr>
         </thead>
-        <tbody ref={body}>
-          {shown.map((row) => {
+        <tbody ref={body} aria-busy={loading || undefined}>
+          {loading && Array.from({ length: pageSize || 3 }, (_, i) => (
+            <tr key={`loading-${i}`}>{Array.from({ length: width }, (_, c) => <td key={c}><Skeleton /></td>)}</tr>
+          ))}
+          {!loading && shown.map((row) => {
             const key = rowKey(row);
             return (
-              <tr key={key} className={cx(picked.includes(key) && "vl-picked")}>
+              <tr key={key} className={cx(picked.includes(key) && "vl-picked", onRowClick && "vl-clickable", typeof rowClassName === "function" ? rowClassName(row) : rowClassName)}
+                tabIndex={onRowClick ? 0 : undefined}
+                onClick={onRowClick && ((e) => { if (!fromControl(e.target, e.currentTarget)) onRowClick(row); })}
+                onKeyDown={onRowClick && ((e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(row); })}>
                 {selectable && (
                   <td>
                     <Checkbox label={<span className="vl-sr">{selectLabel} {key}</span>} checked={picked.includes(key)}
@@ -278,10 +295,11 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
                   </td>
                 )}
                 {columns.map((c) => <td key={c.key}>{c.render ? c.render(row) : String(row[c.key] ?? "-")}</td>)}
+                {actions && <td className="vl-actions-cell">{actions(row)}</td>}
               </tr>
             );
           })}
-          {!found.length && <tr><td colSpan={columns.length + (selectable ? 1 : 0)}>{emptyText}</td></tr>}
+          {!loading && !found.length && <tr><td colSpan={width}>{empty ?? emptyText}</td></tr>}
         </tbody>
       </table>
     </div>

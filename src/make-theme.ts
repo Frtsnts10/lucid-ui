@@ -57,7 +57,7 @@ export function makeTheme({ color, color2, shape, density, font, blur }: ThemeOp
   const vars = (mode: "light" | "dark") => {
     if (!color || !hex.test(color)) return [];
     const a = accents(color, second, mode);
-    return [`--velune-duo-opacity: ${mode === "dark" ? 0.75 : 0.55};`, `--velune-accent: ${a.accent};`, `--velune-accent-2: ${a.accent2};`, `--velune-on-accent: ${a.on};`, `--velune-focus: ${a.focus};`];
+    return [`--velune-duo-opacity: ${mode === "dark" ? 0.75 : 0.55};`, `--velune-accent: ${a.accent};`, `--velune-accent-2: ${a.accent2};`, `--velune-on-accent: ${a.on};`, `--velune-on-accent-2: ${contrast(WHITE, a.accent2) >= contrast(DARK, a.accent2) ? WHITE : DARK};`, `--velune-focus: ${a.focus};`];
   };
   const rule = (selector: string, lines: string[]) => (lines.length ? `${selector} {\n  ${lines.join("\n  ")}\n}\n` : "");
   const base = vars("light");

@@ -59,12 +59,12 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 66, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 74, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 66);
+  assert.equal(await page.locator(".appear").count(), 74);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -107,7 +107,7 @@ const { chromium } = require("playwright");
   await last.click();
   assert.equal(await combo.inputValue(), "Orange");
 
-  await card("Toast").locator(".stage button").click();
+  await card("Toast").locator(".stage button").first().click();
   assert.match(await page.locator(".vl-toasts").innerText(), /Saved/);
 
   await card("Stepper").getByRole("button", { name: "Quantity +1" }).click();
@@ -175,7 +175,7 @@ const { chromium } = require("playwright");
   assert.ok(birth.y - (due.y + due.height) >= 8, "stacked fields have a gap");
 
   const city = card("Select").getByRole("combobox", { name: "City" });
-  const native = card("Select").locator("select");
+  const native = card("Select").locator("select").first();
   await city.click();
   await card("Select").getByRole("option", { name: "Medan" }).click();
   assert.match(await city.innerText(), /Medan/);
@@ -398,9 +398,82 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 14);
+  assert.match(await page.locator("main").innerText(), /0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 15);
   await noOverflow("changelog");
+
+  { // 0.12 components
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto(url + "#/components");
+  await page.evaluate(() => { localStorage.removeItem("velune-theme"); delete document.documentElement.dataset.theme; });
+  await page.reload();
+  const open = async (name) => { await card(name).scrollIntoViewIfNeeded(); await card(name).locator(".appear").waitFor(); return card(name); };
+
+  // light and dark follow the device, with no class or script involved
+  const light = await bg();
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert.notEqual(await bg(), light);
+  await page.emulateMedia({ colorScheme: "light" });
+
+  const modal = await open("Modal");
+  await modal.getByRole("button", { name: "Open modal" }).click();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "hidden", "page locked behind a dialog");
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "hidden");
+
+  const select = await open("Select");
+  await select.getByRole("combobox", { name: "Plan" }).click();
+  assert.equal(await select.getByRole("option", { name: "Team (soon)" }).getAttribute("aria-disabled"), "true");
+  await select.getByRole("option", { name: "Team (soon)" }).click({ force: true });
+  await select.getByRole("option", { name: "Pro" }).click();
+  assert.equal(await select.locator("select").nth(1).inputValue(), "pro");
+  await select.getByRole("combobox", { name: "Plan" }).press("End"); // open
+  await select.getByRole("combobox", { name: "Plan" }).press("End"); // jump to the last enabled option
+  await select.getByRole("combobox", { name: "Plan" }).press("Enter");
+  assert.equal(await select.locator("select").nth(1).inputValue(), "pro", "disabled options are skipped");
+
+  const list = await open("FeatureListInput");
+  const rows = () => list.locator("li input").evaluateAll((l) => l.map((i) => i.value));
+  await list.getByRole("button", { name: "Move down 1" }).click();
+  assert.deepEqual(await rows(), ["Fast search", "Dark mode"]);
+  await list.getByRole("textbox", { name: "Add: Features" }).fill("Offline");
+  await list.getByRole("textbox", { name: "Add: Features" }).press("Enter");
+  await list.getByRole("button", { name: "Remove 1" }).click();
+  assert.deepEqual(await rows(), ["Dark mode", "Offline"]);
+
+  const image = await open("ImageField");
+  const link = image.getByRole("textbox", { name: "Image URL" });
+  await link.fill("javascript:alert(1)");
+  await image.getByRole("button", { name: "Use link" }).click();
+  assert.match(await image.getByRole("alert").innerText(), /http or https/);
+  const picker = image.locator("input[type=file]");
+  await picker.setInputFiles({ name: "big.png", mimeType: "image/png", buffer: Buffer.alloc(3 * 1024 * 1024) });
+  assert.match(await image.getByRole("alert").innerText(), /too large/);
+  await picker.setInputFiles({ name: "ok.png", mimeType: "image/png", buffer: require("node:fs").readFileSync(path.join(__dirname, "../docs/logo.svg")).subarray(0, 100) });
+  await image.locator(".stage img").waitFor({ state: "attached" });
+  await image.getByRole("button", { name: "Remove" }).click();
+  await image.locator(".stage img").waitFor({ state: "detached", timeout: 5000 });
+
+  const table = await open("Table");
+  assert.equal(await table.locator("tbody tr.vl-clickable").count(), 4);
+  assert.equal(await table.getByRole("button", { name: /^Edit / }).count(), 4);
+
+  const toast = await open("Toast");
+  await toast.getByRole("button", { name: "Simple toast" }).click();
+  const simple = page.locator(".vl-toast", { hasText: "Copied" });
+  assert.equal(await simple.locator("button").count(), 0);
+  await simple.waitFor({ state: "detached", timeout: 5000 });
+
+  const reveal = await open("Reveal");
+  await reveal.locator(".vl-reveal-shown").first().waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await reveal.getByRole("button", { name: "Replay" }).click();
+  assert.equal(await reveal.locator(".vl-reveal-idle").count(), 3, "no animation with reduced motion");
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 360, height: 800 });
+  }
 
   assert.deepEqual(errors, []);
   console.log("SITE CHECKS PASSED");

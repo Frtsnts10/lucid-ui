@@ -8,20 +8,34 @@ export declare function usePresence(open: boolean): {
     leaving: string | undefined;
     done: (e: AnimationEvent) => void;
 };
-type DialogProps = {
+type DialogBase = {
     size?: Size;
     open: boolean;
     onClose: () => void;
-    title: string;
     children?: ReactNode;
+    /** Exact width cap (a number is px), for example 448 or "32rem". Wins over `size`. */
+    maxWidth?: number | string;
+    /** Keep the dialog within the screen and scroll its content. */
+    scrollable?: boolean;
+    hideClose?: boolean;
+    closeLabel?: string;
 };
-export declare function Modal({ open, onClose, title, children, size, className }: DialogProps & {
+/** A dialog needs a name: a visible `title`, or `ariaLabel` when it brings its own header. */
+type DialogProps = DialogBase & ({
+    title: string;
+    ariaLabel?: string;
+} | {
+    title?: undefined;
+    ariaLabel: string;
+});
+export declare function Modal({ open, onClose, title, ariaLabel, children, size, maxWidth, scrollable, hideClose, closeLabel, className }: DialogProps & {
     className?: string;
 }): import("react").JSX.Element;
 export declare function Sheet({ side, ...props }: DialogProps & {
     side?: "bottom" | "left" | "right";
 }): import("react").JSX.Element;
-export declare function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel, cancelLabel, danger }: Omit<DialogProps, "children"> & {
+export declare function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel, cancelLabel, danger }: Omit<DialogBase, "children" | "hideClose"> & {
+    title: string;
     onConfirm: () => void;
     description?: string;
     confirmLabel?: string;
@@ -47,7 +61,8 @@ export declare function Tooltip({ text, children, size }: {
 export type Toast = {
     title: string;
     tone?: "neutral" | "success" | "warning" | "danger";
-    duration?: number;
+    duration?: number; /** false: no close button, gone after 3 seconds. */
+    closable?: boolean;
 };
 export declare function ToastProvider({ children, closeLabel, size }: {
     children: ReactNode;

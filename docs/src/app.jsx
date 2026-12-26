@@ -28,9 +28,8 @@ function CodeButton({ name, text, t }) {
   return (
     <>
       <Button size="sm" className="code-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t("Kode", "Code")}</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title={name} size="lg">
+      <Modal open={open} onClose={() => setOpen(false)} title={name} size="lg" closeLabel={t("Tutup", "Close")}>
         <Code text={text} t={t} />
-        <div className="vl-actions"><Button onClick={() => setOpen(false)}>{t("Tutup", "Close")}</Button></div>
       </Modal>
     </>
   );

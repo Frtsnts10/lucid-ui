@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.0 - 2026-12-26
+
+### Ditambah
+
+- 8 component baru: SectionHeader, Reveal, Logo, MetaBadge, FeatureListInput, ImageField, StatusToggleRow, FormSection
+- Button: fullWidth, leftIcon, rightIcon, variant outline dan accent. Badge: tone info dan accent, uppercase, mono
+- Table: kolom aksi, klik baris, loading, dan tampilan kosong. Select menerima <option>. Toast tanpa tombol tutup
+- Card: gambar, judul, footer, mendatar, tint, dan link
+
+### Diperbarui
+
+- Modal dan Sheet: tombol tutup bawaan (hideClose), judul opsional dengan ariaLabel, maxWidth, scrollable, halaman terkunci saat terbuka
+- Perhatian: className pada Select sekarang untuk kotak pilihannya; layout memakai wrapperClassName
+
 ## 0.11.0 - 2026-12-26
 
 ### Ditambah

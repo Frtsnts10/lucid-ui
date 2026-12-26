@@ -65,28 +65,42 @@ export default function Page() {
 }
 ```
 
+## Light, dark and the second accent
+
+Light and dark follow the device setting. There is nothing to wire up.
+
+`Button variant="accent"` and `Badge tone="accent"` use the second accent. Set the colour and the text on it together:
+
+```css
+:root:root {
+  --velune-accent-2: #3eecac;
+  --velune-on-accent-2: #14162a;
+}
+```
+
 ## Components
 
 | Group | Components |
 |---|---|
-| Buttons | `Button` (`variant`: glass, primary, danger, ghost; `size`: sm, md, lg; `loading`), `IconButton` (`label` required) |
-| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect`, `Rating`, `TagInput`, `ColorPicker`, `PhoneInput` |
+| Buttons | `Button` (`variant`: glass, primary, danger, ghost, outline, accent; `fullWidth`, `leftIcon`, `rightIcon`; `size`: sm, md, lg; `loading`), `IconButton` (`label` required) |
+| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect`, `Rating`, `TagInput`, `ColorPicker`, `PhoneInput`, `FeatureListInput`, `ImageField`, `StatusToggleRow`, `FormSection` |
 | Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip`, `Popover`, `ContextMenu`, `CommandPalette` |
 | Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress`, `UploadList` |
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
 | Theme | `ThemeToggle`, `useThemeMode`, `makeTheme`, `themeScript` |
 | Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List`, `Timeline`, `Tree`, `BarChart`, `LineChart`, `DonutChart` |
-| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil` |
+| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil`, `SectionHeader`, `Reveal`, `Logo`, `MetaBadge` |
 
 Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
 
 | Component | `variant` |
 | --- | --- |
-| `Button`, `IconButton` | `glass`, `primary`, `danger`, `ghost` |
+| `Button`, `IconButton` | `glass`, `primary`, `danger`, `ghost`, `outline`, `accent` |
 | `Spinner` | `ring`, `dots`, `bars`, `pulse` |
 | `Progress` | `bar`, `striped`, `segmented` (no `value` means indeterminate) |
 | `CircularProgress` | `ring`, `gauge` |
-| `Card`, `Chip` | `glass`, `solid`, `outline` |
+| `Card` | `glass`, `solid`, `outline`, `tint` |
+| `Chip` | `glass`, `solid`, `outline` |
 | `Badge` | `soft`, `solid`, `outline` |
 | `Alert` | `accent`, `solid`, `outline` |
 | `Tabs` | `pill`, `underline` |
