@@ -1,0 +1,24 @@
+export type ThemeOptions = {
+    /** Accent as #rrggbb. Leave out for the neutral default. */
+    color?: string;
+    /** Second gradient stop; defaults to `color`. */
+    color2?: string;
+    shape?: "sharp" | "soft" | "round";
+    density?: "compact" | "normal" | "cozy";
+    /** A CSS font-family list. */
+    font?: string;
+    /** Glass blur in px (16 by default). */
+    blur?: number;
+};
+export declare const contrast: (a: string, b: string) => number;
+/** Accent colours for one mode. Text on the accent always reaches 4.5:1. */
+export declare function accents(color: string, color2?: string, mode?: "light" | "dark"): {
+    accent: string;
+    accent2: string;
+    on: string;
+    focus: string;
+};
+/** CSS for a project theme. Put the result in a stylesheet or a <style> tag after lucid-ui/styles.css. */
+export declare function makeTheme({ color, color2, shape, density, font, blur }: ThemeOptions): string;
+/** Put this in a <script> in <head> to avoid a flash of the wrong mode on load. */
+export declare const themeScript = "try{var m=localStorage.getItem(\"lucid-theme\");if(m===\"light\"||m===\"dark\")document.documentElement.dataset.theme=m}catch(e){}";

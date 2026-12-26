@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 - 2026-12-26
+
+### Ditambah
+
+- makeTheme: warna terang dan gelap otomatis dari satu warna, sudut, kepadatan, font, blur
+- ThemeToggle, useThemeMode, themeScript, icon monitor
+- Website: halaman contoh aplikasi toko yang memakai semua komponen dan icon
+
+### Diperbarui
+
+- Website: halaman Tema baru, berlaku ke seluruh website dan tersimpan
+
 ## 0.7.2 - 2026-12-26
 
 ### Diperbarui

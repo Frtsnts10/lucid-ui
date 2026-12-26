@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.8.0",
+    "date": "2026-12-26",
+    "added": [
+      ["makeTheme: warna terang dan gelap otomatis dari satu warna, sudut, kepadatan, font, blur", "makeTheme: light and dark colors from one color, corners, density, font, blur"],
+      ["ThemeToggle, useThemeMode, themeScript, icon monitor", "ThemeToggle, useThemeMode, themeScript, monitor icon"],
+      ["Website: halaman contoh aplikasi toko yang memakai semua komponen dan icon", "Website: example shop app page using every component and icon"]
+    ],
+    "updated": [
+      ["Website: halaman Tema baru, berlaku ke seluruh website dan tersimpan", "Website: new Theme page, applies to the whole site and is remembered"]
+    ]
+  },
+  {
     "version": "0.7.2",
     "date": "2026-12-26",
     "updated": [

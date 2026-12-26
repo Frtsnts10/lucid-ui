@@ -33,8 +33,8 @@
   -webkit-backdrop-filter: var(--lucid-blur); backdrop-filter: var(--lucid-blur);
 }
 .lu-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
-  border-radius: 99px; font: 600 14px system-ui, sans-serif; cursor: pointer; transition: transform .25s var(--lucid-spring), opacity .2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: calc(44px * var(--lucid-space, 1)); padding: 0 calc(20px * var(--lucid-space, 1));
+  border-radius: var(--lucid-pill, 99px); font: 600 14px var(--lucid-font, system-ui, sans-serif); cursor: pointer; transition: transform .25s var(--lucid-spring), opacity .2s;
 }
 .lu-button:hover:not(:disabled) { transform: translateY(-1px); }
 .lu-button:active:not(:disabled) { transform: scale(.94); }
@@ -42,44 +42,44 @@
 .lu-button.lu-primary { color: var(--lucid-on-accent); background: linear-gradient(135deg, var(--lucid-accent), var(--lucid-accent-2)); }
 .lu-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: lu-spin .7s linear infinite; }
 @keyframes lu-spin { to { transform: rotate(360deg); } }
-.lu-card { border-radius: 24px; padding: 20px; }
-.lu-field { display: block; border-radius: 18px; padding: 8px 16px; }
+.lu-card { border-radius: calc(24px * var(--lucid-round, 1)); padding: calc(20px * var(--lucid-space, 1)); }
+.lu-field { display: block; border-radius: calc(18px * var(--lucid-round, 1)); padding: calc(8px * var(--lucid-space, 1)) 16px; }
 .lu-field span { display: block; font-size: 12px; color: var(--lucid-muted); }
-.lu-field input { width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; padding: 2px 0; }
-.lu-field:focus-within { outline: 2px solid var(--lucid-accent); }
+.lu-field input { width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px var(--lucid-font, system-ui, sans-serif); padding: 2px 0; }
+.lu-field:focus-within { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); }
 .lu-field.lu-invalid { outline: 2px solid var(--lucid-danger); }
 .lu-error { margin: 6px 16px 0; font-size: 12px; color: var(--lucid-danger); }
 .lu-toggle { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; color: var(--lucid-text); }
 .lu-toggle input, .lu-tabs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .lu-toggle i {
-  flex: none; position: relative; width: 50px; height: 30px; border-radius: 99px; background: rgb(128 128 128 / .45);
+  flex: none; position: relative; width: 50px; height: 30px; border-radius: var(--lucid-pill, 99px); background: rgb(128 128 128 / .45);
   -webkit-backdrop-filter: var(--lucid-blur); backdrop-filter: var(--lucid-blur);
 }
 .lu-toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .25); transition: transform .3s var(--lucid-spring); }
 .lu-toggle input:checked + i { background: var(--lucid-accent); }
 .lu-toggle input:checked + i::after { transform: translateX(20px); background: var(--lucid-on-accent); }
 .lu-toggle input:disabled ~ * { opacity: .5; cursor: not-allowed; }
-.lu-toggle input:focus-visible + i, .lu-tabs input:focus-visible + span { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
-.lu-tabs { position: relative; display: grid; padding: 4px; border-radius: 99px; }
-.lu-tabs > i { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 99px; background: var(--lucid-accent); box-shadow: var(--lucid-shadow); transition: transform .35s var(--lucid-spring); }
+.lu-toggle input:focus-visible + i, .lu-tabs input:focus-visible + span { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); outline-offset: 2px; }
+.lu-tabs { position: relative; display: grid; padding: 4px; border-radius: var(--lucid-pill, 99px); }
+.lu-tabs > i { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: var(--lucid-pill, 99px); background: var(--lucid-accent); box-shadow: var(--lucid-shadow); transition: transform .35s var(--lucid-spring); }
 .lu-tabs input:checked + span { color: var(--lucid-on-accent); }
 .lu-tabs label { position: relative; cursor: pointer; }
-.lu-tabs label span { display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: 99px; font: 600 13px system-ui, sans-serif; transition: color .25s; }
-.lu-modal { margin: auto; width: min(92vw, 420px); padding: 0; border-radius: 28px; background: var(--lucid-pop); }
+.lu-tabs label span { display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: var(--lucid-pill, 99px); font: 600 13px var(--lucid-font, system-ui, sans-serif); transition: color .25s; }
+.lu-modal { margin: auto; width: min(92vw, 420px); padding: 0; border-radius: calc(28px * var(--lucid-round, 1)); background: var(--lucid-pop); }
 .lu-modal > div { padding: 24px; }
 .lu-modal h2 { margin: 0 0 12px; font-size: 18px; }
 .lu-modal::backdrop { background: rgb(10 11 20 / .35); }
 @keyframes lu-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .lu-menu { position: relative; display: inline-block; }
 .lu-menu-list { min-width: 200px; }
-.lu-menu-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: inherit; text-align: left; font: 500 14px system-ui, sans-serif; cursor: pointer; }
+.lu-menu-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: calc(14px * var(--lucid-round, 1)); background: none; color: inherit; text-align: left; font: 500 14px var(--lucid-font, system-ui, sans-serif); cursor: pointer; }
 .lu-menu-list button:hover, .lu-menu-list button:focus-visible { background: rgb(128 128 128 / .14); }
 .lu-menu-list .lu-danger-text { color: var(--lucid-danger); }
-.lu-button:focus-visible, .lu-menu-list button:focus-visible, .lu-chip button:focus-visible { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
-.lu-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px; border-radius: 99px; font: 500 13px system-ui, sans-serif; }
+.lu-button:focus-visible, .lu-menu-list button:focus-visible, .lu-chip button:focus-visible { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); outline-offset: 2px; }
+.lu-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px; border-radius: var(--lucid-pill, 99px); font: 500 13px var(--lucid-font, system-ui, sans-serif); }
 .lu-chip button { width: 28px; height: 28px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 16px; cursor: pointer; }
 .lu-progress {
-  height: 8px; overflow: hidden; border-radius: 99px; background: rgb(128 128 128 / .2);
+  height: 8px; overflow: hidden; border-radius: var(--lucid-pill, 99px); background: rgb(128 128 128 / .2);
   -webkit-backdrop-filter: var(--lucid-blur); backdrop-filter: var(--lucid-blur);
 }
 .lu-progress i { display: block; height: 100%; transform-origin: left; background: var(--lucid-accent); transition: transform .4s var(--lucid-spring); }
@@ -99,97 +99,97 @@
 .lu-tone-success { --lucid-tone: var(--lucid-success); }
 .lu-tone-warning { --lucid-tone: var(--lucid-warning); }
 .lu-tone-danger { --lucid-tone: var(--lucid-danger); }
-.lu-badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font: 600 12px/1.6 system-ui, sans-serif; color: var(--lucid-tone, var(--lucid-muted)); background: rgb(128 128 128 / .14); }
-.lu-avatar { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; font: 600 13px system-ui, sans-serif; color: var(--lucid-on-accent); background: var(--lucid-accent); }
+.lu-badge { display: inline-block; padding: 2px 10px; border-radius: var(--lucid-pill, 99px); font: 600 12px/1.6 var(--lucid-font, system-ui, sans-serif); color: var(--lucid-tone, var(--lucid-muted)); background: rgb(128 128 128 / .14); }
+.lu-avatar { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; font: 600 13px var(--lucid-font, system-ui, sans-serif); color: var(--lucid-on-accent); background: var(--lucid-accent); }
 .lu-avatar.lu-sm { width: 28px; height: 28px; font-size: 11px; }
 .lu-avatar.lu-lg { width: 56px; height: 56px; font-size: 17px; }
 .lu-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .lu-avatars { display: inline-flex; }
 .lu-avatars > * { box-shadow: 0 0 0 2px var(--lucid-bg); }
 .lu-avatars > * + * { margin-left: -10px; }
-.lu-alert { padding: 14px 18px; border-radius: 18px; border-left: 4px solid var(--lucid-tone, var(--lucid-accent)); }
+.lu-alert { padding: 14px 18px; border-radius: calc(18px * var(--lucid-round, 1)); border-left: 4px solid var(--lucid-tone, var(--lucid-accent)); }
 .lu-alert strong { color: var(--lucid-tone, inherit); }
 .lu-empty { display: grid; justify-items: center; gap: 8px; padding: 32px 16px; text-align: center; color: var(--lucid-text); }
 .lu-empty p { margin: 0; color: var(--lucid-muted); }
-.lu-skeleton { display: block; max-width: 100%; border-radius: 8px; background: rgb(128 128 128 / .22); animation: lu-pulse 1.2s ease-in-out infinite alternate; }
+.lu-skeleton { display: block; max-width: 100%; border-radius: calc(8px * var(--lucid-round, 1)); background: rgb(128 128 128 / .22); animation: lu-pulse 1.2s ease-in-out infinite alternate; }
 @keyframes lu-pulse { to { opacity: .45; } }
-.lu-ring { position: relative; display: inline-grid; place-items: center; font: 600 13px system-ui, sans-serif; }
+.lu-ring { position: relative; display: inline-grid; place-items: center; font: 600 13px var(--lucid-font, system-ui, sans-serif); }
 .lu-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 3.2; }
 .lu-ring circle:first-child { stroke: rgb(128 128 128 / .22); }
 .lu-ring circle + circle { stroke: var(--lucid-accent); stroke-linecap: round; transition: stroke-dasharray .4s var(--lucid-spring); }
 
 /* Form */
-.lu-field.lu-sm { padding: 4px 14px; border-radius: 14px; }
-.lu-field.lu-lg { padding: 14px 18px; border-radius: 22px; }
-.lu-field textarea { display: block; width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; padding: 2px 0; }
+.lu-field.lu-sm { padding: 4px 14px; border-radius: calc(14px * var(--lucid-round, 1)); }
+.lu-field.lu-lg { padding: 14px 18px; border-radius: calc(22px * var(--lucid-round, 1)); }
+.lu-field textarea { display: block; width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px var(--lucid-font, system-ui, sans-serif); padding: 2px 0; }
 .lu-field textarea { resize: vertical; }
 .lu-password { position: relative; padding-right: 52px; }
 .lu-password label { display: block; }
 .lu-password button { position: absolute; top: 50%; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: none; color: var(--lucid-muted); cursor: pointer; }
 .lu-password button:hover { background: rgb(128 128 128 / .16); }
-.lu-password button:focus-visible { outline: 2px solid var(--lucid-accent); }
+.lu-password button:focus-visible { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); }
 .lu-password input::-ms-reveal { display: none; }
-.lu-search { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 99px; }
-.lu-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; }
-.lu-search:focus-within { outline: 2px solid var(--lucid-accent); }
+.lu-search { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: var(--lucid-pill, 99px); }
+.lu-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 16px var(--lucid-font, system-ui, sans-serif); }
+.lu-search:focus-within { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); }
 .lu-check { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: var(--lucid-text); }
 .lu-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.lu-check i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 7px; background: rgb(128 128 128 / .3); color: transparent; transition: transform .2s var(--lucid-spring); }
+.lu-check i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: calc(7px * var(--lucid-round, 1)); background: rgb(128 128 128 / .3); color: transparent; transition: transform .2s var(--lucid-spring); }
 .lu-check input:checked + i { background: var(--lucid-accent); color: var(--lucid-on-accent); }
 .lu-radio i { border-radius: 50%; }
 .lu-radio input:checked + i { box-shadow: inset 0 0 0 6px var(--lucid-accent); background: var(--lucid-on-accent); }
 .lu-check:active i { transform: scale(.85); }
 .lu-check input:disabled ~ * { opacity: .5; cursor: not-allowed; }
-.lu-check input:focus-visible + i { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
+.lu-check input:focus-visible + i { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); outline-offset: 2px; }
 .lu-radios { border: 0; margin: 0; padding: 0; color: var(--lucid-text); }
 .lu-radios legend { padding: 0; font-size: 13px; color: var(--lucid-muted); }
 .lu-slider { display: block; color: var(--lucid-text); }
 .lu-slider > span { display: flex; justify-content: space-between; font-size: 13px; }
 .lu-slider input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
-.lu-slider input::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--lucid-accent) var(--lu-fill), rgb(128 128 128 / .3) var(--lu-fill)); }
-.lu-slider input::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--lucid-accent) var(--lu-fill), rgb(128 128 128 / .3) var(--lu-fill)); }
+.lu-slider input::-webkit-slider-runnable-track { height: 8px; border-radius: var(--lucid-pill, 99px); background: linear-gradient(90deg, var(--lucid-accent) var(--lu-fill), rgb(128 128 128 / .3) var(--lu-fill)); }
+.lu-slider input::-moz-range-track { height: 8px; border-radius: var(--lucid-pill, 99px); background: linear-gradient(90deg, var(--lucid-accent) var(--lu-fill), rgb(128 128 128 / .3) var(--lu-fill)); }
 .lu-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
 .lu-slider input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
-.lu-stepper { align-self: flex-start; display: inline-flex; align-items: center; padding: 2px; border-radius: 99px; }
+.lu-stepper { align-self: flex-start; display: inline-flex; align-items: center; padding: 2px; border-radius: var(--lucid-pill, 99px); }
 .lu-stepper output { min-width: 32px; text-align: center; font-weight: 600; }
-.lu-stepper button, .lu-pages button, .lu-calendar button { display: grid; place-items: center; border: 0; background: none; color: inherit; font: 500 14px system-ui, sans-serif; cursor: pointer; border-radius: 99px; }
+.lu-stepper button, .lu-pages button, .lu-calendar button { display: grid; place-items: center; border: 0; background: none; color: inherit; font: 500 14px var(--lucid-font, system-ui, sans-serif); cursor: pointer; border-radius: var(--lucid-pill, 99px); }
 .lu-stepper button { width: 44px; height: 44px; }
 .lu-stepper button:disabled, .lu-pages button:disabled, .lu-carousel button:disabled { opacity: .35; cursor: default; }
 .lu-otp { position: relative; display: inline-flex; gap: 8px; max-width: 100%; color: var(--lucid-text); }
 .lu-otp input { position: absolute; inset: 0; z-index: 1; width: 100%; opacity: 0; font-size: 16px; }
-.lu-otp > span { display: grid; place-items: center; width: 44px; min-width: 0; height: 52px; border-radius: 14px; font: 600 20px system-ui, sans-serif; }
-.lu-otp input:focus-visible ~ .lu-next { outline: 2px solid var(--lucid-accent); }
+.lu-otp > span { display: grid; place-items: center; width: 44px; min-width: 0; height: 52px; border-radius: calc(14px * var(--lucid-round, 1)); font: 600 20px var(--lucid-font, system-ui, sans-serif); }
+.lu-otp input:focus-visible ~ .lu-next { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); }
 .lu-combo, .lu-datepicker { position: relative; }
 .lu-datepicker > button { width: 100%; text-align: left; font: inherit; cursor: pointer; }
-.lu-datepicker > button b { display: flex; justify-content: space-between; align-items: center; font: 500 16px system-ui, sans-serif; }
-.lu-upload { position: relative; display: grid; justify-items: center; gap: 4px; padding: 24px 16px; border-radius: 22px; border-style: dashed; border-color: rgb(128 128 128 / .5); text-align: center; cursor: pointer; }
+.lu-datepicker > button b { display: flex; justify-content: space-between; align-items: center; font: 500 16px var(--lucid-font, system-ui, sans-serif); }
+.lu-upload { position: relative; display: grid; justify-items: center; gap: 4px; padding: 24px 16px; border-radius: calc(22px * var(--lucid-round, 1)); border-style: dashed; border-color: rgb(128 128 128 / .5); text-align: center; cursor: pointer; }
 .lu-upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .lu-upload small { color: var(--lucid-muted); }
-.lu-upload.lu-over, .lu-upload:focus-within { outline: 2px solid var(--lucid-accent); }
+.lu-upload.lu-over, .lu-upload:focus-within { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); }
 
 /* Popups. A blurred parent makes its own stacking context, so lift it while a popup is open. */
 .lu-glass:has(.lu-pop) { z-index: 30; }
 .lu-card:has(.lu-pop) { position: relative; }
-.lu-glass.lu-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; margin: 0; padding: 6px; border-radius: 20px; background: var(--lucid-pop); animation: lu-in .25s var(--lucid-spring); }
+.lu-glass.lu-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; margin: 0; padding: 6px; border-radius: calc(20px * var(--lucid-round, 1)); background: var(--lucid-pop); animation: lu-in .25s var(--lucid-spring); }
 ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
-.lu-pop li { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; cursor: pointer; }
+.lu-pop li { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: calc(14px * var(--lucid-round, 1)); cursor: pointer; }
 .lu-pop li:hover, .lu-pop li.lu-active { background: rgb(128 128 128 / .18); }
 .lu-pop li[aria-selected="true"] { font-weight: 700; }
 .lu-pop li.lu-none { color: var(--lucid-muted); cursor: default; }
 .lu-tip { position: relative; display: inline-block; }
-.lu-tip [role="tooltip"] { position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 40; width: max-content; max-width: 220px; padding: 6px 10px; border-radius: 10px; font: 500 12px system-ui, sans-serif; color: var(--lucid-bg); background: var(--lucid-text); transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
+.lu-tip [role="tooltip"] { position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 40; width: max-content; max-width: 220px; padding: 6px 10px; border-radius: calc(10px * var(--lucid-round, 1)); font: 500 12px var(--lucid-font, system-ui, sans-serif); color: var(--lucid-bg); background: var(--lucid-text); transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
 .lu-tip:hover [role="tooltip"], .lu-tip:focus-within [role="tooltip"] { visibility: visible; opacity: 1; }
 .lu-tip.lu-tip-off [role="tooltip"] { visibility: hidden; }
 .lu-toasts { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; z-index: 100; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
-.lu-toast { display: flex; align-items: center; gap: 8px; max-width: 360px; padding: 4px 6px 4px 18px; border-radius: 99px; background: var(--lucid-pop); border-left: 4px solid var(--lucid-tone, var(--lucid-accent)); pointer-events: auto; animation: lu-in .3s var(--lucid-spring); }
+.lu-toast { display: flex; align-items: center; gap: 8px; max-width: 360px; padding: 4px 6px 4px 18px; border-radius: var(--lucid-pill, 99px); background: var(--lucid-pop); border-left: 4px solid var(--lucid-tone, var(--lucid-accent)); pointer-events: auto; animation: lu-in .3s var(--lucid-spring); }
 .lu-sheet { position: fixed; padding: 0; max-width: none; max-height: none; background: var(--lucid-pop); }
 .lu-sheet > div { padding: 24px; }
 .lu-sheet h2 { margin: 0 0 12px; font-size: 18px; }
 .lu-sheet::backdrop { background: rgb(10 11 20 / .35); }
-.lu-sheet-bottom { inset: auto 0 0; margin: 0 auto; width: min(100%, 560px); max-height: 85dvh; border-radius: 28px 28px 0 0; }
+.lu-sheet-bottom { inset: auto 0 0; margin: 0 auto; width: min(100%, 560px); max-height: 85dvh; border-radius: calc(28px * var(--lucid-round, 1)) calc(28px * var(--lucid-round, 1)) 0 0; }
 .lu-sheet-left, .lu-sheet-right { top: 0; bottom: 0; height: 100dvh; width: min(85vw, 340px); margin: 0; }
-.lu-sheet-left { left: 0; right: auto; border-radius: 0 28px 28px 0; }
-.lu-sheet-right { left: auto; right: 0; border-radius: 28px 0 0 28px; }
+.lu-sheet-left { left: 0; right: auto; border-radius: 0 calc(28px * var(--lucid-round, 1)) calc(28px * var(--lucid-round, 1)) 0; }
+.lu-sheet-right { left: auto; right: 0; border-radius: calc(28px * var(--lucid-round, 1)) 0 0 calc(28px * var(--lucid-round, 1)); }
 .lu-modal, .lu-sheet { opacity: 0; transition: opacity .25s ease, transform .3s ease, overlay .3s allow-discrete, display .3s allow-discrete; }
 .lu-modal[open], .lu-sheet[open] { opacity: 1; transform: none; }
 .lu-modal { transform: translateY(12px) scale(.96); }
@@ -207,18 +207,18 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 }
 
 /* Navigation */
-.lu-navbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 6px 8px 6px 20px; border-radius: 28px; }
+.lu-navbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 6px 8px 6px 20px; border-radius: calc(28px * var(--lucid-round, 1)); }
 .lu-navbar > div { display: flex; align-items: center; gap: 4px; }
 .lu-bottombar, .lu-sidebar { display: flex; padding: 6px; }
-.lu-bottombar { justify-content: space-around; border-radius: 99px; }
-.lu-sidebar { flex-direction: column; gap: 2px; border-radius: 24px; }
-.lu-bottombar button, .lu-sidebar button { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; background: none; color: inherit; font: 500 13px system-ui, sans-serif; cursor: pointer; border-radius: 99px; padding: 0 14px; }
+.lu-bottombar { justify-content: space-around; border-radius: var(--lucid-pill, 99px); }
+.lu-sidebar { flex-direction: column; gap: 2px; border-radius: calc(24px * var(--lucid-round, 1)); }
+.lu-bottombar button, .lu-sidebar button { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; background: none; color: inherit; font: 500 13px var(--lucid-font, system-ui, sans-serif); cursor: pointer; border-radius: var(--lucid-pill, 99px); padding: 0 14px; }
 .lu-bottombar button { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; padding: 4px; }
-.lu-sidebar button { border-radius: 16px; }
+.lu-sidebar button { border-radius: calc(16px * var(--lucid-round, 1)); }
 .lu-bottombar, .lu-sidebar { position: relative; }
 .lu-bottombar > i, .lu-sidebar > i { position: absolute; top: 6px; left: 6px; background: var(--lucid-accent); transition: transform .35s var(--lucid-spring); }
-.lu-bottombar > i { bottom: 6px; width: calc((100% - 12px) / var(--lu-n)); border-radius: 99px; transform: translateX(calc(var(--lu-i) * 100%)); }
-.lu-sidebar > i { right: 6px; height: 44px; border-radius: 16px; transform: translateY(calc(var(--lu-i) * (100% + 2px))); }
+.lu-bottombar > i { bottom: 6px; width: calc((100% - 12px) / var(--lu-n)); border-radius: var(--lucid-pill, 99px); transform: translateX(calc(var(--lu-i) * 100%)); }
+.lu-sidebar > i { right: 6px; height: 44px; border-radius: calc(16px * var(--lucid-round, 1)); transform: translateY(calc(var(--lu-i) * (100% + 2px))); }
 .lu-bottombar button, .lu-sidebar button { position: relative; transition: color .25s; }
 .lu-bottombar button[aria-current], .lu-sidebar button[aria-current] { color: var(--lucid-on-accent); font-weight: 700; }
 .lu-crumbs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--lucid-text); }
@@ -228,13 +228,13 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-pages button { min-width: 36px; height: 36px; }
 .lu-pages button { transition: background-color .25s, color .25s; }
 .lu-pages button.lu-glass { font-weight: 700; background: var(--lucid-accent); color: var(--lucid-on-accent); animation: lu-in .3s var(--lucid-spring); }
-.lu-steps { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 8px 16px; border-radius: 24px; list-style: none; font: 500 13px system-ui, sans-serif; }
+.lu-steps { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 8px 16px; border-radius: calc(24px * var(--lucid-round, 1)); list-style: none; font: 500 13px var(--lucid-font, system-ui, sans-serif); }
 .lu-steps li { display: flex; align-items: center; gap: 6px; color: var(--lucid-muted); }
 .lu-steps i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 12px; background: rgb(128 128 128 / .2); }
 .lu-steps [aria-current] { color: var(--lucid-text); font-weight: 700; }
 .lu-steps [aria-current] i, .lu-steps .lu-done i { background: var(--lucid-accent); color: var(--lucid-on-accent); }
-.lu-accordion { padding: 4px 16px; border-radius: 22px; }
-.lu-item > button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 600 14px system-ui, sans-serif; text-align: left; cursor: pointer; }
+.lu-accordion { padding: 4px 16px; border-radius: calc(22px * var(--lucid-round, 1)); }
+.lu-item > button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; min-height: calc(48px * var(--lucid-space, 1)); padding: 0; border: 0; background: none; color: inherit; font: 600 14px var(--lucid-font, system-ui, sans-serif); text-align: left; cursor: pointer; }
 .lu-item > button svg { transition: transform .3s var(--lucid-spring); }
 .lu-item.lu-open > button svg { transform: rotate(180deg); }
 .lu-item > div { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s, visibility .3s; }
@@ -250,7 +250,7 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-calendar header button { width: 36px; height: 36px; }
 .lu-calendar header button:disabled { opacity: .3; cursor: default; }
 .lu-calendar header strong { display: flex; gap: 4px; }
-.lu-calendar .lu-select button.lu-field { width: auto; min-height: 36px; padding: 0 10px; border-radius: 12px; }
+.lu-calendar .lu-select button.lu-field { width: auto; min-height: 36px; padding: 0 10px; border-radius: calc(12px * var(--lucid-round, 1)); }
 .lu-calendar .lu-select button.lu-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lu-calendar .lu-select button.lu-field b { font-size: 14px; }
 .lu-calendar .lu-glass.lu-pop { min-width: 92px; }
@@ -261,49 +261,49 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-calendar button[aria-current="date"] { font-weight: 800; text-decoration: underline; }
 .lu-calendar button[aria-pressed="true"], .lu-calendar button[aria-pressed="true"]:hover { background: var(--lucid-accent); color: var(--lucid-on-accent); }
 .lu-calendar button[aria-disabled="true"] { opacity: .3; cursor: default; }
-.lu-table { overflow-x: auto; border-radius: 20px; }
+.lu-table { overflow-x: auto; border-radius: calc(20px * var(--lucid-round, 1)); }
 .lu-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.lu-table th, .lu-table td { padding: 10px 14px; text-align: left; white-space: nowrap; }
+.lu-table th, .lu-table td { padding: calc(10px * var(--lucid-space, 1)) 14px; text-align: left; white-space: nowrap; }
 .lu-table th { font-size: 12px; color: var(--lucid-muted); }
-.lu-table th button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+.lu-table th button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: 600 12px var(--lucid-font, system-ui, sans-serif); cursor: pointer; }
 .lu-table tbody tr { border-top: 1px solid rgb(128 128 128 / .18); }
 .lu-carousel { position: relative; color: var(--lucid-text); }
-.lu-carousel > div { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 22px; }
+.lu-carousel > div { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: calc(22px * var(--lucid-round, 1)); }
 .lu-carousel > div > div { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .lu-carousel > button { position: absolute; top: calc(50% - 26px); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; }
 .lu-prev { left: 8px; }
 .lu-carousel > .lu-next { right: 8px; }
 .lu-carousel > span { display: flex; justify-content: center; gap: 6px; height: 16px; align-items: flex-end; }
-.lu-carousel i { width: 6px; height: 6px; border-radius: 99px; background: rgb(128 128 128 / .4); }
+.lu-carousel i { width: 6px; height: 6px; border-radius: var(--lucid-pill, 99px); background: rgb(128 128 128 / .4); }
 .lu-carousel i.lu-on { width: 18px; background: var(--lucid-accent); }
 .lu-countdown { display: inline-flex; gap: 8px; color: var(--lucid-text); }
 .lu-countdown > span { display: grid; justify-items: center; gap: 4px; }
-.lu-countdown b { min-width: 52px; padding: 10px 6px; border-radius: 14px; text-align: center; font: 700 20px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.lu-countdown b { min-width: 52px; padding: 10px 6px; border-radius: calc(14px * var(--lucid-round, 1)); text-align: center; font: 700 20px var(--lucid-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 .lu-countdown small { color: var(--lucid-muted); }
-:is(.lu-stepper, .lu-pages, .lu-calendar, .lu-table, .lu-carousel, .lu-bottombar, .lu-sidebar) button:focus-visible, .lu-carousel > div:focus-visible, .lu-item > button:focus-visible, .lu-slider input:focus-visible, .lu-datepicker > button:focus-visible { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
+:is(.lu-stepper, .lu-pages, .lu-calendar, .lu-table, .lu-carousel, .lu-bottombar, .lu-sidebar) button:focus-visible, .lu-carousel > div:focus-visible, .lu-item > button:focus-visible, .lu-slider input:focus-visible, .lu-datepicker > button:focus-visible { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); outline-offset: 2px; }
 
 .lu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lu-field span.lu-money { display: flex; align-items: center; gap: 6px; }
-.lu-money > b { font: 600 16px system-ui, sans-serif; color: var(--lucid-muted); }
+.lu-money > b { font: 600 16px var(--lucid-font, system-ui, sans-serif); color: var(--lucid-muted); }
 .lu-datepicker > button b em { min-width: 0; overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
 .lu-datepicker > button b { gap: 8px; }
 .lu-glass.lu-pop.lu-time { display: flex; gap: 4px; }
 .lu-time > div { display: grid; align-content: start; gap: 2px; max-height: 220px; overflow: auto; scrollbar-width: thin; }
-.lu-time button { min-width: 56px; min-height: 36px; border: 0; border-radius: 12px; background: none; color: inherit; font: 500 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.lu-time button { min-width: 56px; min-height: 36px; border: 0; border-radius: calc(12px * var(--lucid-round, 1)); background: none; color: inherit; font: 500 14px var(--lucid-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; cursor: pointer; }
 .lu-time button:hover { background: rgb(128 128 128 / .18); }
 .lu-time button[aria-pressed="true"] { background: var(--lucid-accent); color: var(--lucid-on-accent); }
 .lu-glass.lu-pop.lu-multi { right: 0; max-height: 280px; overflow: auto; padding: 6px 12px; }
-.lu-multi > input { width: 100%; min-height: 40px; border: 0; border-radius: 12px; padding: 0 12px; background: rgb(128 128 128 / .14); color: inherit; font: 16px system-ui, sans-serif; }
+.lu-multi > input { width: 100%; min-height: 40px; border: 0; border-radius: calc(12px * var(--lucid-round, 1)); padding: 0 12px; background: rgb(128 128 128 / .14); color: inherit; font: 16px var(--lucid-font, system-ui, sans-serif); }
 .lu-multi p { margin: 8px 0; color: var(--lucid-muted); }
-.lu-time button:focus-visible, .lu-multi > input:focus-visible, .lu-list button:focus-visible, .lu-list a:focus-visible { outline: 2px solid var(--lucid-accent); outline-offset: -2px; }
+.lu-time button:focus-visible, .lu-multi > input:focus-visible, .lu-list button:focus-visible, .lu-list a:focus-visible { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); outline-offset: -2px; }
 .lu-calendar > div button[data-in] { width: 100%; border-radius: 0; background: rgb(128 128 128 / .2); }
 .lu-stat { display: grid; gap: 4px; }
 .lu-stat > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--lucid-muted); }
-.lu-stat > strong { font: 700 28px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.lu-stat > strong { font: 700 28px var(--lucid-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 .lu-stat small { display: flex; flex-wrap: wrap; gap: 8px; color: var(--lucid-muted); }
 .lu-stat small b { display: inline-flex; align-items: center; color: var(--lucid-tone); }
-.lu-list { margin: 0; padding: 6px; border-radius: 22px; list-style: none; color: var(--lucid-text); }
-.lu-list li > * { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 16px; background: none; color: inherit; font: 14px system-ui, sans-serif; text-align: left; text-decoration: none; }
+.lu-list { margin: 0; padding: 6px; border-radius: calc(22px * var(--lucid-round, 1)); list-style: none; color: var(--lucid-text); }
+.lu-list li > * { display: flex; align-items: center; gap: 12px; width: 100%; min-height: calc(52px * var(--lucid-space, 1)); padding: calc(8px * var(--lucid-space, 1)) 12px; border: 0; border-radius: calc(16px * var(--lucid-round, 1)); background: none; color: inherit; font: 14px var(--lucid-font, system-ui, sans-serif); text-align: left; text-decoration: none; }
 .lu-list button, .lu-list a { cursor: pointer; transition: background-color .2s; }
 .lu-list button:hover, .lu-list a:hover { background: rgb(128 128 128 / .14); }
 .lu-list li > * > span:not([class]) { flex: 1; min-width: 0; }
@@ -316,13 +316,13 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 
 .lu-select { position: relative; min-width: 0; }
 .lu-select > button.lu-field { width: 100%; text-align: left; color: var(--lucid-text); font: inherit; cursor: pointer; }
-.lu-select > button b { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 16px system-ui, sans-serif; }
+.lu-select > button b { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 16px var(--lucid-font, system-ui, sans-serif); }
 .lu-select > button b em { min-width: 0; overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
 .lu-select > button b svg { flex: none; transition: transform .25s var(--lucid-spring); }
 .lu-select > button[aria-expanded="true"] b svg { transform: rotate(180deg); }
 .lu-select > button b.lu-empty-value { color: var(--lucid-muted); }
 .lu-select > button:disabled { opacity: .5; cursor: not-allowed; }
-.lu-select > button.lu-field:focus-visible { outline: 2px solid var(--lucid-accent); }
+.lu-select > button.lu-field:focus-visible { outline: 2px solid var(--lucid-focus, var(--lucid-accent)); }
 .lu-select > button.lu-field.lu-invalid { outline: 2px solid var(--lucid-danger); }
 .lu-select li { justify-content: space-between; gap: 8px; }
 .lu-select > .lu-native { position: absolute; bottom: 0; left: 50%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -344,8 +344,8 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-sheet-left.lu-width-lg, .lu-sheet-right.lu-width-lg { width: min(92vw, 480px); }
 .lu-sheet-bottom.lu-width-sm { width: min(100%, 400px); }
 .lu-sheet-bottom.lu-width-lg { width: min(100%, 800px); }
-.lu-card.lu-card-sm { padding: 14px; border-radius: 18px; }
-.lu-card.lu-card-lg { padding: 32px; border-radius: 30px; }
+.lu-card.lu-card-sm { padding: 14px; border-radius: calc(18px * var(--lucid-round, 1)); }
+.lu-card.lu-card-lg { padding: 32px; border-radius: calc(30px * var(--lucid-round, 1)); }
 
 /* Variants */
 .lu-card-solid.lu-glass { background: var(--lucid-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -359,7 +359,7 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-spinner.lu-z-sm { zoom: .75; }
 .lu-spinner.lu-z-lg { zoom: 2; }
 .lu-spinner.lu-dots, .lu-spinner.lu-bars { display: inline-flex; align-items: center; justify-content: space-between; width: 22px; border: 0; animation: none; }
-.lu-spinner i { width: 5px; height: 5px; border-radius: 99px; background: currentColor; animation: lu-blink .6s ease-in-out infinite alternate; }
+.lu-spinner i { width: 5px; height: 5px; border-radius: var(--lucid-pill, 99px); background: currentColor; animation: lu-blink .6s ease-in-out infinite alternate; }
 .lu-spinner.lu-bars i { height: 14px; }
 .lu-spinner i:nth-child(2) { animation-delay: .15s; }
 .lu-spinner i:nth-child(3) { animation-delay: .3s; }
@@ -377,7 +377,7 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-tabs.lu-underline > i { top: auto; bottom: 0; height: 3px; }
 .lu-tabs.lu-underline input:checked + span { color: inherit; font-weight: 800; }
 .lu-accordion.lu-separated { display: grid; gap: 8px; padding: 0; color: var(--lucid-text); }
-.lu-separated > .lu-item { padding: 0 16px; border: 0; border-radius: 18px; }
+.lu-separated > .lu-item { padding: 0 16px; border: 0; border-radius: calc(18px * var(--lucid-round, 1)); }
 .lu-steps.lu-dots i { width: 10px; height: 10px; font-size: 0; }
 .lu-steps.lu-dots i svg { display: none; }
 .lu-table.lu-striped tbody tr { border-top: 0; }

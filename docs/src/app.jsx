@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
+import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
 import * as demos from "./demos.jsx";
+import { Preview } from "./preview.jsx";
 import releases from "../releases.json";
 
 const REPO = "https://github.com/Frtsnts10/lucid-ui";
@@ -159,34 +160,53 @@ function Components({ t }) {
   );
 }
 
-const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-  .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-// Picks the text colour that stays most readable on both accent stops.
-const onAccent = (a, b) => ["#ffffff", "#14162a"].map((c) => [c, Math.min(contrast(c, a), contrast(c, b))]).sort((x, y) => y[1] - x[1])[0];
+const PRESETS = [["Peach", "#ffae93", "#ffcf8a"], ["Sky", "#7cc8ff", "#8fe3f5"], ["Lilac", "#bba7ff", "#e0b0ff"], ["Mint", "#0f7a5f", "#12876a"], ["Rose", "#c2255c", "#a61e4d"]];
+const FONTS = [["", "System"], ["Georgia, serif", "Serif"], ["ui-rounded, 'Nunito', 'Segoe UI', sans-serif", "Rounded"], ["ui-monospace, monospace", "Mono"]];
 
-function Theme({ t, accent, setAccent, blur, setBlur }) {
-  const [a, b] = accent ?? ["#777b88", "#777b88"];
-  const [on, ratio] = onAccent(a, b);
-  const css = accent ? `:root:root {\n  --lucid-accent: ${a};\n  --lucid-accent-2: ${b};\n  --lucid-on-accent: ${on};\n}` : t("/* warna dasar, tidak perlu CSS */", "/* default colors, no CSS needed */");
+function Theme({ t, theme, setTheme, blur, setBlur }) {
+  const set = (patch) => setTheme({ ...theme, ...patch });
+  const css = makeTheme(theme) || t("/* tampilan dasar, tidak perlu CSS */", "/* default look, no CSS needed */");
+  const pick = (key, label, items) => (
+    <div>
+      <small>{label}</small>
+      <Tabs label={label} value={theme[key] ?? items[1][0]} onChange={(v) => set({ [key]: v })} items={items.map(([value, name]) => ({ value, label: name }))} />
+    </div>
+  );
   return (
     <>
       <h1>{t("Tema", "Theme")}</h1>
+      <p>{t("Atur sekali, seluruh website ikut berubah. Salin CSS-nya ke project kamu.", "Set it once and this whole site follows. Copy the CSS into your project.")}</p>
+      <div className="theme-grid">
+        <Card>
+          <h3>{t("Warna", "Color")}</h3>
+          <div className="demo-row">
+            {PRESETS.map(([name, color, color2]) => (
+              <Button key={name} size="sm" onClick={() => set({ color, color2 })}><i className="dot" style={{ background: `linear-gradient(135deg,${color},${color2})` }} />{name}</Button>
+            ))}
+            <Button size="sm" variant="ghost" onClick={() => setTheme({})}>{t("Reset", "Reset")}</Button>
+          </div>
+          <label className="demo-row">{t("Warna sendiri", "Your color")} <input type="color" value={theme.color ?? "#777b88"} onChange={(e) => set({ color: e.target.value, color2: undefined })} /></label>
+          <small>{t("Versi terang dan gelap dihitung otomatis agar teks tetap terbaca.", "Light and dark versions are worked out so text stays readable.")}</small>
+          <div><small>Mode</small><ThemeToggle label="Mode" labels={{ light: t("Terang", "Light"), dark: t("Gelap", "Dark"), system: t("Sistem", "System") }} /></div>
+        </Card>
+        <Card>
+          <h3>{t("Bentuk", "Shape")}</h3>
+          {pick("shape", t("Sudut", "Corners"), [["sharp", t("Tegas", "Sharp")], ["soft", t("Lembut", "Soft")], ["round", t("Bulat", "Round")]])}
+          {pick("density", t("Kepadatan", "Density"), [["compact", t("Rapat", "Compact")], ["normal", "Normal"], ["cozy", t("Lega", "Cozy")]])}
+          <Select label="Font" value={theme.font ?? ""} onChange={(e) => set({ font: e.target.value })} options={FONTS.map(([value, label]) => ({ value, label }))} />
+          <Slider label={t("Tebal blur", "Blur strength")} min={0} max={32} value={theme.blur ?? 16} onChange={(v) => set({ blur: v })} format={(v) => `${v}px`} />
+          <Toggle label="Glass blur" checked={blur} onChange={(e) => setBlur(e.target.checked)} />
+        </Card>
+      </div>
+      <Card className="pv-stack">
+        <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button><Badge tone="success">Active</Badge><Chip>Chip</Chip></div>
+        <Input label="Email" type="email" placeholder="hi@lucid.app" />
+        <Progress label="Upload" value={64} />
+        <a className="lu-glass lu-button lu-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} →</a>
+      </Card>
       <Card>
-        <div className="demo-row">
-          {[["Peach", "#ffae93", "#ffcf8a"], ["Sky", "#7cc8ff", "#8fe3f5"], ["Lilac", "#bba7ff", "#e0b0ff"]]
-            .map(([name, x, y]) => <Button key={name} onClick={() => setAccent([x, y])}><i className="dot" style={{ background: `linear-gradient(135deg,${x},${y})` }} />{name}</Button>)}
-          <Button variant="ghost" onClick={() => setAccent(null)}>{t("Warna dasar", "Default")}</Button>
-        </div>
-        <div className="demo-row">
-          <label>{t("Aksen 1", "Accent 1")} <input type="color" value={a} onChange={(e) => setAccent([e.target.value, b])} /></label>
-          <label>{t("Aksen 2", "Accent 2")} <input type="color" value={b} onChange={(e) => setAccent([a, e.target.value])} /></label>
-        </div>
-        <Toggle label={t("Glass blur", "Glass blur")} checked={blur} onChange={(e) => setBlur(e.target.checked)} />
-        <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button></div>
-        {accent && ratio < 4.5 && <p className="warn">{t("Kontras teks kurang dari 4,5:1, pilih warna lain.", "Text contrast is below 4.5:1, pick another color.")}</p>}
         <Code text={css} t={t} />
+        <small>{t("Atau dari JavaScript: makeTheme({ color, shape, density, font, blur }).", "Or from JavaScript: makeTheme({ color, shape, density, font, blur }).")}</small>
       </Card>
     </>
   );
@@ -213,9 +233,8 @@ const Changelog = ({ t }) => (
 
 function App() {
   const [lang, setLang] = useState(store.get("lang") === "en" ? "en" : "id");
-  const [theme, setTheme] = useState(null); // null follows the device
   const [route, setRoute] = useState(location.hash);
-  const [accent, setAccent] = useState(null);
+  const [theme, setTheme] = useState(() => { try { return JSON.parse(store.get("theme-options")) ?? {}; } catch { return {}; } });
   const [blur, setBlur] = useState(true);
   const t = (id, en) => (lang === "id" ? id : en);
   const root = document.documentElement;
@@ -226,35 +245,28 @@ function App() {
     return () => removeEventListener("hashchange", change);
   }, []);
   useEffect(() => { root.lang = lang; store.set("lang", lang); }, [lang]);
-  useEffect(() => { if (theme) root.dataset.theme = theme; }, [theme]);
   useEffect(() => { if (blur) delete root.dataset.lucidBlur; else root.dataset.lucidBlur = "off"; }, [blur]);
-  useEffect(() => {
-    const values = accent && { accent: accent[0], "accent-2": accent[1], "on-accent": onAccent(...accent)[0] };
-    for (const k of ["accent", "accent-2", "on-accent"]) {
-      if (values) root.style.setProperty(`--lucid-${k}`, values[k]);
-      else root.style.removeProperty(`--lucid-${k}`);
-    }
-  }, [accent]);
+  useEffect(() => { store.set("theme-options", JSON.stringify(theme)); }, [theme]);
 
-  const toggleMode = () => setTheme((root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark");
-  const Page = { "#/components": Components, "#/install": Install, "#/icons": Icons, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
+  const Page = { "#/components": Components, "#/install": Install, "#/icons": Icons, "#/preview": Preview, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
 
   return (
     <ToastProvider>
       <div className="bg" aria-hidden><i /><i /><i /></div>
+      <style>{makeTheme(theme)}</style>
       <main className={Page === Home ? "home" : undefined}>
         <header className="lu-glass top">
           <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Lucid UI</a>
           <nav>
-            {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
+            {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/preview", t("Contoh", "Example")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
               .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
           </nav>
           <span className="langs" role="group" aria-label="Language">
             {["id", "en"].map((l) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </span>
-          <Button size="sm" onClick={toggleMode}>◐ Mode</Button>
+          <ThemeToggle variant="button" size="sm" label="Mode" />
         </header>
-        <div className="page" key={route}><Page {...{ t, accent, setAccent, blur, setBlur }} /></div>
+        <div className="page" key={route}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>
         <footer>Lucid UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
       </main>
     </ToastProvider>

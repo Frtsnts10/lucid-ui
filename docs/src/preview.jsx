@@ -1,0 +1,220 @@
+// Example app page: a small shop back office built from every Lucid UI component and icon.
+import { useState } from "react";
+import {
+  Accordion, Alert, Avatar, AvatarGroup, Badge, BottomBar, Breadcrumb, Button, Calendar, Card, Carousel, Checkbox, Chip,
+  CircularProgress, Combobox, ConfirmDialog, Countdown, CurrencyInput, DatePicker, DateRangePicker, EmptyState, Icon, IconButton,
+  Input, List, Menu, Modal, MultiSelect, Navbar, OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar,
+  Skeleton, Slider, Spinner, StatCard, Stepper, Steps, Table, Tabs, Textarea, ThemeToggle, TimePicker, Toggle, Tooltip, Upload,
+  iconNames, useToast,
+} from "lucid-ui";
+
+const PEOPLE = ["Nadia Rahman", "Arlo Okafor", "Imani Moreau", "Budi Santoso", "Sari Dewi", "Dian Putri"];
+const ORDERS = PEOPLE.map((name, i) => ({ id: `#${1042 - i}`, name, status: i % 3 === 1 ? "Pending" : "Paid", total: [125000, 48000, 310000, 76000, 92000, 154000][i] }));
+const rupiah = (n) => `Rp ${n.toLocaleString("id-ID")}`;
+const opts = (list) => list.map((v) => ({ value: v, label: v }));
+
+function Dashboard({ t }) {
+  const [range, setRange] = useState("week");
+  const [until] = useState(() => new Date(Date.now() + 5 * 3600e3));
+  const [day, setDay] = useState(null);
+  return (
+    <>
+      <Tabs label={t("Rentang", "Range")} variant="underline" value={range} onChange={setRange}
+        items={[{ value: "day", label: t("Hari", "Day") }, { value: "week", label: t("Minggu", "Week") }, { value: "month", label: t("Bulan", "Month") }]} />
+      <div className="pv-grid">
+        <StatCard label={t("Omzet", "Revenue")} value="Rp 12,4 jt" change={8.2} icon="chart" />
+        <StatCard label={t("Pesanan", "Orders")} value="318" change={-3} icon="cart" />
+        <StatCard label={t("Pelanggan", "Customers")} value="1.204" change={12} icon="users" />
+      </div>
+      <Alert tone="warning" title={t("3 produk hampir habis", "3 products are running low")} />
+      <Carousel label="Promo" slides={[[t("Promo akhir tahun", "Year-end sale"), "star"], [t("Gratis ongkir", "Free delivery"), "send"]].map(([text, icon]) => (
+        <Card key={text} className="pv-slide"><Icon name={icon} size={32} /><strong>{text}</strong></Card>
+      ))} />
+      <div className="pv-grid">
+        <Card>
+          <h3><Icon name="clock" /> {t("Flash sale berakhir", "Flash sale ends")}</h3>
+          <Countdown until={until} />
+        </Card>
+        <Card className="pv-row">
+          <CircularProgress label={t("Target bulan ini", "Monthly target")} value={72} />
+          <CircularProgress label={t("Stok", "Stock")} value={45} variant="gauge" />
+          <div className="pv-fill"><Progress label={t("Gudang", "Storage")} value={64} variant="segmented" /><small>{t("Gudang 64%", "Storage 64%")}</small></div>
+        </Card>
+        <Card><h3><Icon name="calendar" /> {t("Jadwal", "Schedule")}</h3><Calendar value={day} onChange={setDay} /></Card>
+      </div>
+    </>
+  );
+}
+
+function Orders({ t }) {
+  const toast = useToast();
+  const [detail, setDetail] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [filters, setFilters] = useState(false);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState("all");
+  return (
+    <>
+      <div className="pv-row">
+        <DateRangePicker label={t("Periode", "Period")} />
+        <Button onClick={() => setFilters(true)}><Icon name="filter" /> Filter</Button>
+        <Menu label={<><Icon name="more" /> {t("Aksi", "Actions")}</>} items={[
+          { label: t("Unduh laporan", "Download report"), onSelect: () => toast({ title: t("Laporan diunduh", "Report downloaded"), tone: "success" }) },
+          { label: t("Hapus draf", "Delete drafts"), danger: true, onSelect: () => setConfirm(true) },
+        ]} />
+      </div>
+      <Steps current={1} steps={[t("Dibayar", "Paid"), t("Dikemas", "Packed"), t("Dikirim", "Shipped")]} />
+      <Table caption={t("Pesanan", "Orders")} searchable selectable pageSize={4} rowKey={(r) => r.id} rows={ORDERS.filter((o) => status === "all" || o.status === status)}
+        columns={[
+          { key: "id", label: "ID", sortable: true },
+          { key: "name", label: t("Nama", "Name"), sortable: true },
+          { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "Paid" ? "success" : "warning"}>{r.status}</Badge> },
+          { key: "total", label: "Total", sortable: true, render: (r) => rupiah(r.total) },
+        ]} />
+      <List label={t("Terbaru", "Latest")} items={ORDERS.slice(0, 3).map((o) => ({
+        key: o.id, title: o.name, description: `${o.id} · ${rupiah(o.total)}`, leading: <Avatar name={o.name} size="sm" />,
+        trailing: <Icon name="right" />, onClick: () => setDetail(true),
+      }))} />
+      <Modal open={detail} onClose={() => setDetail(false)} title={t("Detail pesanan", "Order details")}>
+        <p><Icon name="pin" /> Jl. Melati 12, Medan</p>
+        <p><Icon name="phone" /> 0812-0000-0000</p>
+        <Button variant="primary" onClick={() => setDetail(false)}>{t("Tutup", "Close")}</Button>
+      </Modal>
+      <Sheet side="right" open={filters} onClose={() => setFilters(false)} title="Filter">
+        <RadioGroup label="Status" value={status} onChange={(v) => { setStatus(v); setPage(1); }}
+          options={[{ value: "all", label: t("Semua", "All") }, { value: "Paid", label: "Paid" }, { value: "Pending", label: "Pending" }]} />
+        <Button variant="primary" onClick={() => setFilters(false)}>{t("Terapkan", "Apply")}</Button>
+      </Sheet>
+      <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} danger title={t("Hapus semua draf?", "Delete all drafts?")}
+        confirmLabel={t("Hapus", "Delete")} cancelLabel={t("Batal", "Cancel")} onConfirm={() => toast({ title: t("Draf dihapus", "Drafts deleted") })} />
+      <div className="pv-row"><small>{t("Arsip", "Archive")}</small><Pagination page={page} count={9} onChange={setPage} /></div>
+    </>
+  );
+}
+
+function Products({ t }) {
+  const toast = useToast();
+  const [files, setFiles] = useState([]);
+  const [tags, setTags] = useState(["Kopi", "Favorit"]);
+  const [saving, setSaving] = useState(false);
+  const save = (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setTimeout(() => { setSaving(false); toast({ title: t("Produk disimpan (contoh)", "Product saved (demo)"), tone: "success" }); }, 900);
+  };
+  return (
+    <form className="pv-stack" onSubmit={save} onReset={() => { setFiles([]); setTags([]); }}>
+      <Card className="pv-stack">
+        <h3><Icon name="tag" /> {t("Produk baru", "New product")}</h3>
+        <Input label={t("Nama produk", "Product name")} />
+        <Textarea label={t("Deskripsi", "Description")} />
+        <CurrencyInput label={t("Harga", "Price")} defaultValue={25000} />
+        <Select label={t("Kategori", "Category")} placeholder={t("Pilih", "Choose")} options={opts(["Minuman", "Makanan", "Lainnya"])} />
+        <Combobox label={t("Pemasok", "Supplier")} options={opts(["CV Sumber Rasa", "PT Tani Jaya", "UD Maju"])} />
+        <MultiSelect label={t("Varian", "Variants")} options={opts(["Panas", "Dingin", "Less sugar"])} />
+        <div className="pv-row">
+          {tags.map((tag) => <Chip key={tag} removeLabel={`${t("Hapus", "Remove")} ${tag}`} onRemove={() => setTags(tags.filter((x) => x !== tag))}>{tag}</Chip>)}
+        </div>
+        <div className="pv-row">{t("Stok awal", "Opening stock")} <Stepper label={t("Stok", "Stock")} defaultValue={10} /></div>
+        <Slider label={t("Diskon", "Discount")} defaultValue={10} max={70} format={(v) => `${v}%`} />
+        <DatePicker label={t("Tayang mulai", "Available from")} />
+        <TimePicker label={t("Jam buka", "Opens at")} />
+        <Upload label={t("Foto produk", "Product photo")} hint={t("Tidak diunggah, hanya contoh", "Not uploaded, demo only")} accept="image/*" multiple onFiles={setFiles} />
+        {files.map((f) => <Chip key={f.name}><Icon name="image" size={14} />{f.name}</Chip>)}
+        <Toggle label={t("Tampilkan di toko", "Show in shop")} defaultChecked />
+        <Checkbox label={t("Kena pajak", "Taxable")} />
+        <div className="pv-row">
+          <Button type="submit" variant="primary" loading={saving}>{t("Simpan", "Save")}</Button>
+          <Button type="reset" variant="ghost">Reset</Button>
+        </div>
+      </Card>
+    </form>
+  );
+}
+
+function Customers({ t }) {
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const found = PEOPLE.filter((n) => n.toLowerCase().includes(query.toLowerCase()));
+  const reload = () => { setLoading(true); setTimeout(() => setLoading(false), 1200); };
+  return (
+    <>
+      <div className="pv-row">
+        <div className="pv-fill"><Search label={t("Cari pelanggan", "Search customers")} value={query} onChange={(e) => setQuery(e.target.value)} /></div>
+        <Tooltip text={t("Muat ulang", "Reload")}><IconButton label={t("Muat ulang", "Reload")} onClick={reload}><Icon name="refresh" /></IconButton></Tooltip>
+      </div>
+      <div className="pv-row"><AvatarGroup people={PEOPLE.map((name) => ({ name }))} /><small>{t("Pelanggan aktif", "Active customers")}</small></div>
+      {loading ? (
+        <Card className="pv-stack"><div className="pv-row"><Spinner label="Loading" /> {t("Memuat", "Loading")}</div><Skeleton height={44} /><Skeleton height={44} /></Card>
+      ) : found.length ? (
+        <List items={found.map((name) => ({ key: name, title: name, description: `${name.split(" ")[0].toLowerCase()}@contoh.id`, leading: <Avatar name={name} />, trailing: <Icon name="mail" /> }))} />
+      ) : (
+        <EmptyState title={t("Tidak ada pelanggan", "No customers")} action={<Button onClick={() => setQuery("")}>Reset</Button>} />
+      )}
+    </>
+  );
+}
+
+function Settings({ t, shopIcon, setShopIcon }) {
+  return (
+    <>
+      <Card className="pv-stack">
+        <h3><Icon name="settings" /> {t("Akun", "Account")}</h3>
+        <Input label="Email" type="email" defaultValue="toko@contoh.id" />
+        <Input label={t("Kata sandi baru", "New password")} type="password" autoComplete="new-password" />
+        <DatePicker label={t("Tanggal lahir", "Date of birth")} birthDate />
+        <div><small>{t("Kode verifikasi", "Verification code")}</small><br /><OtpInput label={t("Kode verifikasi", "Verification code")} /></div>
+        <ThemeToggle label="Mode" labels={{ light: t("Terang", "Light"), dark: t("Gelap", "Dark"), system: t("Sistem", "System") }} />
+        <a href="#/theme">{t("Atur warna dan bentuk di halaman Tema", "Change colors and shape on the Theme page")}</a>
+      </Card>
+      <Card className="pv-stack">
+        <h3>{t("Icon toko", "Shop icon")}</h3>
+        <small>{t("Pilih dari seluruh icon Lucid UI.", "Pick from every Lucid UI icon.")}</small>
+        <div className="pv-icons">
+          {iconNames.map((n) => (
+            <IconButton key={n} size="sm" label={n} variant={n === shopIcon ? "primary" : "ghost"} aria-pressed={n === shopIcon} onClick={() => setShopIcon(n)}>
+              <Icon name={n} />
+            </IconButton>
+          ))}
+        </div>
+      </Card>
+      <Accordion items={[
+        { title: t("Apakah data disimpan?", "Is data saved?"), content: t("Tidak. Halaman ini hanya contoh.", "No. This page is only a demo.") },
+        { title: t("Bisa dipakai di project saya?", "Can I use this in my project?"), content: t("Bisa, semua dari package lucid-ui.", "Yes, it all comes from the lucid-ui package.") },
+      ]} />
+    </>
+  );
+}
+
+const PAGES = { home: Dashboard, orders: Orders, products: Products, customers: Customers, settings: Settings };
+
+export function Preview({ t }) {
+  const [page, setPage] = useState("home");
+  const [shopIcon, setShopIcon] = useState("home");
+  const items = [["home", t("Beranda", "Home"), "home"], ["orders", t("Pesanan", "Orders"), "cart"], ["products", t("Produk", "Products"), "tag"],
+    ["customers", t("Pelanggan", "Customers"), "users"], ["settings", t("Atur", "Settings"), "settings"]]
+    .map(([value, label, icon]) => ({ value, label, icon: <Icon name={icon} /> }));
+  const title = items.find((i) => i.value === page).label;
+  const Page = PAGES[page];
+  return (
+    <>
+      <h1>{t("Contoh halaman", "Example page")}</h1>
+      <p>{t("Aplikasi toko contoh yang memakai semua komponen dan icon. Ikut tema yang kamu atur.", "A sample shop app using every component and icon. It follows your theme.")}</p>
+      <div className="pv">
+        <Navbar brand={<><Icon name={shopIcon} /> Toko Lumen</>}>
+          <ThemeToggle variant="button" size="sm" />
+          <IconButton size="sm" variant="ghost" label={t("Notifikasi", "Notifications")}><Icon name="bell" /></IconButton>
+          <Avatar name="Filo Toko" size="sm" />
+        </Navbar>
+        <div className="pv-body">
+          <div className="pv-side"><Sidebar label="Menu" items={items} value={page} onChange={setPage} /></div>
+          <div className="pv-main">
+            <Breadcrumb items={[{ label: "Toko Lumen", href: "#/preview" }, { label: title }]} />
+            <div className="pv-stack page" key={page}><Page {...{ t, shopIcon, setShopIcon }} /></div>
+          </div>
+        </div>
+        <div className="pv-bottom"><BottomBar label="Menu" items={items} value={page} onChange={setPage} /></div>
+      </div>
+    </>
+  );
+}

@@ -72,6 +72,7 @@ declare const paths: {
     sun: string;
     moon: string;
     grid: string;
+    monitor: string;
     list: string;
 };
 export type IconName = keyof typeof paths;
