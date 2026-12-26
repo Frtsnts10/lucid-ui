@@ -1,6 +1,6 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, Fragment, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cx, Icon, zoom } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
 function Field({ label, error, size = "md", id, className, children }) {
@@ -32,15 +32,29 @@ export function Textarea({ label, error, size, className, ...props }) {
     const id = useId();
     return _jsx(Field, { label, error, size, id, className, children: _jsx("textarea", { rows: 3, ...props, ...aria(error, id) }) });
 }
+const textOf = (node) => Children.toArray(node).join("");
+/** Reads <option>, <optgroup> and fragments, so a native select's children can be moved over as they are. */
+function optionsOf(nodes, group, off) {
+    return Children.toArray(nodes).flatMap((node) => {
+        if (!isValidElement(node))
+            return [];
+        const p = node.props;
+        if (node.type !== "option")
+            return optionsOf(p.children, node.type === "optgroup" ? p.label : group, off || p.disabled);
+        const label = p.label ?? textOf(p.children);
+        return [{ value: String(p.value ?? label), label, disabled: off || p.disabled, group }];
+    });
+}
 /**
  * Velune's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
  * `name`, `required` and form reset behave as with the platform control.
  */
-export function Select({ label, error, size = "md", className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }) {
+export function Select({ label, error, size = "md", className, wrapperClassName, options: given_options, children, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }) {
+    const options = given_options ?? optionsOf(children);
     const id = useId();
     const native = useRef(null);
     const trigger = useRef(null);
-    const [current, setCurrent] = useState(String(props.value ?? props.defaultValue ?? (placeholder ? "" : options[0]?.value ?? "")));
+    const [current, setCurrent] = useState(String(props.value ?? props.defaultValue ?? (placeholder ? "" : options.find((o) => !o.disabled)?.value ?? "")));
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(0);
     const close = useCallback(() => setOpen(false), []);
@@ -62,8 +76,21 @@ export function Select({ label, error, size = "md", className, options, placehol
         if (open)
             document.getElementById(`${id}-${active}`)?.scrollIntoView({ block: "nearest" });
     }, [open, active, id]);
-    const show = () => { setActive(Math.max(0, list.findIndex((o) => o.value === current))); setOpen(true); };
+    // The next enabled option from `from` in direction `step`; stays put at either end.
+    const step = (from, by) => {
+        for (let i = from + by; i >= 0 && i < list.length; i += by)
+            if (!list[i].disabled)
+                return i;
+        return Math.min(list.length - 1, Math.max(0, from));
+    };
+    const show = () => {
+        const at = list.findIndex((o) => o.value === current && !o.disabled);
+        setActive(at >= 0 ? at : step(-1, 1));
+        setOpen(true);
+    };
     const pick = (o) => {
+        if (o.disabled)
+            return;
         close();
         const el = native.current;
         if (!el || el.value === o.value)
@@ -81,10 +108,9 @@ export function Select({ label, error, size = "md", className, options, placehol
             outer.current = el;
     };
     const key = (e) => {
-        const last = list.length - 1;
         const typed = e.key.length === 1 && e.key !== " " ? e.key.toLowerCase() : "";
-        const move = e.key === "ArrowDown" ? Math.min(last, active + 1) : e.key === "ArrowUp" ? Math.max(0, active - 1)
-            : e.key === "Home" ? 0 : e.key === "End" ? last : null;
+        const move = e.key === "ArrowDown" ? step(active, 1) : e.key === "ArrowUp" ? step(active, -1)
+            : e.key === "Home" ? step(-1, 1) : e.key === "End" ? step(list.length, -1) : null;
         if (e.key === "Tab")
             return close();
         if (e.key === "Escape") {
@@ -112,19 +138,20 @@ export function Select({ label, error, size = "md", className, options, placehol
         else if (typed) {
             // Jump to the next option starting with that letter.
             const from = open ? active : list.findIndex((o) => o.value === current);
-            const hit = list.map((_, i) => (from + 1 + i) % list.length).find((i) => list[i].label.toLowerCase().startsWith(typed));
+            const hit = list.map((_, i) => (from + 1 + i) % list.length).find((i) => !list[i].disabled && list[i].label.toLowerCase().startsWith(typed));
             if (hit !== undefined) {
                 setActive(hit);
                 setOpen(true);
             }
         }
     };
-    return (_jsxs("div", { ref: ref, className: cx("vl-select", zoom(size === "md" ? undefined : size), className), onBlur: (e) => {
+    return (_jsxs("div", { ref: ref, className: cx("vl-select", zoom(size === "md" ? undefined : size), wrapperClassName), onBlur: (e) => {
             if (e.currentTarget.contains(e.relatedTarget))
                 return;
             close();
             onBlur?.({ ...e, target: native.current, currentTarget: native.current });
-        }, children: [_jsxs("button", { type: "button", ref: trigger, id: given ?? `${id}b`, className: cx("vl-glass vl-field vl-md", !!error && "vl-invalid"), role: "combobox", "aria-haspopup": "listbox", "aria-expanded": open, "aria-controls": `${id}l`, "aria-labelledby": `${id}t`, "aria-activedescendant": open ? `${id}-${active}` : undefined, disabled: props.disabled, autoFocus: autoFocus, ...aria(error, id), onClick: () => (open ? close() : show()), onKeyDown: key, children: [_jsx("span", { id: `${id}t`, children: label }), _jsxs("b", { className: selected ? undefined : "vl-empty-value", children: [_jsx("em", { children: selected?.label ?? placeholder ?? "" }), _jsx(Icon, { name: "down" })] })] }), _jsxs("select", { ...props, ref: setRef, className: "vl-native", tabIndex: -1, "aria-hidden": true, onFocus: () => trigger.current?.focus(), onChange: (e) => { setCurrent(e.target.value); props.onChange?.(e); }, children: [placeholder && _jsx("option", { value: "", children: placeholder }), options.map((o) => _jsx("option", { value: o.value, children: o.label }, o.value))] }), pop.shown && (_jsx("ul", { className: cx("vl-glass vl-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: `${id}l`, "aria-label": label, children: list.map((o, i) => (_jsxs("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === current, className: cx(i === active && "vl-active"), onPointerDown: (e) => e.preventDefault(), onPointerEnter: () => setActive(i), onClick: () => { pick(o); trigger.current?.focus(); }, children: [o.label, o.value === current && _jsx(Icon, { name: "check", size: 16 })] }, o.value))) })), error && _jsx("p", { className: "vl-error", id: id, children: error })] }));
+        }, children: [_jsxs("button", { type: "button", ref: trigger, id: given ?? `${id}b`, className: cx("vl-glass vl-field vl-md", !!error && "vl-invalid", className), role: "combobox", "aria-haspopup": "listbox", "aria-expanded": open, "aria-controls": `${id}l`, "aria-labelledby": `${id}t`, "aria-activedescendant": open ? `${id}-${active}` : undefined, disabled: props.disabled, autoFocus: autoFocus, ...aria(error, id), onClick: () => (open ? close() : show()), onKeyDown: key, children: [_jsx("span", { id: `${id}t`, children: label }), _jsxs("b", { className: selected ? undefined : "vl-empty-value", children: [_jsx("em", { children: selected?.label ?? placeholder ?? "" }), _jsx(Icon, { name: "down" })] })] }), _jsxs("select", { ...props, ref: setRef, className: "vl-native", tabIndex: -1, "aria-hidden": true, onFocus: () => trigger.current?.focus(), onChange: (e) => { setCurrent(e.target.value); props.onChange?.(e); }, children: [placeholder && _jsx("option", { value: "", children: placeholder }), options.map((o) => _jsx("option", { value: o.value, disabled: o.disabled, children: o.label }, o.value))] }), pop.shown && (_jsx("ul", { className: cx("vl-glass vl-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: `${id}l`, "aria-label": label, children: list.map((o, i) => (_jsxs(Fragment, { children: [o.group && o.group !== list[i - 1]?.group && _jsx("li", { role: "presentation", className: "vl-group", children: o.group }), _jsxs("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === current, "aria-disabled": o.disabled || undefined, className: cx(i === active && "vl-active"), onPointerDown: (e) => e.preventDefault(), onPointerEnter: () => !o.disabled && setActive(i), onClick: () => { pick(o); if (!o.disabled)
+                                trigger.current?.focus(); }, children: [o.label, o.value === current && _jsx(Icon, { name: "check", size: 16 })] })] }, o.value))) })), error && _jsx("p", { className: "vl-error", id: id, children: error })] }));
 }
 export function Search({ size, label, className, ...props }) {
     return (_jsxs("label", { className: cx("vl-glass vl-search", zoom(size), className), children: [_jsx(Icon, { name: "search" }), _jsx("input", { placeholder: label, ...props, type: "search", "aria-label": label })] }));

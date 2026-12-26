@@ -13,17 +13,21 @@ export function Spinner({ label, variant = "ring", size }: { label?: string; var
 }
 
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
-  variant?: "glass" | "primary" | "danger" | "ghost";
+  variant?: "glass" | "primary" | "danger" | "ghost" | "outline" | "accent";
   size?: Size;
   loading?: boolean;
+  fullWidth?: boolean;
+  leftIcon?: ReactNode;
+  rightIcon?: ReactNode;
 };
 
-export function Button({ variant = "glass", size = "md", loading, className, children, disabled, type = "button", ...props }: ButtonProps) {
+export function Button({ variant = "glass", size = "md", loading, fullWidth, leftIcon, rightIcon, className, children, disabled, type = "button", ...props }: ButtonProps) {
   return (
     <button {...props} type={type} disabled={disabled || loading} aria-busy={loading || undefined}
-      className={cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, className)}>
-      {loading && <Spinner />}
+      className={cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, fullWidth && "vl-full", className)}>
+      {loading ? <Spinner /> : leftIcon}
       {children}
+      {rightIcon}
     </button>
   );
 }
@@ -57,8 +61,11 @@ export function Card({ variant = "glass", size = "md", layout = "vertical", medi
   );
 }
 
-export function Badge({ tone = "neutral", variant = "soft", size, children }: { tone?: Tone; variant?: "soft" | "solid" | "outline"; size?: Size; children: ReactNode }) {
-  return <span className={cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size))}>{children}</span>;
+export type BadgeTone = Tone | "info" | "accent";
+
+export function Badge({ tone = "neutral", variant = "soft", size, uppercase, mono, className, children }:
+  { tone?: BadgeTone; variant?: "soft" | "solid" | "outline"; size?: Size; uppercase?: boolean; mono?: boolean; className?: string; children: ReactNode }) {
+  return <span className={cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size), uppercase && "vl-upper", mono && "vl-mono", className)}>{children}</span>;
 }
 
 export function Avatar({ name, src, size = "md", shape = "circle" }: { name: string; src?: string; size?: Size; shape?: "circle" | "square" }) {

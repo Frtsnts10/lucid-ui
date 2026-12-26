@@ -36,9 +36,19 @@ export function usePresence(open: boolean) {
   };
 }
 
-type DialogProps = { size?: Size; open: boolean; onClose: () => void; title: string; children?: ReactNode };
+type DialogBase = {
+  size?: Size; open: boolean; onClose: () => void; children?: ReactNode;
+  /** Exact width cap (a number is px), for example 448 or "32rem". Wins over `size`. */
+  maxWidth?: number | string;
+  /** Keep the dialog within the screen and scroll its content. */
+  scrollable?: boolean;
+  hideClose?: boolean; closeLabel?: string;
+};
+/** A dialog needs a name: a visible `title`, or `ariaLabel` when it brings its own header. */
+type DialogProps = DialogBase & ({ title: string; ariaLabel?: string } | { title?: undefined; ariaLabel: string });
 
-export function Modal({ open, onClose, title, children, size = "md", className = "vl-modal" }: DialogProps & { className?: string }) {
+export function Modal({ open, onClose, title, ariaLabel, children, size = "md", maxWidth, scrollable, hideClose, closeLabel = "Close", className = "vl-modal" }:
+  DialogProps & { className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -47,13 +57,18 @@ export function Modal({ open, onClose, title, children, size = "md", className =
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
+  const cap = typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
   return (
-    <dialog ref={ref} className={cx("vl-glass", className, `vl-width-${size}`)} aria-labelledby={id} onClose={onClose}
+    <dialog ref={ref} className={cx("vl-glass", className, `vl-width-${size}`, scrollable && "vl-scrollable", !hideClose && "vl-has-close", !title && "vl-untitled")}
+      style={cap ? { width: `min(92vw, ${cap})` } : undefined}
+      aria-label={ariaLabel} aria-labelledby={!ariaLabel && title ? id : undefined} onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}>
       <div>
-        <h2 id={id}>{title}</h2>
+        {title && <h2 id={id}>{title}</h2>}
         {children}
       </div>
+      {/* last in the DOM, so opening focuses the content first */}
+      {!hideClose && <IconButton className="vl-close" variant="ghost" size="sm" label={closeLabel} onClick={onClose}><Icon name="x" size={16} /></IconButton>}
     </dialog>
   );
 }
@@ -63,9 +78,9 @@ export function Sheet({ side = "bottom", ...props }: DialogProps & { side?: "bot
 }
 
 export function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
-  Omit<DialogProps, "children"> & { onConfirm: () => void; description?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) {
+  Omit<DialogBase, "children" | "hideClose"> & { title: string; onConfirm: () => void; description?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) {
   return (
-    <Modal open={open} onClose={onClose} title={title} size={size}>
+    <Modal open={open} onClose={onClose} title={title} size={size} hideClose>
       {description && <p>{description}</p>}
       <div className="vl-actions">
         <Button onClick={onClose}>{cancelLabel}</Button>
@@ -109,7 +124,7 @@ export function Tooltip({ text, children, size }: { size?: Size; text: string; c
   );
 }
 
-export type Toast = { title: string; tone?: "neutral" | "success" | "warning" | "danger"; duration?: number };
+export type Toast = { title: string; tone?: "neutral" | "success" | "warning" | "danger"; duration?: number; /** false: no close button, gone after 3 seconds. */ closable?: boolean };
 const ToastContext = createContext<((t: Toast) => void) | null>(null);
 
 export function ToastProvider({ children, closeLabel = "Close", size }: { children: ReactNode; closeLabel?: string; size?: Size }) {
@@ -120,7 +135,9 @@ export function ToastProvider({ children, closeLabel = "Close", size }: { childr
   const show = useCallback((t: Toast) => {
     const id = ++next.current;
     setList((l) => [...l, { ...t, id }]);
-    if (t.duration !== 0) setTimeout(() => remove(id), t.duration ?? 4000);
+    // A toast without a close button must always leave by itself.
+    const after = t.closable === false ? t.duration || 3000 : t.duration ?? 4000;
+    if (after) setTimeout(() => remove(id), after);
   }, [remove]);
   return (
     <ToastContext.Provider value={show}>
@@ -130,7 +147,7 @@ export function ToastProvider({ children, closeLabel = "Close", size }: { childr
           <div key={t.id} className={cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out")}
             onAnimationEnd={(e) => t.out && e.target === e.currentTarget && drop(t.id)}>
             <span>{t.title}</span>
-            <IconButton variant="ghost" size="sm" label={closeLabel} onClick={() => remove(t.id)}><Icon name="x" size={14} /></IconButton>
+            {t.closable !== false && <IconButton variant="ghost" size="sm" label={closeLabel} onClick={() => remove(t.id)}><Icon name="x" size={14} /></IconButton>}
           </div>
         ))}
       </div>

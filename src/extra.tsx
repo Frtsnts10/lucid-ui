@@ -70,7 +70,7 @@ export function CommandPalette({ open, onOpen, onClose, items, label = "Commands
     setActive((active + step + found.length) % found.length);
   };
   return (
-    <Modal open={open} onClose={onClose} title={label} size={size}>
+    <Modal open={open} onClose={onClose} title={label} size={size} hideClose>
       <input className="vl-command-input" autoFocus role="combobox" aria-expanded aria-controls={id} aria-label={placeholder} placeholder={placeholder}
         aria-activedescendant={found[active] ? `${id}${active}` : undefined} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={keys} />
       <ul id={id} role="listbox" aria-label={label} className="vl-command">

@@ -5,6 +5,7 @@ import {
   OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar, Skeleton, Slider, Spinner, Stepper, Steps,
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
   BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
+  FeatureListInput, FormSection, ImageField, Logo, MetaBadge, Reveal, SectionHeader, StatusToggleRow,
 } from "velune-ui";
 
 // @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
@@ -18,6 +19,9 @@ export function ButtonDemo() {
       <Button size="sm">Small</Button>
       <Button size="lg">Large</Button>
       <Button loading>Saving</Button>
+      <Button variant="outline" leftIcon={<Icon name="download" />}>Outline</Button>
+      <Button variant="accent" rightIcon={<Icon name="send" />}>Accent</Button>
+      <Button variant="primary" fullWidth>Full width</Button>
     </div>
   );
 }
@@ -56,7 +60,18 @@ export function SearchDemo() {
 
 // @demo Select | Form|Forms | Dropdown glass; bisa dipakai dengan keyboard.|A glass dropdown that works with the keyboard.
 export function SelectDemo() {
-  return <Select label="City" placeholder="Choose" options={[{ value: "mdn", label: "Medan" }, { value: "jkt", label: "Jakarta" }]} />;
+  return (
+    <>
+      <Select label="City" placeholder="Choose" options={[{ value: "mdn", label: "Medan" }, { value: "jkt", label: "Jakarta" }]} />
+      <Select label="Plan">
+        <optgroup label="Monthly">
+          <option value="free">Free</option>
+          <option value="pro">Pro</option>
+          <option value="team" disabled>Team (soon)</option>
+        </optgroup>
+      </Select>
+    </>
+  );
 }
 
 // @demo Combobox | Form|Forms | Pilihan yang bisa dicari.|Searchable select.
@@ -228,7 +243,12 @@ export function TooltipDemo() {
 // @demo Toast | Feedback|Feedback | Notifikasi singkat. Bungkus app dengan ToastProvider.|Short notice. Wrap your app in ToastProvider.
 export function ToastDemo() {
   const toast = useToast();
-  return <Button onClick={() => toast({ title: "Saved", tone: "success" })}>Show toast</Button>;
+  return (
+    <div className="demo-row">
+      <Button onClick={() => toast({ title: "Saved", tone: "success" })}>Show toast</Button>
+      <Button onClick={() => toast({ title: "Copied", closable: false })}>Simple toast</Button>
+    </div>
+  );
 }
 
 // @demo Alert | Feedback|Feedback | Pesan di dalam halaman.|Inline message.
@@ -388,7 +408,9 @@ export function TableDemo() {
         { name: "Budi", status: "Active", files: 45 },
         { name: "Sari", status: "Invited", files: 18 },
         { name: "Dian", status: "Active", files: 60 },
-      ]} />
+      ]}
+      onRowClick={() => {}}
+      actions={(r) => <IconButton size="sm" variant="ghost" label={`Edit ${r.name}`}><Icon name="edit" size={14} /></IconButton>} />
   );
 }
 
@@ -424,7 +446,7 @@ export function AvatarDemo() {
 
 // @demo Badge | Tampilan|Display | Label status.|Status label.
 export function BadgeDemo() {
-  return <div className="demo-row"><Badge>Invited</Badge><Badge tone="success">Active</Badge><Badge tone="warning">Pending</Badge><Badge tone="danger">Blocked</Badge><Badge tone="success" variant="solid">Solid</Badge><Badge tone="warning" variant="outline">Outline</Badge></div>;
+  return <div className="demo-row"><Badge>Invited</Badge><Badge tone="success">Active</Badge><Badge tone="warning">Pending</Badge><Badge tone="danger">Blocked</Badge><Badge tone="success" variant="solid">Solid</Badge><Badge tone="warning" variant="outline">Outline</Badge><Badge tone="info">Info</Badge><Badge tone="accent">Accent</Badge><Badge uppercase mono>v0.12</Badge></div>;
 }
 
 // @demo Chip | Tampilan|Display | Label yang bisa dihapus.|Removable label.
@@ -605,5 +627,77 @@ export function ChatBubbleDemo() {
       <ChatBubble author="Nadia" time="09:12">Is the order ready?</ChatBubble>
       <ChatBubble side="out" time="09:13">On its way!</ChatBubble>
     </>
+  );
+}
+
+// @demo SectionHeader | Tampilan|Display | Judul bagian dengan label kecil dan penjelasan.|Section title with an eyebrow and description.
+export function SectionHeaderDemo() {
+  return <SectionHeader align="center" badge={<Badge tone="info">New</Badge>} eyebrow="Our work" title="Built with care" description="A few projects we shipped this year." />;
+}
+
+// @demo Reveal | Tampilan|Display | Muncul halus saat di-scroll.|Fades in when scrolled into view.
+export function RevealDemo() {
+  const [run, setRun] = useState(0);
+  return (
+    <>
+      <Button size="sm" onClick={() => setRun(run + 1)}>Replay</Button>
+      <div key={run}>
+        <Reveal><Chip>First</Chip></Reveal>
+        <Reveal delay={150} direction="left"><Chip>Second</Chip></Reveal>
+        <Reveal delay={300} direction="right"><Chip>Third</Chip></Reveal>
+      </div>
+    </>
+  );
+}
+
+// @demo Logo | Tampilan|Display | Logo merek dan nama.|Brand mark and name.
+export function LogoDemo() {
+  return (
+    <div className="demo-row">
+      <Logo size="sm" src="logo.svg" text="Velune" />
+      <Logo src="logo.svg" text="Velune" />
+      <Logo size="lg" src="logo.svg" text="Velune" />
+    </div>
+  );
+}
+
+// @demo MetaBadge | Tampilan|Display | Ikon dan info singkat.|An icon with a short fact.
+export function MetaBadgeDemo() {
+  return (
+    <div className="demo-row">
+      <MetaBadge icon="tag">v0.12.0</MetaBadge>
+      <MetaBadge icon="star" tone="warning">128</MetaBadge>
+      <MetaBadge icon="lock" tone="info">Private</MetaBadge>
+    </div>
+  );
+}
+
+// @demo FeatureListInput | Form|Forms | Daftar fitur yang bisa diurutkan.|A feature list you can reorder.
+export function FeatureListInputDemo() {
+  return <FeatureListInput label="Features" placeholder="New feature" defaultValue={["Dark mode", "Fast search"]} />;
+}
+
+// @demo ImageField | Form|Forms | Satu gambar dengan pratinjau, ganti, dan hapus.|One picture with preview, replace and remove.
+export function ImageFieldDemo() {
+  return <ImageField label="Cover image" hint="Up to 2 MB" urlInput />;
+}
+
+// @demo StatusToggleRow | Form|Forms | Baris pengaturan dengan saklar.|A setting row with a switch.
+export function StatusToggleRowDemo() {
+  return (
+    <>
+      <StatusToggleRow title="Published" description="Visible to everyone" defaultChecked />
+      <StatusToggleRow title="Show on home" description="Appears in the featured list" />
+    </>
+  );
+}
+
+// @demo FormSection | Form|Forms | Kartu bagian form bernomor.|A numbered form section.
+export function FormSectionDemo() {
+  return (
+    <FormSection number={1} title="Basics" columns={2} size="sm">
+      <Input label="Name" />
+      <Input label="Slug" />
+    </FormSection>
   );
 }

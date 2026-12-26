@@ -5,8 +5,8 @@ import { cx, Icon, zoom } from "./utils.js";
 export function Spinner({ label, variant = "ring", size }) {
     return (_jsx("span", { className: cx("vl-spinner", `vl-${variant}`, zoom(size)), role: label ? "status" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, children: (variant === "dots" || variant === "bars") && _jsxs(_Fragment, { children: [_jsx("i", {}), _jsx("i", {}), _jsx("i", {})] }) }));
 }
-export function Button({ variant = "glass", size = "md", loading, className, children, disabled, type = "button", ...props }) {
-    return (_jsxs("button", { ...props, type: type, disabled: disabled || loading, "aria-busy": loading || undefined, className: cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, className), children: [loading && _jsx(Spinner, {}), children] }));
+export function Button({ variant = "glass", size = "md", loading, fullWidth, leftIcon, rightIcon, className, children, disabled, type = "button", ...props }) {
+    return (_jsxs("button", { ...props, type: type, disabled: disabled || loading, "aria-busy": loading || undefined, className: cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, fullWidth && "vl-full", className), children: [loading ? _jsx(Spinner, {}) : leftIcon, children, rightIcon] }));
 }
 export function IconButton({ label, className, children, ...props }) {
     return _jsx(Button, { ...props, "aria-label": label, title: label, className: cx("vl-icon", className), children: children });
@@ -18,8 +18,8 @@ export function Card({ variant = "glass", size = "md", layout = "vertical", medi
     const laidOut = media || heading || description || footer;
     return (_jsxs(Tag, { ...props, ...(href ? { href } : {}), className: cx("vl-card", `vl-card-${variant}`, variant !== "outline" && "vl-glass", `vl-card-${size}`, href && "vl-card-link", !!media && layout === "horizontal" && "vl-card-row", className), children: [media && _jsx("div", { className: "vl-card-media", children: media }), laidOut ? (_jsxs("div", { className: "vl-card-body", children: [heading && _jsx("strong", { className: "vl-card-heading", children: heading }), description && _jsx("span", { className: "vl-card-description", children: description }), children, footer && _jsx("div", { className: "vl-card-footer", children: footer })] })) : children] }));
 }
-export function Badge({ tone = "neutral", variant = "soft", size, children }) {
-    return _jsx("span", { className: cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size)), children: children });
+export function Badge({ tone = "neutral", variant = "soft", size, uppercase, mono, className, children }) {
+    return _jsx("span", { className: cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size), uppercase && "vl-upper", mono && "vl-mono", className), children: children });
 }
 export function Avatar({ name, src, size = "md", shape = "circle" }) {
     const [broken, setBroken] = useState();

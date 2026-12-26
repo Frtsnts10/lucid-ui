@@ -9,6 +9,7 @@ mkdir -p "$app/app" "$app/vendor/velune-ui"
 cp -r "$root/package.json" "$root/dist" "$root/styles.css" "$app/vendor/velune-ui/"
 cp "$root/test/page.jsx" "$app/app/page.jsx"
 cp "$root/docs/src/demos.jsx" "$app/app/demos.jsx"
+mkdir -p "$app/public" && cp "$root/docs/logo.svg" "$app/public/"
 cat > "$app/app/layout.jsx" <<'JS'
 import "velune-ui/styles.css";
 import { makeTheme, themeScript } from "velune-ui";

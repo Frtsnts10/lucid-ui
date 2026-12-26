@@ -7,6 +7,7 @@ import {
   Skeleton, Slider, Spinner, StatCard, Stepper, Steps, Table, Tabs, Textarea, ThemeToggle, TimePicker, Toggle, Tooltip, Upload,
   iconNames, useToast,
   BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
+  FeatureListInput, FormSection, ImageField, Logo, MetaBadge, Reveal, SectionHeader, StatusToggleRow,
 } from "velune-ui";
 
 const PEOPLE = ["Nadia Rahman", "Arlo Okafor", "Imani Moreau", "Budi Santoso", "Sari Dewi", "Dian Putri"];
@@ -30,6 +31,9 @@ function Dashboard({ t }) {
         <StatCard label={t("Pelanggan", "Customers")} value="1.204" change={12} icon="users" />
       </div>
       <Alert tone="warning" title={t("3 produk hampir habis", "3 products are running low")} />
+      <Reveal>
+        <SectionHeader eyebrow="Toko Lumen" title={t("Ringkasan hari ini", "Today at a glance")} badge={<MetaBadge icon="clock">{t("Buka", "Open")}</MetaBadge>} />
+      </Reveal>
       <Card className="pv-stack">
         <h3><Icon name="chart" /> {t("Penjualan", "Sales")}</h3>
         <LineChart label={t("Penjualan per bulan", "Sales per month")} data={series([["Jan", 40], ["Feb", 55], ["Mar", 48], ["Apr", 72], ["May", 90]])} />
@@ -102,12 +106,11 @@ function Orders({ t }) {
         trailing: <Icon name="right" />, onClick: () => setDetail(true),
       }))} />
       <div className="pv-pager"><Pagination page={page} count={Math.ceil(ORDERS.length / 3)} onChange={setPage} /></div>
-      <Modal open={detail} onClose={() => setDetail(false)} title={t("Detail pesanan", "Order details")}>
+      <Modal open={detail} onClose={() => setDetail(false)} title={t("Detail pesanan", "Order details")} closeLabel={t("Tutup", "Close")}>
         <p><Icon name="pin" /> Jl. Melati 12, Medan</p>
         <p><Icon name="phone" /> 0812-0000-0000</p>
-        <Button variant="primary" onClick={() => setDetail(false)}>{t("Tutup", "Close")}</Button>
       </Modal>
-      <Sheet side="right" open={filters} onClose={() => setFilters(false)} title="Filter">
+      <Sheet side="right" open={filters} onClose={() => setFilters(false)} title="Filter" closeLabel={t("Tutup", "Close")}>
         <RadioGroup label="Status" value={status} onChange={setStatus}
           options={[{ value: "all", label: t("Semua", "All") }, { value: "Paid", label: "Paid" }, { value: "Pending", label: "Pending" }]} />
         <Button variant="primary" onClick={() => setFilters(false)}>{t("Terapkan", "Apply")}</Button>
@@ -169,6 +172,12 @@ function Products({ t }) {
         <ColorPicker label={t("Warna label", "Label color")} />
         <div>{t("Nilai pembeli", "Buyer rating")}<br /><Rating label={t("Nilai pembeli", "Buyer rating")} value={4} readOnly /></div>
         <div className="pv-wide"><UploadList files={[{ name: "menu.pdf", progress: 100 }, { name: "poster.png", progress: 60 }]} /></div>
+        <div className="pv-wide">
+          <FormSection number={2} title={t("Tampilan di toko", "Storefront")} columns={2} size="sm">
+            <ImageField label={t("Gambar sampul", "Cover image")} />
+            <FeatureListInput label={t("Keunggulan", "Highlights")} defaultValue={["100% arabika"]} />
+          </FormSection>
+        </div>
         <div className="pv-wide"><Lightbox images={[art("#ffcf8a", "#ff9a8b", "Latte"), art("#9ad7e6", "#8a6fd1", "Cold brew"), art("#3fd0bd", "#c9c2ff", "Matcha")]} /></div>
         <div className="pv-row pv-wide pv-end">
           <Button type="reset" variant="ghost">Reset</Button>
@@ -219,6 +228,8 @@ function Settings({ t, shopIcon, setShopIcon }) {
     <div className="pv-split pv-even">
       <Card className="pv-stack">
         <h3><Icon name="settings" /> {t("Akun", "Account")}</h3>
+        <Logo size="sm" src="logo.svg" text="Toko Lumen" />
+        <StatusToggleRow title={t("Toko buka", "Shop open")} description={t("Pembeli bisa memesan", "Customers can order")} defaultChecked />
         <Input label="Email" type="email" defaultValue="toko@contoh.id" />
         <Input label={t("Kata sandi baru", "New password")} type="password" autoComplete="new-password" />
         <DatePicker label={t("Tanggal lahir", "Date of birth")} birthDate />

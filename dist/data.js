@@ -3,7 +3,7 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx, Icon, zoom } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
-import { Card } from "./basic.js";
+import { Card, Skeleton } from "./basic.js";
 import { Checkbox, Search, Select } from "./form.js";
 import { Pagination } from "./nav.js";
 const day = (y, m, d) => new Date(y, m, d);
@@ -90,7 +90,13 @@ export function compare(a, b) {
         return a - b;
     return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
-export function Table({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined", searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all" }) {
+export function Table({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined", searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all", actions, actionsLabel = "Actions", onRowClick, rowClassName, loading, empty }) {
+    const width = columns.length + (selectable ? 1 : 0) + (actions ? 1 : 0);
+    // A click or key on a control inside the row belongs to that control.
+    const fromControl = (target, row) => {
+        const hit = target.closest("button, a, input, label, select, textarea, [role=button]");
+        return !!hit && row.contains(hit);
+    };
     const [sort, setSort] = useState();
     // Empty values stay last in both directions.
     const sorted = !sort ? rows : [...rows].sort((a, b) => {
@@ -141,10 +147,12 @@ export function Table({ columns, rows, rowKey, caption, emptyText = "No data", s
     const table = (_jsx("div", { className: cx("vl-glass vl-table", `vl-${variant}`, zoom(size)), children: _jsxs("table", { "aria-label": caption, children: [_jsx("thead", { children: _jsxs("tr", { children: [selectable && (_jsx("th", { scope: "col", children: _jsx(Checkbox, { label: _jsx("span", { className: "vl-sr", children: selectAllLabel }), checked: all, onChange: () => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])]) }) })), columns.map((c) => {
                                 const on = sort?.key === c.key ? sort.dir : 0;
                                 return (_jsx("th", { scope: "col", "aria-sort": on ? (on === 1 ? "ascending" : "descending") : undefined, children: c.sortable ? (_jsxs("button", { type: "button", onClick: () => setSort({ key: c.key, dir: on === 1 ? -1 : 1 }), children: [c.label, _jsx(Icon, { name: on ? (on === 1 ? "up" : "down") : "sort", size: 14 })] })) : c.label }, c.key));
-                            })] }) }), _jsxs("tbody", { ref: body, children: [shown.map((row) => {
+                            }), actions && _jsx("th", { scope: "col", className: "vl-actions-cell", children: _jsx("span", { className: "vl-sr", children: actionsLabel }) })] }) }), _jsxs("tbody", { ref: body, "aria-busy": loading || undefined, children: [loading && Array.from({ length: pageSize || 3 }, (_, i) => (_jsx("tr", { children: Array.from({ length: width }, (_, c) => _jsx("td", { children: _jsx(Skeleton, {}) }, c)) }, `loading-${i}`))), !loading && shown.map((row) => {
                             const key = rowKey(row);
-                            return (_jsxs("tr", { className: cx(picked.includes(key) && "vl-picked"), children: [selectable && (_jsx("td", { children: _jsx(Checkbox, { label: _jsxs("span", { className: "vl-sr", children: [selectLabel, " ", key] }), checked: picked.includes(key), onChange: () => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]) }) })), columns.map((c) => _jsx("td", { children: c.render ? c.render(row) : String(row[c.key] ?? "-") }, c.key))] }, key));
-                        }), !found.length && _jsx("tr", { children: _jsx("td", { colSpan: columns.length + (selectable ? 1 : 0), children: emptyText }) })] })] }) }));
+                            return (_jsxs("tr", { className: cx(picked.includes(key) && "vl-picked", onRowClick && "vl-clickable", typeof rowClassName === "function" ? rowClassName(row) : rowClassName), tabIndex: onRowClick ? 0 : undefined, onClick: onRowClick && ((e) => { if (!fromControl(e.target, e.currentTarget))
+                                    onRowClick(row); }), onKeyDown: onRowClick && ((e) => { if (e.key === "Enter" && e.target === e.currentTarget)
+                                    onRowClick(row); }), children: [selectable && (_jsx("td", { children: _jsx(Checkbox, { label: _jsxs("span", { className: "vl-sr", children: [selectLabel, " ", key] }), checked: picked.includes(key), onChange: () => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]) }) })), columns.map((c) => _jsx("td", { children: c.render ? c.render(row) : String(row[c.key] ?? "-") }, c.key)), actions && _jsx("td", { className: "vl-actions-cell", children: actions(row) })] }, key));
+                        }), !loading && !found.length && _jsx("tr", { children: _jsx("td", { colSpan: width, children: empty ?? emptyText }) })] })] }) }));
     if (!searchable && !pageSize)
         return table;
     return (_jsxs("div", { className: "vl-datatable", children: [searchable && _jsx(Search, { label: searchLabel, value: query, onChange: (e) => { setQuery(e.target.value); setPage(1); } }), table, pages > 1 && _jsx(Pagination, { page: at, count: pages, onChange: setPage })] }));

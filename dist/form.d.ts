@@ -3,6 +3,8 @@ import { type Size } from "./utils.js";
 export type Option = {
     value: string;
     label: string;
+    disabled?: boolean;
+    group?: string;
 };
 type FieldProps = {
     label: string;
@@ -21,9 +23,10 @@ export declare function Textarea({ label, error, size, className, ...props }: Co
  * Velune's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
  * `name`, `required` and form reset behave as with the platform control.
  */
-export declare function Select({ label, error, size, className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }: Omit<ComponentPropsWithRef<"select">, "size" | "multiple"> & FieldProps & {
-    options: Option[];
+export declare function Select({ label, error, size, className, wrapperClassName, options: given_options, children, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }: Omit<ComponentPropsWithRef<"select">, "size" | "multiple"> & FieldProps & {
+    options?: Option[];
     placeholder?: string;
+    wrapperClassName?: string;
 }): import("react").JSX.Element;
 export declare function Search({ size, label, className, ...props }: {
     size?: Size;

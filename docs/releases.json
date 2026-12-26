@@ -1,5 +1,37 @@
 [
   {
+    "version": "0.12.0",
+    "date": "2026-12-26",
+    "added": [
+      [
+        "8 component baru: SectionHeader, Reveal, Logo, MetaBadge, FeatureListInput, ImageField, StatusToggleRow, FormSection",
+        "8 new components: SectionHeader, Reveal, Logo, MetaBadge, FeatureListInput, ImageField, StatusToggleRow, FormSection"
+      ],
+      [
+        "Button: fullWidth, leftIcon, rightIcon, variant outline dan accent. Badge: tone info dan accent, uppercase, mono",
+        "Button: fullWidth, leftIcon, rightIcon, outline and accent variants. Badge: info and accent tones, uppercase, mono"
+      ],
+      [
+        "Table: kolom aksi, klik baris, loading, dan tampilan kosong. Select menerima <option>. Toast tanpa tombol tutup",
+        "Table: action column, row click, loading and empty states. Select accepts <option>. Toast without a close button"
+      ],
+      [
+        "Card: gambar, judul, footer, mendatar, tint, dan link",
+        "Card: media, heading, footer, horizontal, tint and link"
+      ]
+    ],
+    "updated": [
+      [
+        "Modal dan Sheet: tombol tutup bawaan (hideClose), judul opsional dengan ariaLabel, maxWidth, scrollable, halaman terkunci saat terbuka",
+        "Modal and Sheet: built-in close button (hideClose), optional title with ariaLabel, maxWidth, scrollable, page locked while open"
+      ],
+      [
+        "Perhatian: className pada Select sekarang untuk kotak pilihannya; layout memakai wrapperClassName",
+        "Note: className on Select now styles the box itself; use wrapperClassName for layout"
+      ]
+    ]
+  },
+  {
     "version": "0.11.0",
     "date": "2026-12-26",
     "added": [
