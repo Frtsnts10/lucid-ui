@@ -1,29 +1,33 @@
-# Lucid UI
+<p align="center"><img src="docs/logo.svg" width="128" alt="Lucid UI logo"></p>
 
-Komponen UI bergaya glass untuk Next.js: light/dark, tanpa library tambahan selain React.
+<h1 align="center">Lucid UI</h1>
 
-[Changelog](CHANGELOG.md)
+<p align="center">Glass-style UI components for Next.js: light and dark, no UI library beyond React.</p>
 
-- Glass blur, light/dark otomatis, warna aksen bisa diganti
-- 40+ komponen, cukup React 18 ke atas
+<p align="center"><a href="https://lucid-ui-beta.vercel.app">Website</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-## Kebutuhan
+- 40+ components with frosted glass blur
+- Light and dark follow the device setting
+- Theme the accent color per project with CSS variables
+- Works with React 18 or later
 
-Project Next.js (atau React) dan Node.js dengan npm.
+## Requirements
 
-## Pasang lewat command
+A Next.js (or React) project, and Node.js with npm.
+
+## Install with a command
 
 ```bash
 npm install github:Frtsnts10/lucid-ui
 ```
 
-## Pasang lewat ZIP
+## Install from a ZIP
 
-1. [Download ZIP](https://github.com/Frtsnts10/lucid-ui/archive/refs/heads/master.zip) (atau tombol **Code → Download ZIP**).
-2. Ekstrak ke dalam project sebagai `vendor/lucid-ui`.
-3. Jalankan `npm install ./vendor/lucid-ui`.
+1. [Download the ZIP](https://github.com/Frtsnts10/lucid-ui/archive/refs/heads/master.zip) (or use **Code → Download ZIP**).
+2. Extract it into your project as `vendor/lucid-ui`.
+3. Run `npm install ./vendor/lucid-ui`.
 
-## Pakai
+## Usage
 
 `app/layout.tsx`:
 
@@ -33,14 +37,14 @@ import "./globals.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="en">
       <body style={{ background: "var(--lucid-bg)", color: "var(--lucid-text)" }}>{children}</body>
     </html>
   );
 }
 ```
 
-Halaman yang memakai event (`onClick`, state) harus client component:
+Pages that use events (`onClick`, state) must be client components:
 
 ```tsx
 "use client";
@@ -53,45 +57,44 @@ export default function Page() {
     <Card>
       <Button variant="primary" onClick={() => setOpen(true)}>Publish</Button>
       <Modal open={open} onClose={() => setOpen(false)} title="Publish?">
-        <Button onClick={() => setOpen(false)}>Tutup</Button>
+        <Button onClick={() => setOpen(false)}>Close</Button>
       </Modal>
     </Card>
   );
 }
 ```
 
-## Komponen
+## Components
 
-| Kelompok | Komponen |
+| Group | Components |
 |---|---|
-| Tombol | `Button` (`variant`: glass, primary, danger, ghost; `size`: sm, md, lg; `loading`), `IconButton` (`label` wajib) |
-| Form | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload` |
-| Overlay | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip` |
+| Buttons | `Button` (`variant`: glass, primary, danger, ghost; `size`: sm, md, lg; `loading`), `IconButton` (`label` required) |
+| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload` |
+| Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip` |
 | Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress` |
-| Navigasi | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
+| Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
 | Data | `Calendar`, `DatePicker`, `Table` |
-| Tampilan | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
+| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
 
-Contoh dan kode tiap komponen ada di halaman Komponen website (`docs/index.html`). Props lengkap muncul di editor lewat tipe TypeScript.
+The website's Components page has a live demo and code for each one. TypeScript types list all props.
 
-Teks bawaan seperti tombol bulan sebelumnya berbahasa Inggris dan bisa diganti lewat props. Tanggal memakai `locale="id-ID"`.
+Built-in labels (such as the calendar's previous-month button) are English and can be changed through props. Dates default to `locale="id-ID"`; pass `locale="en-US"` for English.
 
-## Tema per project
+## Theming per project
 
-Di `globals.css`, di-import setelah `lucid-ui/styles.css`:
+In `globals.css`, imported after `lucid-ui/styles.css`:
 
 ```css
 :root:root { --lucid-accent: #ffae93; --lucid-accent-2: #ffcf8a; --lucid-on-accent: #14162a; }
 ```
 
-- Paksa mode: `<html data-theme="light">` atau `"dark"`. Tanpa atribut, ikut setting perangkat.
-- Matikan blur (HP lambat): `<html data-lucid-blur="off">`.
+- Force a mode: `<html data-theme="light">` or `"dark"`. Without the attribute it follows the device.
+- Turn blur off (slow phones): `<html data-lucid-blur="off">`.
 
-## Develop
+## Development
 
-Website ada di `docs/`: ubah `docs/src/`, lalu `npm run site`. Changelog diisi per rilis fitur di `docs/releases.json` (bukan per push).
+Run `npm install`, edit `src/`, then `npm run build`. `dist/` is committed so the ZIP works as is.
 
-`npm install`, ubah `src/`, lalu `npm run build`. Folder `dist/` ikut di-commit supaya ZIP langsung bisa dipakai.
+The website lives in `docs/`: edit `docs/src/`, then `npm run site`. Add a changelog entry per feature release in `docs/releases.json` (not per push).
 
-
-`npm test` memasang package ke app Next.js kosong dan mengetesnya di browser (perlu Playwright).
+`npm test` checks the website in a browser and installs the package into an empty Next.js app (needs Playwright).
