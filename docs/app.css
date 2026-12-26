@@ -123,6 +123,12 @@
 .lu-field.lu-lg { padding: 14px 18px; border-radius: 22px; }
 .lu-field textarea, .lu-field select { display: block; width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; padding: 2px 0; }
 .lu-field textarea { resize: vertical; }
+.lu-password { position: relative; padding-right: 52px; }
+.lu-password label { display: block; }
+.lu-password button { position: absolute; top: 50%; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: none; color: var(--lucid-muted); cursor: pointer; }
+.lu-password button:hover { background: rgb(128 128 128 / .16); }
+.lu-password button:focus-visible { outline: 2px solid var(--lucid-accent); }
+.lu-password input::-ms-reveal { display: none; }
 .lu-field option { color: #161827; background: #fff; }
 .lu-search { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 99px; }
 .lu-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; }

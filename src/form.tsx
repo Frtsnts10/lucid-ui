@@ -19,9 +19,43 @@ function Field({ label, error, size = "md", id, className, children }: FieldProp
 }
 const aria = (error: string | undefined, id: string) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? id : undefined });
 
-export function Input({ label, error, size, className, ...props }: Omit<ComponentPropsWithoutRef<"input">, "size"> & FieldProps) {
+export type InputProps = Omit<ComponentPropsWithoutRef<"input">, "size"> & FieldProps & {
+  /** Shown after leaving an email field with a malformed address. */
+  invalidEmailText?: string;
+  showPasswordText?: string;
+  hidePasswordText?: string;
+};
+
+export function Input({ label, error, size = "md", className, type, onBlur, onChange,
+  invalidEmailText = "Enter a valid email address", showPasswordText = "Show password", hidePasswordText = "Hide password", ...props }: InputProps) {
   const id = useId();
-  return <Field {...{ label, error, size, id, className }}><input {...props} {...aria(error, id)} /></Field>;
+  const [badEmail, setBadEmail] = useState(false);
+  const [shown, setShown] = useState(false);
+  const password = type === "password";
+  const email = type === "email";
+  const message = error || (email && badEmail ? invalidEmailText : undefined);
+  // Keyboard and autofill hints. They come before {...props}, so any of them can be overridden.
+  const hints = email ? { inputMode: "email" as const, autoComplete: "email", autoCapitalize: "none", spellCheck: false }
+    : password ? { autoComplete: "current-password", autoCapitalize: "none", spellCheck: false } : {};
+  const input = (
+    <input {...hints} {...props} id={props.id ?? `${id}i`} type={password && shown ? "text" : type} {...aria(message, id)}
+      onBlur={(e) => { setBadEmail(!e.target.validity.valid && e.target.validity.typeMismatch); onBlur?.(e); }}
+      onChange={(e) => { if (badEmail && !e.target.validity.typeMismatch) setBadEmail(false); onChange?.(e); }} />
+  );
+  if (!password) return <Field {...{ label, error: message, size, id, className }}>{input}</Field>;
+  // A button may not sit inside a <label>, so the password field links its label by id instead.
+  return (
+    <div className={className}>
+      <div className={cx("lu-glass lu-field lu-password", `lu-${size}`, !!message && "lu-invalid")}>
+        <label htmlFor={props.id ?? `${id}i`}><span>{label}</span></label>
+        {input}
+        <button type="button" disabled={props.disabled} aria-label={shown ? hidePasswordText : showPasswordText} onClick={() => setShown(!shown)}>
+          <Icon name={shown ? "eyeOff" : "eye"} size={20} />
+        </button>
+      </div>
+      {message && <p className="lu-error" id={id}>{message}</p>}
+    </div>
+  );
 }
 
 export function Textarea({ label, error, size, className, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps) {

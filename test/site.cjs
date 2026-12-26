@@ -25,6 +25,23 @@ const { chromium } = require("playwright");
   await noOverflow("components");
   const card = (name) => page.locator("#" + name);
 
+  const email = card("Input").getByLabel("Email");
+  assert.equal(await email.getAttribute("autocomplete"), "email");
+  await email.fill("hi@");
+  await email.blur();
+  assert.match(await card("Input").innerText(), /valid email/);
+  await email.fill("hi@lucid.app");
+  assert.doesNotMatch(await card("Input").innerText(), /valid email/);
+  const password = card("Input").getByLabel("Password", { exact: true });
+  assert.equal(await password.getAttribute("type"), "password");
+  assert.equal(await password.getAttribute("autocomplete"), "current-password");
+  await password.fill("rahasia");
+  await card("Input").getByRole("button", { name: "Show password" }).click();
+  assert.equal(await password.getAttribute("type"), "text");
+  assert.equal(await password.inputValue(), "rahasia");
+  await card("Input").getByRole("button", { name: "Hide password" }).click();
+  assert.equal(await password.getAttribute("type"), "password");
+
   await card("ConfirmDialog").getByRole("button", { name: "Delete file" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   assert.match(await card("ConfirmDialog").innerText(), /Deleted/);
@@ -99,8 +116,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.1\.0[\s\S]*Added/);
-  assert.equal(await page.locator(".release").count(), 1);
+  assert.match(await page.locator("main").innerText(), /0\.2\.0[\s\S]*Updated[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 2);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

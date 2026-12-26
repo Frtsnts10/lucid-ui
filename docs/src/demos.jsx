@@ -32,12 +32,13 @@ export function IconButtonDemo() {
   );
 }
 
-// @demo Input | Form|Forms | Input teks dengan label dan pesan error.|Text input with label and error message.
+// @demo Input | Form|Forms | Email dicek formatnya, password punya tombol lihat.|Email format is checked; password has a show button.
 export function InputDemo() {
   return (
     <>
       <Input label="Email" type="email" placeholder="hi@lucid.app" />
-      <Input label="Password" type="password" size="sm" error="Min. 8 characters" />
+      <Input label="Password" type="password" />
+      <Input label="Username" size="sm" error="Min. 3 characters" />
     </>
   );
 }

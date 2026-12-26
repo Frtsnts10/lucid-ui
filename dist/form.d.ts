@@ -9,7 +9,13 @@ type FieldProps = {
     error?: string;
     size?: Size;
 };
-export declare function Input({ label, error, size, className, ...props }: Omit<ComponentPropsWithoutRef<"input">, "size"> & FieldProps): import("react").JSX.Element;
+export type InputProps = Omit<ComponentPropsWithoutRef<"input">, "size"> & FieldProps & {
+    /** Shown after leaving an email field with a malformed address. */
+    invalidEmailText?: string;
+    showPasswordText?: string;
+    hidePasswordText?: string;
+};
+export declare function Input({ label, error, size, className, type, onBlur, onChange, invalidEmailText, showPasswordText, hidePasswordText, ...props }: InputProps): import("react").JSX.Element;
 export declare function Textarea({ label, error, size, className, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps): import("react").JSX.Element;
 export declare function Select({ label, error, size, className, options, placeholder, ...props }: Omit<ComponentPropsWithoutRef<"select">, "size"> & FieldProps & {
     options: Option[];
