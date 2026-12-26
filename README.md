@@ -143,3 +143,7 @@ Run `npm install`, edit `src/`, then `npm run build`. `dist/` is committed so th
 The website lives in `docs/`: edit `docs/src/`, then `npm run site`. Add a changelog entry per feature release in `docs/releases.json` (not per push).
 
 `npm test` checks the website in a browser and installs the package into an empty Next.js app (needs Playwright).
+
+## License
+
+[MIT](LICENSE)
