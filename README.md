@@ -18,12 +18,12 @@ A Next.js (or React) project, and Node.js with npm.
 ## Install with a command
 
 ```bash
-npm install github:Frtsnts10/lucid-ui
+npm install github:Frtsnts10/velune-ui
 ```
 
 ## Install from a ZIP
 
-1. [Download the ZIP](https://github.com/Frtsnts10/lucid-ui/archive/refs/heads/master.zip) (or use **Code → Download ZIP**).
+1. [Download the ZIP](https://github.com/Frtsnts10/velune-ui/archive/refs/heads/master.zip) (or use **Code → Download ZIP**).
 2. Extract it into your project as `vendor/velune-ui`.
 3. Run `npm install ./vendor/velune-ui`.
 

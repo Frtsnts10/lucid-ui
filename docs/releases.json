@@ -3,7 +3,8 @@
     "version": "0.10.0",
     "date": "2026-12-26",
     "updated": [
-      ["Nama baru: Velune UI. Ganti import ke velune-ui, variabel --lucid-* jadi --velune-*, class lu-* jadi vl-*, data-lucid-blur jadi data-velune-blur", "New name: Velune UI. Import from velune-ui; --lucid-* variables are now --velune-*, lu-* classes vl-*, data-lucid-blur is data-velune-blur"]
+      ["Nama baru: Velune UI. Ganti import ke velune-ui, variabel --lucid-* jadi --velune-*, class lu-* jadi vl-*, data-lucid-blur jadi data-velune-blur", "New name: Velune UI. Import from velune-ui; --lucid-* variables are now --velune-*, lu-* classes vl-*, data-lucid-blur is data-velune-blur"],
+      ["Logo baru: bulan di balik kaca buram", "New logo: a moon behind frosted glass"]
     ]
   },
   {
