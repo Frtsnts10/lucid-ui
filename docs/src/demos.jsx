@@ -204,14 +204,17 @@ export function ConfirmDialogDemo() {
 
 // @demo Sheet | Overlay|Overlays | Panel dari bawah atau samping.|Panel from the bottom or side.
 export function SheetDemo() {
-  const [side, setSide] = useState(null);
+  // side stays put while closing, so the sheet slides back the way it came
+  const [side, setSide] = useState("bottom");
+  const [open, setOpen] = useState(false);
+  const show = (from) => { setSide(from); setOpen(true); };
   return (
     <div className="demo-row">
-      <Button onClick={() => setSide("bottom")}>Bottom sheet</Button>
-      <Button onClick={() => setSide("right")}>Drawer</Button>
-      <Sheet side={side ?? "bottom"} open={!!side} onClose={() => setSide(null)} title="Filters">
+      <Button onClick={() => show("bottom")}>Bottom sheet</Button>
+      <Button onClick={() => show("right")}>Drawer</Button>
+      <Sheet side={side} open={open} onClose={() => setOpen(false)} title="Filters">
         <Toggle label="Only mine" />
-        <Button onClick={() => setSide(null)}>Apply</Button>
+        <Button onClick={() => setOpen(false)}>Apply</Button>
       </Sheet>
     </div>
   );

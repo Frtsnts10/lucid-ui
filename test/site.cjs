@@ -90,6 +90,8 @@ const { chromium } = require("playwright");
   await card("Sheet").getByRole("button", { name: "Drawer" }).click();
   assert.ok(await page.locator("dialog[open]").isVisible());
   await page.keyboard.press("Escape");
+  await page.locator("dialog[open]").waitFor({ state: "hidden" });
+  assert.equal(await card("Sheet").locator("dialog.vl-sheet-right").count(), 1, "a closing drawer stays a drawer");
 
   await card("Menu").getByRole("button", { name: "Actions" }).click();
   await card("Menu").getByRole("button", { name: "Rename" }).click();
