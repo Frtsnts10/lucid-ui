@@ -18,6 +18,7 @@ const { chromium } = require("playwright");
   await role("button", "◐ Mode").click();
   assert.equal(await bg(), "rgb(247, 248, 252)");
   await noOverflow("home");
+  assert.ok(await page.locator(".brand img").evaluate((i) => i.complete && i.naturalWidth > 0), "header logo loads");
   await role("button", "EN").click();
   assert.match(await page.locator("h1").innerText(), /Clear/);
 

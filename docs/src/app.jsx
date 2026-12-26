@@ -165,7 +165,7 @@ function App() {
       <div className="bg" aria-hidden><i /><i /><i /></div>
       <main>
         <header className="lu-glass top">
-          <a className="brand" href="#/">Lucid UI</a>
+          <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Lucid UI</a>
           <nav>
             {[["#/components", t("Komponen", "Components")], ["#/theme", t("Tema", "Theme")], ["#/changelog", "Changelog"]]
               .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
