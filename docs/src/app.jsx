@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
+import { Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
 import * as demos from "./demos.jsx";
 import releases from "../releases.json";
 
@@ -68,10 +68,15 @@ function Home({ t }) {
 
 function Icons({ t }) {
   const [query, setQuery] = useState("");
-  const [copied, setCopied] = useState("");
+  const [copied, setCopied] = useState(null); // { name, ok }
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(null), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
   const [px, setPx] = useState("24");
   const found = iconNames.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
-  const copy = (n) => navigator.clipboard.writeText(`<Icon name="${n}" />`).then(() => setCopied(n), () => setCopied(""));
+  const copy = (n) => navigator.clipboard.writeText(`<Icon name="${n}" />`).then(() => setCopied({ name: n, ok: true }), () => setCopied({ name: n, ok: false }));
   return (
     <>
       <h1>{t("Icon", "Icons")}</h1>
@@ -80,7 +85,14 @@ function Icons({ t }) {
       <div className="size-pick">
         <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
       </div>
-      <p role="status">{copied && `${t("Tersalin", "Copied")}: <Icon name="${copied}" />`}</p>
+      {/* fixed, so it shows wherever you are in the grid */}
+      <div className="copy-alert" aria-live="polite">
+        {copied && (
+          <Alert tone={copied.ok ? "success" : "danger"} title={copied.ok ? t("Tersalin", "Copied") : t("Gagal menyalin, salin manual:", "Copy failed, copy it by hand:")}>
+            {`<Icon name="${copied.name}" />`}
+          </Alert>
+        )}
+      </div>
       <div className="icon-grid">
         {found.map((n) => (
           <button type="button" key={n} className="lu-glass" onClick={() => copy(n)}>
