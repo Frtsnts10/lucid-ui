@@ -1,5 +1,9 @@
 import { type ReactNode } from "react";
-import { type Size } from "./utils.js";
+import { type IconName, type Size } from "./utils.js";
+export type DateRange = {
+    from: Date | null;
+    to: Date | null;
+};
 export type CalendarProps = {
     size?: Size;
     value?: Date | null;
@@ -13,13 +17,43 @@ export type CalendarProps = {
     locale?: string;
     prevLabel?: string;
     nextLabel?: string;
+    /** Highlights a start and end day; `onChange` still reports the clicked day. */
+    range?: DateRange;
     monthLabel?: string;
     yearLabel?: string;
 };
-export declare function Calendar({ size, value, onChange, birthDate, min, max, monthLabel, yearLabel, locale, prevLabel, nextLabel }: CalendarProps): import("react").JSX.Element;
+export declare function Calendar({ range, size, value, onChange, birthDate, min, max, monthLabel, yearLabel, locale, prevLabel, nextLabel }: CalendarProps): import("react").JSX.Element;
 export declare function DatePicker({ label, placeholder, value, onChange, size, ...calendar }: CalendarProps & {
     label: string;
     placeholder?: string;
+}): import("react").JSX.Element;
+export declare function DateRangePicker({ label, placeholder, value, onChange, size, ...calendar }: Omit<CalendarProps, "value" | "onChange" | "range" | "birthDate"> & {
+    label: string;
+    placeholder?: string;
+    value?: DateRange;
+    onChange?: (r: DateRange) => void;
+}): import("react").JSX.Element;
+export declare function StatCard({ label, value, change, hint, icon, size }: {
+    label: string;
+    value: ReactNode; /** Percent change; the sign picks arrow and colour. */
+    change?: number;
+    hint?: string;
+    icon?: IconName;
+    size?: Size;
+}): import("react").JSX.Element;
+export type ListItem = {
+    key?: string;
+    title: ReactNode;
+    description?: ReactNode;
+    leading?: ReactNode;
+    trailing?: ReactNode;
+    onClick?: () => void;
+    href?: string;
+};
+export declare function List({ items, label, size }: {
+    items: ListItem[];
+    label?: string;
+    size?: Size;
 }): import("react").JSX.Element;
 export type Column<T> = {
     key: keyof T & string;
@@ -28,9 +62,17 @@ export type Column<T> = {
     render?: (row: T) => ReactNode;
 };
 export declare function compare(a: unknown, b: unknown): number;
-export declare function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText, size, variant }: {
+export declare function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText, size, variant, searchable, searchLabel, pageSize, selectable, selected, onSelect, selectLabel, selectAllLabel }: {
     size?: Size;
     variant?: "lined" | "striped";
+    searchable?: boolean;
+    searchLabel?: string;
+    pageSize?: number;
+    selectable?: boolean;
+    selected?: (string | number)[];
+    onSelect?: (keys: (string | number)[]) => void;
+    selectLabel?: string;
+    selectAllLabel?: string;
     columns: Column<T>[];
     rows: T[];
     rowKey: (row: T) => string | number;

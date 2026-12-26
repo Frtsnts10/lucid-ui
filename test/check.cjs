@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
   const card = page.locator("#ModalDemo");
   const css = (prop) => card.evaluate((el, p) => getComputedStyle(el)[p], prop);
 
-  assert.equal(await page.locator('.lu-card[id$="Demo"]').count(), 42);
+  assert.equal(await page.locator('.lu-card[id$="Demo"]').count(), 48);
   assert.match(await css("backdropFilter"), /blur/);
   assert.equal(await css("borderTopColor"), "rgba(0, 0, 0, 0)", "no border in light mode");
   await page.emulateMedia({ colorScheme: "dark" });

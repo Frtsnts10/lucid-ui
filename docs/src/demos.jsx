@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Accordion, Alert, Avatar, AvatarGroup, Badge, BottomBar, Breadcrumb, Button, Calendar, Card, Carousel, Checkbox, Chip,
-  CircularProgress, Combobox, ConfirmDialog, Countdown, DatePicker, EmptyState, Icon, IconButton, Input, Menu, Modal, Navbar,
+  CircularProgress, Combobox, ConfirmDialog, Countdown, CurrencyInput, DatePicker, DateRangePicker, List, MultiSelect, StatCard, TimePicker, EmptyState, Icon, IconButton, Input, Menu, Modal, Navbar,
   OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar, Skeleton, Slider, Spinner, Stepper, Steps,
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
 } from "lucid-ui";
@@ -106,6 +106,56 @@ export function UploadDemo() {
         onFiles={setFiles} onReject={(f) => setFiles(f.map((x) => ({ name: `${x.name} is too large`, size: x.size })))} />
       {files.map((f) => <Chip key={f.name}>{f.name} · {Math.ceil(f.size / 1024)} KB</Chip>)}
     </>
+  );
+}
+
+// @demo CurrencyInput | Form|Forms | Angka rupiah dengan pemisah ribuan.|Money amount with thousands separators.
+export function CurrencyInputDemo() {
+  const [price, setPrice] = useState(1250000);
+  return (
+    <>
+      <CurrencyInput label="Price" value={price} onChange={setPrice} />
+      <small>{price ?? "-"}</small>
+    </>
+  );
+}
+
+// @demo TimePicker | Form|Forms | Pilih jam dan menit.|Pick hours and minutes.
+export function TimePickerDemo() {
+  return <Card><TimePicker label="Start time" /></Card>;
+}
+
+// @demo MultiSelect | Form|Forms | Pilih lebih dari satu, bisa dicari.|Pick several, with search.
+export function MultiSelectDemo() {
+  return (
+    <Card>
+      <MultiSelect label="Toppings" options={["Cheese", "Chocolate", "Matcha", "Peanut"].map((v) => ({ value: v, label: v }))} />
+    </Card>
+  );
+}
+
+// @demo DateRangePicker | Data|Data | Pilih tanggal mulai dan selesai.|Pick a start and an end date.
+export function DateRangePickerDemo() {
+  return <Card><DateRangePicker label="Stay" /></Card>;
+}
+
+// @demo StatCard | Data|Data | Angka ringkasan dengan naik turunnya.|A headline number with its change.
+export function StatCardDemo() {
+  return (
+    <>
+      <StatCard label="Revenue" value="Rp 12,4 jt" change={8.2} hint="vs last month" icon="chart" />
+      <StatCard label="Orders" value="318" change={-3} size="sm" />
+    </>
+  );
+}
+
+// @demo List | Data|Data | Daftar baris, bisa diklik.|Rows, optionally clickable.
+export function ListDemo() {
+  return (
+    <List label="Recent orders" items={[
+      { title: "Nadia Rahman", description: "2 items", leading: <Avatar name="Nadia Rahman" size="sm" />, trailing: <Badge tone="success">Paid</Badge>, onClick: () => {} },
+      { title: "Arlo Okafor", description: "1 item", leading: <Avatar name="Arlo Okafor" size="sm" />, trailing: <Badge tone="warning">Pending</Badge>, onClick: () => {} },
+    ]} />
   );
 }
 
@@ -324,7 +374,7 @@ export function DatePickerDemo() {
 // @demo Table | Data|Data | Klik judul kolom untuk mengurutkan.|Click a column header to sort.
 export function TableDemo() {
   return (
-    <Table caption="Members" variant="striped" rowKey={(r) => r.name}
+    <Table caption="Members" variant="striped" searchable selectable pageSize={4} rowKey={(r) => r.name}
       columns={[
         { key: "name", label: "Name", sortable: true },
         { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "Active" ? "success" : "neutral"}>{r.status}</Badge> },
@@ -334,6 +384,9 @@ export function TableDemo() {
         { name: "Nadia", status: "Active", files: 9 },
         { name: "Arlo", status: "Invited", files: 120 },
         { name: "Imani", status: "Active", files: 30 },
+        { name: "Budi", status: "Active", files: 45 },
+        { name: "Sari", status: "Invited", files: 18 },
+        { name: "Dian", status: "Active", files: 60 },
       ]} />
   );
 }

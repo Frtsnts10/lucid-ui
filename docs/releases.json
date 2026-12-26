@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.7.0",
+    "date": "2026-12-26",
+    "added": [
+      ["CurrencyInput (Rupiah), TimePicker, MultiSelect", "CurrencyInput (Rupiah), TimePicker, MultiSelect"],
+      ["DateRangePicker, StatCard, List", "DateRangePicker, StatCard, List"]
+    ],
+    "updated": [
+      ["Table: pencarian, pilih baris, dan halaman", "Table: search, row selection and pages"]
+    ]
+  },
+  {
     "version": "0.6.0",
     "date": "2026-12-26",
     "added": [

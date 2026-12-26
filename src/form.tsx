@@ -1,7 +1,7 @@
 "use client";
-import { useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cx, Icon, zoom, type Size } from "./utils.js";
-import { usePresence } from "./overlay.js";
+import { useDismiss, usePresence } from "./overlay.js";
 
 export type Option = { value: string; label: string };
 type FieldProps = { label: string; error?: string; size?: Size };
@@ -251,5 +251,116 @@ export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, 
       <strong>{label}</strong>
       {hint && <small>{hint}</small>}
     </label>
+  );
+}
+
+// shortcut: whole, non-negative amounts only (Rupiah has no cents in daily use); add decimals when a currency needs them.
+export function CurrencyInput({ label, value, defaultValue = null, onChange, prefix = "Rp", locale = "id-ID", name, error, size, className, ...props }:
+  Omit<ComponentPropsWithoutRef<"input">, "size" | "type" | "value" | "defaultValue" | "onChange" | "prefix"> & FieldProps &
+  { value?: number | null; defaultValue?: number | null; onChange?: (v: number | null) => void; prefix?: string; locale?: string }) {
+  const id = useId();
+  const [inner, setInner] = useState(defaultValue);
+  const current = value === undefined ? inner : value;
+  const format = (n: number) => n.toLocaleString(locale);
+  const text = current == null ? "" : format(current);
+  const input = useRef<HTMLInputElement>(null);
+  const after = useRef<number | null>(null); // digits right of the caret, kept across reformatting
+  useLayoutEffect(() => {
+    if (after.current === null) return;
+    let at = text.length;
+    for (let seen = 0; at > 0 && seen < after.current; at--) if (/\d/.test(text[at - 1])) seen++;
+    input.current?.setSelectionRange(at, at);
+    after.current = null;
+  });
+  return (
+    <Field {...{ label, error, size, id, className }}>
+      <span className="lu-money">
+        {prefix && <b aria-hidden>{prefix}</b>}
+        <input {...props} ref={input} inputMode="numeric" value={text} {...aria(error, id)}
+          onChange={(e) => {
+            const el = e.target;
+            after.current = el.value.slice(el.selectionStart ?? el.value.length).replace(/\D/g, "").length;
+            const digits = el.value.replace(/\D/g, "").slice(0, 15);
+            const next = digits ? Number(digits) : null;
+            setInner(next);
+            onChange?.(next);
+          }} />
+      </span>
+      {name && <input type="hidden" name={name} value={current ?? ""} />}
+    </Field>
+  );
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** 24-hour time as "HH:mm". */
+export function TimePicker({ label, value, defaultValue = "", onChange, step = 5, placeholder = "--:--", hourLabel = "Hour", minuteLabel = "Minute", size }:
+  { label: string; value?: string; defaultValue?: string; onChange?: (v: string) => void; step?: number; placeholder?: string; hourLabel?: string; minuteLabel?: string; size?: Size }) {
+  const [inner, setInner] = useState(defaultValue);
+  const current = value ?? inner;
+  const [hour, minute] = current.split(":");
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const pop = usePresence(open);
+  const set = (v: string) => { setInner(v); onChange?.(v); };
+  const column = (title: string, list: string[], chosen: string | undefined, pick: (v: string) => void) => (
+    <div role="group" aria-label={title}>
+      {list.map((v) => <button type="button" key={v} aria-pressed={v === chosen} onClick={() => pick(v)}>{v}</button>)}
+    </div>
+  );
+  return (
+    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{label}</span>
+        <b>{current || placeholder}<Icon name="clock" /></b>
+      </button>
+      {pop.shown && (
+        <div className={cx("lu-glass lu-pop lu-time", pop.leaving)} onAnimationEnd={pop.done}>
+          {column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`))}
+          {column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute,
+            (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function MultiSelect({ label, options, value, defaultValue = [], onChange, placeholder = "-", searchLabel = "Search", emptyText = "No results", size }:
+  { label: string; options: Option[]; value?: string[]; defaultValue?: string[]; onChange?: (v: string[]) => void; placeholder?: string; searchLabel?: string; emptyText?: string; size?: Size }) {
+  const [inner, setInner] = useState(defaultValue);
+  const current = value ?? inner;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const pop = usePresence(open);
+  const found = options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase()));
+  const toggle = (v: string) => {
+    const next = current.includes(v) ? current.filter((x) => x !== v) : [...current, v];
+    setInner(next);
+    onChange?.(next);
+  };
+  const chosen = options.filter((o) => current.includes(o.value)).map((o) => o.label);
+  return (
+    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => { setOpen(!open); setQuery(""); }}>
+        <span>{label}</span>
+        <b><em>{chosen.join(", ") || placeholder}</em><Icon name="down" /></b>
+      </button>
+      {pop.shown && (
+        <div className={cx("lu-glass lu-pop lu-multi", pop.leaving)} onAnimationEnd={pop.done} role="group" aria-label={label}>
+          <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={query} onChange={(e) => setQuery(e.target.value)} />
+          {found.map((o) => (
+            <label className="lu-check" key={o.value}>
+              <input type="checkbox" checked={current.includes(o.value)} onChange={() => toggle(o.value)} />
+              <i aria-hidden><Icon name="check" size={14} /></i>
+              <span>{o.label}</span>
+            </label>
+          ))}
+          {!found.length && <p>{emptyText}</p>}
+        </div>
+      )}
+    </div>
   );
 }

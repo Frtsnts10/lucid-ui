@@ -69,11 +69,11 @@ export default function Page() {
 | Group | Components |
 |---|---|
 | Buttons | `Button` (`variant`: glass, primary, danger, ghost; `size`: sm, md, lg; `loading`), `IconButton` (`label` required) |
-| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload` |
+| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect` |
 | Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip` |
 | Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress` |
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
-| Data | `Calendar`, `DatePicker`, `Table` |
+| Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List` |
 
 Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
 

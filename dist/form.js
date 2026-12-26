@@ -1,8 +1,8 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useId, useRef, useState } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { cx, Icon, zoom } from "./utils.js";
-import { usePresence } from "./overlay.js";
+import { useDismiss, usePresence } from "./overlay.js";
 function Field({ label, error, size = "md", id, className, children }) {
     return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("lu-glass lu-field", `lu-${size}`, !!error && "lu-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "lu-error", id: id, children: error })] }));
 }
@@ -122,4 +122,63 @@ export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, 
             onReject?.(all.filter((f) => !ok.includes(f)));
     };
     return (_jsxs("label", { className: cx("lu-glass lu-upload", over && "lu-over", zoom(size)), onDragOver: (e) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }, children: [_jsx("input", { type: "file", accept, multiple, onChange: (e) => { take(e.target.files); e.target.value = ""; } }), _jsx(Icon, { name: "upload", size: 24 }), _jsx("strong", { children: label }), hint && _jsx("small", { children: hint })] }));
+}
+// shortcut: whole, non-negative amounts only (Rupiah has no cents in daily use); add decimals when a currency needs them.
+export function CurrencyInput({ label, value, defaultValue = null, onChange, prefix = "Rp", locale = "id-ID", name, error, size, className, ...props }) {
+    const id = useId();
+    const [inner, setInner] = useState(defaultValue);
+    const current = value === undefined ? inner : value;
+    const format = (n) => n.toLocaleString(locale);
+    const text = current == null ? "" : format(current);
+    const input = useRef(null);
+    const after = useRef(null); // digits right of the caret, kept across reformatting
+    useLayoutEffect(() => {
+        if (after.current === null)
+            return;
+        let at = text.length;
+        for (let seen = 0; at > 0 && seen < after.current; at--)
+            if (/\d/.test(text[at - 1]))
+                seen++;
+        input.current?.setSelectionRange(at, at);
+        after.current = null;
+    });
+    return (_jsxs(Field, { label, error, size, id, className, children: [_jsxs("span", { className: "lu-money", children: [prefix && _jsx("b", { "aria-hidden": true, children: prefix }), _jsx("input", { ...props, ref: input, inputMode: "numeric", value: text, ...aria(error, id), onChange: (e) => {
+                            const el = e.target;
+                            after.current = el.value.slice(el.selectionStart ?? el.value.length).replace(/\D/g, "").length;
+                            const digits = el.value.replace(/\D/g, "").slice(0, 15);
+                            const next = digits ? Number(digits) : null;
+                            setInner(next);
+                            onChange?.(next);
+                        } })] }), name && _jsx("input", { type: "hidden", name: name, value: current ?? "" })] }));
+}
+const pad = (n) => String(n).padStart(2, "0");
+/** 24-hour time as "HH:mm". */
+export function TimePicker({ label, value, defaultValue = "", onChange, step = 5, placeholder = "--:--", hourLabel = "Hour", minuteLabel = "Minute", size }) {
+    const [inner, setInner] = useState(defaultValue);
+    const current = value ?? inner;
+    const [hour, minute] = current.split(":");
+    const [open, setOpen] = useState(false);
+    const close = useCallback(() => setOpen(false), []);
+    const ref = useDismiss(open, close);
+    const pop = usePresence(open);
+    const set = (v) => { setInner(v); onChange?.(v); };
+    const column = (title, list, chosen, pick) => (_jsx("div", { role: "group", "aria-label": title, children: list.map((v) => _jsx("button", { type: "button", "aria-pressed": v === chosen, onClick: () => pick(v), children: v }, v)) }));
+    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [current || placeholder, _jsx(Icon, { name: "clock" })] })] }), pop.shown && (_jsxs("div", { className: cx("lu-glass lu-pop lu-time", pop.leaving), onAnimationEnd: pop.done, children: [column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`)), column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute, (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })] }))] }));
+}
+export function MultiSelect({ label, options, value, defaultValue = [], onChange, placeholder = "-", searchLabel = "Search", emptyText = "No results", size }) {
+    const [inner, setInner] = useState(defaultValue);
+    const current = value ?? inner;
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState("");
+    const close = useCallback(() => setOpen(false), []);
+    const ref = useDismiss(open, close);
+    const pop = usePresence(open);
+    const found = options.filter((o) => o.label.toLowerCase().includes(query.toLowerCase()));
+    const toggle = (v) => {
+        const next = current.includes(v) ? current.filter((x) => x !== v) : [...current, v];
+        setInner(next);
+        onChange?.(next);
+    };
+    const chosen = options.filter((o) => current.includes(o.value)).map((o) => o.label);
+    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => { setOpen(!open); setQuery(""); }, children: [_jsx("span", { children: label }), _jsxs("b", { children: [_jsx("em", { children: chosen.join(", ") || placeholder }), _jsx(Icon, { name: "down" })] })] }), pop.shown && (_jsxs("div", { className: cx("lu-glass lu-pop lu-multi", pop.leaving), onAnimationEnd: pop.done, role: "group", "aria-label": label, children: [_jsx("input", { type: "search", "aria-label": searchLabel, placeholder: searchLabel, value: query, onChange: (e) => setQuery(e.target.value) }), found.map((o) => (_jsxs("label", { className: "lu-check", children: [_jsx("input", { type: "checkbox", checked: current.includes(o.value), onChange: () => toggle(o.value) }), _jsx("i", { "aria-hidden": true, children: _jsx(Icon, { name: "check", size: 14 }) }), _jsx("span", { children: o.label })] }, o.value))), !found.length && _jsx("p", { children: emptyText })] }))] }));
 }

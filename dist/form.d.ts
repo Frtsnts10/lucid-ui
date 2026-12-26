@@ -91,4 +91,34 @@ export declare function Upload({ size, label, hint, accept, multiple, maxSize, o
     onFiles: (f: File[]) => void;
     onReject?: (f: File[]) => void;
 }): import("react").JSX.Element;
+export declare function CurrencyInput({ label, value, defaultValue, onChange, prefix, locale, name, error, size, className, ...props }: Omit<ComponentPropsWithoutRef<"input">, "size" | "type" | "value" | "defaultValue" | "onChange" | "prefix"> & FieldProps & {
+    value?: number | null;
+    defaultValue?: number | null;
+    onChange?: (v: number | null) => void;
+    prefix?: string;
+    locale?: string;
+}): import("react").JSX.Element;
+/** 24-hour time as "HH:mm". */
+export declare function TimePicker({ label, value, defaultValue, onChange, step, placeholder, hourLabel, minuteLabel, size }: {
+    label: string;
+    value?: string;
+    defaultValue?: string;
+    onChange?: (v: string) => void;
+    step?: number;
+    placeholder?: string;
+    hourLabel?: string;
+    minuteLabel?: string;
+    size?: Size;
+}): import("react").JSX.Element;
+export declare function MultiSelect({ label, options, value, defaultValue, onChange, placeholder, searchLabel, emptyText, size }: {
+    label: string;
+    options: Option[];
+    value?: string[];
+    defaultValue?: string[];
+    onChange?: (v: string[]) => void;
+    placeholder?: string;
+    searchLabel?: string;
+    emptyText?: string;
+    size?: Size;
+}): import("react").JSX.Element;
 export {};

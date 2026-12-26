@@ -1,11 +1,14 @@
 "use client";
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx, Icon, zoom } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
+import { Card } from "./basic.js";
+import { Checkbox, Search } from "./form.js";
+import { Pagination } from "./nav.js";
 const day = (y, m, d) => new Date(y, m, d);
 const same = (a, b) => !!a && !!b && a.toDateString() === b.toDateString();
-export function Calendar({ size, value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined, monthLabel = "Month", yearLabel = "Year", locale = "id-ID", prevLabel = "Previous month", nextLabel = "Next month" }) {
+export function Calendar({ range, size, value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined, monthLabel = "Month", yearLabel = "Year", locale = "id-ID", prevLabel = "Previous month", nextLabel = "Next month" }) {
     const [inner, setInner] = useState(null);
     const selected = value === undefined ? inner : value;
     const [focus, setFocus] = useState(() => {
@@ -36,7 +39,7 @@ export function Calendar({ size, value, onChange, birthDate, min = birthDate ? d
                     setFocus(day(y, m, focus.getDate() + step));
                 }, children: [Array.from({ length: 7 }, (_, i) => _jsx("small", { "aria-hidden": true, children: day(2023, 0, 1 + i).toLocaleDateString(locale, { weekday: "narrow" }) }, i)), Array.from({ length: lead }, (_, i) => _jsx("span", {}, `b${i}`)), Array.from({ length: days }, (_, i) => {
                         const d = day(y, m, i + 1);
-                        return (_jsx("button", { type: "button", tabIndex: i + 1 === focus.getDate() ? 0 : -1, "aria-disabled": off(d) || undefined, "aria-label": d.toLocaleDateString(locale, { dateStyle: "long" }), "aria-pressed": same(d, selected), "aria-current": same(d, new Date()) ? "date" : undefined, onClick: () => { if (off(d))
+                        return (_jsx("button", { type: "button", tabIndex: i + 1 === focus.getDate() ? 0 : -1, "aria-disabled": off(d) || undefined, "aria-label": d.toLocaleDateString(locale, { dateStyle: "long" }), "aria-pressed": range ? same(d, range.from) || same(d, range.to) : same(d, selected), "data-in": (range?.from && range.to && d > range.from && d < range.to) || undefined, "aria-current": same(d, new Date()) ? "date" : undefined, onClick: () => { if (off(d))
                                 return; setFocus(d); setInner(d); onChange?.(d); }, children: i + 1 }, i));
                     })] }, `${y}-${m}`)] }));
 }
@@ -49,6 +52,37 @@ export function DatePicker({ label, placeholder = "-", value, onChange, size, ..
     const pop = usePresence(open);
     return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [selected ? selected.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" }) : placeholder, _jsx(Icon, { name: "calendar" })] })] }), pop.shown && (_jsx("div", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, children: _jsx(Calendar, { ...calendar, value: selected, onChange: (d) => { setInner(d); onChange?.(d); close(); ref.current?.querySelector("button")?.focus(); } }) }))] }));
 }
+export function DateRangePicker({ label, placeholder = "-", value, onChange, size, ...calendar }) {
+    const [inner, setInner] = useState({ from: null, to: null });
+    const range = value ?? inner;
+    const [open, setOpen] = useState(false);
+    const close = useCallback(() => setOpen(false), []);
+    const ref = useDismiss(open, close);
+    const pop = usePresence(open);
+    const show = (d) => d.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" });
+    // First click starts a range, the second ends it. An earlier second click starts over.
+    const pick = (d) => {
+        const ends = !!range.from && !range.to && d >= range.from;
+        const next = ends ? { from: range.from, to: d } : { from: d, to: null };
+        setInner(next);
+        onChange?.(next);
+        if (ends) {
+            close();
+            ref.current?.querySelector("button")?.focus();
+        }
+    };
+    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [range.from ? `${show(range.from)} – ${range.to ? show(range.to) : "…"}` : placeholder, _jsx(Icon, { name: "calendar" })] })] }), pop.shown && (_jsx("div", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, children: _jsx(Calendar, { ...calendar, value: range.from, range: range, onChange: pick }) }))] }));
+}
+export function StatCard({ label, value, change, hint, icon, size }) {
+    return (_jsxs(Card, { className: cx("lu-stat", zoom(size)), children: [_jsxs("span", { children: [label, icon && _jsx(Icon, { name: icon })] }), _jsx("strong", { children: value }), (change !== undefined || hint) && (_jsxs("small", { children: [change !== undefined && (_jsxs("b", { className: change < 0 ? "lu-tone-danger" : "lu-tone-success", children: [_jsx(Icon, { name: change < 0 ? "arrowDown" : "arrowUp", size: 14 }), change > 0 && "+", change, "%"] })), hint] }))] }));
+}
+export function List({ items, label, size }) {
+    return (_jsx("ul", { className: cx("lu-glass lu-list", zoom(size)), "aria-label": label, children: items.map((item, i) => {
+            const body = (_jsxs(_Fragment, { children: [item.leading, _jsxs("span", { children: [_jsx("strong", { children: item.title }), item.description && _jsx("small", { children: item.description })] }), item.trailing] }));
+            return (_jsx("li", { children: item.href ? _jsx("a", { href: item.href, onClick: item.onClick, children: body })
+                    : item.onClick ? _jsx("button", { type: "button", onClick: item.onClick, children: body }) : _jsx("div", { children: body }) }, item.key ?? i));
+        }) }));
+}
 export function compare(a, b) {
     if (a instanceof Date && b instanceof Date)
         return a.getTime() - b.getTime();
@@ -56,7 +90,7 @@ export function compare(a, b) {
         return a - b;
     return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
-export function Table({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined" }) {
+export function Table({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined", searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all" }) {
     const [sort, setSort] = useState();
     const body = useRef(null);
     const tops = useRef(new WeakMap());
@@ -76,10 +110,29 @@ export function Table({ columns, rows, rowKey, caption, emptyText = "No data", s
             return x == null ? (y == null ? 0 : 1) : -1;
         return compare(x, y) * sort.dir;
     });
-    return (_jsx("div", { className: cx("lu-glass lu-table", `lu-${variant}`, zoom(size)), children: _jsxs("table", { "aria-label": caption, children: [_jsx("thead", { children: _jsx("tr", { children: columns.map((c) => {
-                            const on = sort?.key === c.key ? sort.dir : 0;
-                            return (_jsx("th", { scope: "col", "aria-sort": on ? (on === 1 ? "ascending" : "descending") : undefined, children: c.sortable ? (_jsxs("button", { type: "button", onClick: () => setSort({ key: c.key, dir: on === 1 ? -1 : 1 }), children: [c.label, _jsx(Icon, { name: on ? (on === 1 ? "up" : "down") : "sort", size: 14 })] })) : c.label }, c.key));
-                        }) }) }), _jsxs("tbody", { ref: body, children: [sorted.map((row) => (_jsx("tr", { children: columns.map((c) => _jsx("td", { children: c.render ? c.render(row) : String(row[c.key] ?? "-") }, c.key)) }, rowKey(row)))), !rows.length && _jsx("tr", { children: _jsx("td", { colSpan: columns.length, children: emptyText }) })] })] }) }));
+    const [query, setQuery] = useState("");
+    const [page, setPage] = useState(1);
+    const [inner, setInner] = useState([]);
+    const picked = selected ?? inner;
+    const pick = (keys) => { setInner(keys); onSelect?.(keys); };
+    const q = query.trim().toLowerCase();
+    const found = q ? sorted.filter((row) => columns.some((c) => String(row[c.key] ?? "").toLowerCase().includes(q))) : sorted;
+    const pages = pageSize ? Math.max(1, Math.ceil(found.length / pageSize)) : 1;
+    const at = Math.min(page, pages);
+    const shown = pageSize ? found.slice((at - 1) * pageSize, at * pageSize) : found;
+    // "Select all" covers every row that matches the search, on all pages.
+    const keys = found.map(rowKey);
+    const all = keys.length > 0 && keys.every((k) => picked.includes(k));
+    const table = (_jsx("div", { className: cx("lu-glass lu-table", `lu-${variant}`, zoom(size)), children: _jsxs("table", { "aria-label": caption, children: [_jsx("thead", { children: _jsxs("tr", { children: [selectable && (_jsx("th", { scope: "col", children: _jsx(Checkbox, { label: _jsx("span", { className: "lu-sr", children: selectAllLabel }), checked: all, onChange: () => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])]) }) })), columns.map((c) => {
+                                const on = sort?.key === c.key ? sort.dir : 0;
+                                return (_jsx("th", { scope: "col", "aria-sort": on ? (on === 1 ? "ascending" : "descending") : undefined, children: c.sortable ? (_jsxs("button", { type: "button", onClick: () => setSort({ key: c.key, dir: on === 1 ? -1 : 1 }), children: [c.label, _jsx(Icon, { name: on ? (on === 1 ? "up" : "down") : "sort", size: 14 })] })) : c.label }, c.key));
+                            })] }) }), _jsxs("tbody", { ref: body, children: [shown.map((row) => {
+                            const key = rowKey(row);
+                            return (_jsxs("tr", { className: cx(picked.includes(key) && "lu-picked"), children: [selectable && (_jsx("td", { children: _jsx(Checkbox, { label: _jsxs("span", { className: "lu-sr", children: [selectLabel, " ", key] }), checked: picked.includes(key), onChange: () => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]) }) })), columns.map((c) => _jsx("td", { children: c.render ? c.render(row) : String(row[c.key] ?? "-") }, c.key))] }, key));
+                        }), !found.length && _jsx("tr", { children: _jsx("td", { colSpan: columns.length + (selectable ? 1 : 0), children: emptyText }) })] })] }) }));
+    if (!searchable && !pageSize)
+        return table;
+    return (_jsxs("div", { className: "lu-datatable", children: [searchable && _jsx(Search, { label: searchLabel, value: query, onChange: (e) => { setQuery(e.target.value); setPage(1); } }), table, pages > 1 && _jsx(Pagination, { page: at, count: pages, onChange: setPage })] }));
 }
 export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide" }) {
     const track = useRef(null);

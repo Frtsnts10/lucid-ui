@@ -1,10 +1,15 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cx, Icon, zoom, type Size } from "./utils.js";
+import { cx, Icon, zoom, type IconName, type Size } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
+import { Card } from "./basic.js";
+import { Checkbox, Search } from "./form.js";
+import { Pagination } from "./nav.js";
 
 const day = (y: number, m: number, d: number) => new Date(y, m, d);
 const same = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
+
+export type DateRange = { from: Date | null; to: Date | null };
 
 export type CalendarProps = {
   size?: Size;
@@ -19,11 +24,13 @@ export type CalendarProps = {
   locale?: string;
   prevLabel?: string;
   nextLabel?: string;
+  /** Highlights a start and end day; `onChange` still reports the clicked day. */
+  range?: DateRange;
   monthLabel?: string;
   yearLabel?: string;
 };
 
-export function Calendar({ size, value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined,
+export function Calendar({ range, size, value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined,
   monthLabel = "Month", yearLabel = "Year", locale = "id-ID", prevLabel = "Previous month", nextLabel = "Next month" }: CalendarProps) {
   const [inner, setInner] = useState<Date | null>(null);
   const selected = value === undefined ? inner : value;
@@ -74,7 +81,8 @@ export function Calendar({ size, value, onChange, birthDate, min = birthDate ? d
           const d = day(y, m, i + 1);
           return (
             <button type="button" key={i} tabIndex={i + 1 === focus.getDate() ? 0 : -1} aria-disabled={off(d) || undefined}
-              aria-label={d.toLocaleDateString(locale, { dateStyle: "long" })} aria-pressed={same(d, selected)}
+              aria-label={d.toLocaleDateString(locale, { dateStyle: "long" })} aria-pressed={range ? same(d, range.from) || same(d, range.to) : same(d, selected)}
+              data-in={(range?.from && range.to && d > range.from && d < range.to) || undefined}
               aria-current={same(d, new Date()) ? "date" : undefined}
               onClick={() => { if (off(d)) return; setFocus(d); setInner(d); onChange?.(d); }}>
               {i + 1}
@@ -108,6 +116,80 @@ export function DatePicker({ label, placeholder = "-", value, onChange, size, ..
   );
 }
 
+export function DateRangePicker({ label, placeholder = "-", value, onChange, size, ...calendar }:
+  Omit<CalendarProps, "value" | "onChange" | "range" | "birthDate"> & { label: string; placeholder?: string; value?: DateRange; onChange?: (r: DateRange) => void }) {
+  const [inner, setInner] = useState<DateRange>({ from: null, to: null });
+  const range = value ?? inner;
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const pop = usePresence(open);
+  const show = (d: Date) => d.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" });
+  // First click starts a range, the second ends it. An earlier second click starts over.
+  const pick = (d: Date) => {
+    const ends = !!range.from && !range.to && d >= range.from;
+    const next = ends ? { from: range.from, to: d } : { from: d, to: null };
+    setInner(next);
+    onChange?.(next);
+    if (ends) { close(); ref.current?.querySelector("button")?.focus(); }
+  };
+  return (
+    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{label}</span>
+        <b>{range.from ? `${show(range.from)} – ${range.to ? show(range.to) : "…"}` : placeholder}<Icon name="calendar" /></b>
+      </button>
+      {pop.shown && (
+        <div className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done}>
+          <Calendar {...calendar} value={range.from} range={range} onChange={pick} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function StatCard({ label, value, change, hint, icon, size }:
+  { label: string; value: ReactNode; /** Percent change; the sign picks arrow and colour. */ change?: number; hint?: string; icon?: IconName; size?: Size }) {
+  return (
+    <Card className={cx("lu-stat", zoom(size))}>
+      <span>{label}{icon && <Icon name={icon} />}</span>
+      <strong>{value}</strong>
+      {(change !== undefined || hint) && (
+        <small>
+          {change !== undefined && (
+            <b className={change < 0 ? "lu-tone-danger" : "lu-tone-success"}><Icon name={change < 0 ? "arrowDown" : "arrowUp"} size={14} />{change > 0 && "+"}{change}%</b>
+          )}
+          {hint}
+        </small>
+      )}
+    </Card>
+  );
+}
+
+export type ListItem = { key?: string; title: ReactNode; description?: ReactNode; leading?: ReactNode; trailing?: ReactNode; onClick?: () => void; href?: string };
+
+export function List({ items, label, size }: { items: ListItem[]; label?: string; size?: Size }) {
+  return (
+    <ul className={cx("lu-glass lu-list", zoom(size))} aria-label={label}>
+      {items.map((item, i) => {
+        const body = (
+          <>
+            {item.leading}
+            <span><strong>{item.title}</strong>{item.description && <small>{item.description}</small>}</span>
+            {item.trailing}
+          </>
+        );
+        return (
+          <li key={item.key ?? i}>
+            {item.href ? <a href={item.href} onClick={item.onClick}>{body}</a>
+              : item.onClick ? <button type="button" onClick={item.onClick}>{body}</button> : <div>{body}</div>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export type Column<T> = { key: keyof T & string; label: string; sortable?: boolean; render?: (row: T) => ReactNode };
 
 export function compare(a: unknown, b: unknown) {
@@ -116,8 +198,10 @@ export function compare(a: unknown, b: unknown) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
 
-export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined" }:
-  { size?: Size; variant?: "lined" | "striped"; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
+export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined",
+  searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all" }:
+  { size?: Size; variant?: "lined" | "striped"; searchable?: boolean; searchLabel?: string; pageSize?: number;
+    selectable?: boolean; selected?: (string | number)[]; onSelect?: (keys: (string | number)[]) => void; selectLabel?: string; selectAllLabel?: string; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
   const [sort, setSort] = useState<{ key: keyof T; dir: 1 | -1 }>();
   const body = useRef<HTMLTableSectionElement>(null);
   const tops = useRef(new WeakMap<Element, number>());
@@ -135,11 +219,30 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
     if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
     return compare(x, y) * sort.dir;
   });
-  return (
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [inner, setInner] = useState<(string | number)[]>([]);
+  const picked = selected ?? inner;
+  const pick = (keys: (string | number)[]) => { setInner(keys); onSelect?.(keys); };
+  const q = query.trim().toLowerCase();
+  const found = q ? sorted.filter((row) => columns.some((c) => String(row[c.key] ?? "").toLowerCase().includes(q))) : sorted;
+  const pages = pageSize ? Math.max(1, Math.ceil(found.length / pageSize)) : 1;
+  const at = Math.min(page, pages);
+  const shown = pageSize ? found.slice((at - 1) * pageSize, at * pageSize) : found;
+  // "Select all" covers every row that matches the search, on all pages.
+  const keys = found.map(rowKey);
+  const all = keys.length > 0 && keys.every((k) => picked.includes(k));
+  const table = (
     <div className={cx("lu-glass lu-table", `lu-${variant}`, zoom(size))}>
       <table aria-label={caption}>
         <thead>
           <tr>
+            {selectable && (
+              <th scope="col">
+                <Checkbox label={<span className="lu-sr">{selectAllLabel}</span>} checked={all}
+                  onChange={() => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])])} />
+              </th>
+            )}
             {columns.map((c) => {
               const on = sort?.key === c.key ? sort.dir : 0;
               return (
@@ -155,12 +258,31 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
           </tr>
         </thead>
         <tbody ref={body}>
-          {sorted.map((row) => (
-            <tr key={rowKey(row)}>{columns.map((c) => <td key={c.key}>{c.render ? c.render(row) : String(row[c.key] ?? "-")}</td>)}</tr>
-          ))}
-          {!rows.length && <tr><td colSpan={columns.length}>{emptyText}</td></tr>}
+          {shown.map((row) => {
+            const key = rowKey(row);
+            return (
+              <tr key={key} className={cx(picked.includes(key) && "lu-picked")}>
+                {selectable && (
+                  <td>
+                    <Checkbox label={<span className="lu-sr">{selectLabel} {key}</span>} checked={picked.includes(key)}
+                      onChange={() => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key])} />
+                  </td>
+                )}
+                {columns.map((c) => <td key={c.key}>{c.render ? c.render(row) : String(row[c.key] ?? "-")}</td>)}
+              </tr>
+            );
+          })}
+          {!found.length && <tr><td colSpan={columns.length + (selectable ? 1 : 0)}>{emptyText}</td></tr>}
         </tbody>
       </table>
+    </div>
+  );
+  if (!searchable && !pageSize) return table;
+  return (
+    <div className="lu-datatable">
+      {searchable && <Search label={searchLabel} value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />}
+      {table}
+      {pages > 1 && <Pagination page={at} count={pages} onChange={setPage} />}
     </div>
   );
 }

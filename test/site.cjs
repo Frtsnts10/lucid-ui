@@ -48,12 +48,12 @@ const { chromium } = require("playwright");
   const card = (name) => page.locator("#" + name);
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 42, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 48, "demos load lazily");
   for (const c of await page.locator(".grid > .lu-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 42);
+  assert.equal(await page.locator(".appear").count(), 48);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -111,7 +111,7 @@ const { chromium } = require("playwright");
   await file.setInputFiles({ name: "coast.png", mimeType: "image/png", buffer: Buffer.from("x") });
   assert.match(await card("Upload").innerText(), /coast\.png/);
 
-  const firstName = () => card("Table").locator("tbody tr").first().locator("td").first().innerText();
+  const firstName = () => card("Table").locator("tbody tr").first().locator("td").nth(1).innerText();
   await card("Table").getByRole("button", { name: "Files" }).click();
   assert.equal(await firstName(), "Nadia"); // 9 sorts before 30 and 120
   await card("Table").getByRole("button", { name: "Files" }).click();
@@ -158,6 +158,56 @@ const { chromium } = require("playwright");
     assert.notEqual(await mark.evaluate((e) => getComputedStyle(e).transform), before, `${name} highlight moves`);
   }
 
+  const money = card("CurrencyInput").locator("input:not([type=hidden])");
+  await money.fill("2500000abc");
+  assert.equal(await money.inputValue(), "2.500.000");
+  await money.press("Home");
+  await money.press("ArrowRight");
+  await money.press("9"); // typing in the middle keeps the caret in place
+  await money.press("9");
+  assert.equal(await money.inputValue(), "299.500.000");
+
+  const [rp, amount] = await Promise.all([card("CurrencyInput").locator(".lu-money b").boundingBox(), money.boundingBox()]);
+  assert.ok(rp.x < amount.x && rp.y + rp.height > amount.y, "prefix sits beside the amount");
+
+  const time = card("TimePicker");
+  await time.getByRole("button", { name: /Start time/ }).click();
+  await time.getByRole("group", { name: "Hour" }).getByRole("button", { name: "14" }).click();
+  await time.getByRole("group", { name: "Minute" }).getByRole("button", { name: "30" }).click();
+  await time.locator(".lu-time").waitFor({ state: "detached" });
+  assert.match(await time.innerText(), /14:30/);
+
+  const multi = card("MultiSelect");
+  await multi.getByRole("button", { name: /Toppings/ }).click();
+  await multi.locator(".lu-multi").getByText("Cheese").click();
+  await multi.getByRole("searchbox").fill("mat");
+  await multi.locator(".lu-multi").getByText("Matcha").click();
+  await page.keyboard.press("Escape");
+  await multi.locator(".lu-multi").waitFor({ state: "detached" });
+  assert.match(await multi.innerText(), /Cheese, Matcha/);
+
+  const stay = card("DateRangePicker");
+  await stay.getByRole("button", { name: /Stay/ }).click();
+  const days = stay.locator('.lu-calendar > div button:not([aria-disabled="true"])');
+  await stay.getByRole("button", { name: "Next month" }).click();
+  await days.nth(2).click();
+  await days.nth(6).click();
+  await stay.locator(".lu-calendar").waitFor({ state: "detached" });
+  assert.match(await stay.innerText(), /3 .* – 7 /);
+
+  const table = card("Table");
+  const fits = await table.evaluate((c) => [...c.querySelectorAll(".lu-search, .lu-table")].every((e) => e.getBoundingClientRect().right <= c.getBoundingClientRect().right));
+  assert.ok(fits, "table stays inside its card");
+  await table.getByRole("searchbox").fill("");
+  assert.equal(await table.locator("tbody tr").count(), 4);
+  await table.getByRole("button", { name: "2", exact: true }).click();
+  assert.equal(await table.locator("tbody tr").count(), 2);
+  await table.locator("thead .lu-check").click();
+  assert.equal(await table.locator("tbody input:checked").count(), 2, "select all covers every page");
+  await table.getByRole("searchbox").fill("budi");
+  assert.equal(await table.locator("tbody tr").count(), 1);
+  assert.equal(await table.locator("tbody input:checked").count(), 1);
+
   await card("Pagination").getByRole("button", { name: "12" }).click();
   assert.ok(await card("Pagination").getByRole("button", { name: "Next" }).isDisabled());
 
@@ -189,8 +239,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 6);
+  assert.match(await page.locator("main").innerText(), /0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 7);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);
