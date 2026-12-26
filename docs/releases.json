@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Icon gaya duotone glass untuk semua icon: variant=\"duotone\"", "Duotone glass style for every icon: variant=\"duotone\""],
+      ["Website: pilihan gaya di halaman Icon", "Website: style picker on the Icons page"]
+    ]
+  },
+  {
     "version": "0.8.1",
     "date": "2026-12-26",
     "updated": [

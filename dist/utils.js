@@ -1,4 +1,4 @@
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 /** Class that scales a whole component; "md" is the default look. */
 export const zoom = (size) => size && size !== "md" && `lu-z-${size}`;
 export const cx = (...c) => c.filter(Boolean).join(" ");
@@ -67,9 +67,64 @@ const paths = {
     monitor: "M5 5h14a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM9 20h6M12 16v4",
     list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01",
 };
+// The tinted "glass" layer behind a duotone icon; line-only icons get a soft disc.
+const disc = "M12 4a8 8 0 110 16 8 8 0 010-16z";
+const backs = {
+    search: "M11 4a7 7 0 110 14 7 7 0 010-14z",
+    upload: "M8 11h8a3 3 0 013 3v3a3 3 0 01-3 3h-8a3 3 0 01-3-3v-3a3 3 0 013-3z",
+    eye: "M2.5 12C4.5 7.8 8 5.5 12 5.5s7.5 2.3 9.5 6.5c-2 4.2-5.5 6.5-9.5 6.5S4.5 16.2 2.5 12z",
+    eyeOff: "M2.5 12C4.5 7.8 8 5.5 12 5.5s7.5 2.3 9.5 6.5c-2 4.2-5.5 6.5-9.5 6.5S4.5 16.2 2.5 12z",
+    calendar: "M7 7h10a2 2 0 012 2v9a2 2 0 01-2 2h-10a2 2 0 01-2-2v-9a2 2 0 012-2z",
+    external: "M7 6h8a3 3 0 013 3v8a3 3 0 01-3 3h-8a3 3 0 01-3-3v-8a3 3 0 013-3z",
+    edit: "M4 20l1-4L16 5a2.1 2.1 0 013 3L8 19z",
+    trash: "M6 7h12l-1 12a2 2 0 01-2 2H9a2 2 0 01-2-2z",
+    copy: "M11 9h7a2 2 0 012 2v7a2 2 0 01-2 2h-7a2 2 0 01-2-2v-7a2 2 0 012-2z",
+    download: "M8 11h8a3 3 0 013 3v3a3 3 0 01-3 3h-8a3 3 0 01-3-3v-3a3 3 0 013-3z",
+    share: "M18 2a3 3 0 110 6 3 3 0 010-6zM6 9a3 3 0 110 6 3 3 0 010-6zM18 16a3 3 0 110 6 3 3 0 010-6z",
+    settings: "M16 5a3 3 0 110 6 3 3 0 010-6zM8 13a3 3 0 110 6 3 3 0 010-6z",
+    logout: "M6 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5a2 2 0 01-2-2v-12a2 2 0 012-2z",
+    login: "M13 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5a2 2 0 01-2-2v-12a2 2 0 012-2z",
+    send: "M21 3l-7 18-4-7-7-4z",
+    info: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+    alert: "M12 4L2.5 20h19z",
+    success: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+    error: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+    help: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+    lock: "M7 11h10a2 2 0 012 2v5a2 2 0 01-2 2h-10a2 2 0 01-2-2v-5a2 2 0 012-2z",
+    unlock: "M7 11h10a2 2 0 012 2v5a2 2 0 01-2 2h-10a2 2 0 01-2-2v-5a2 2 0 012-2z",
+    shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
+    key: "M8 11.0a4.5 4.5 0 110 9.0 4.5 4.5 0 010-9.0z",
+    user: "M12 4a4 4 0 110 8 4 4 0 010-8zM4.5 20c1-3.5 4-5 7.5-5s6.5 1.5 7.5 5z",
+    users: "M15 5.5a3.5 3.5 0 110 7.0 3.5 3.5 0 010-7.0zM8 20c.8-3.2 3.3-4.8 6.5-4.8s5.7 1.6 6.5 4.8z",
+    mail: "M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2h-14a2 2 0 01-2-2v-10a2 2 0 012-2z",
+    phone: "M6 3h3l2 5-2.5 1.5a12 12 0 006 6L16 13l5 2v3a3 3 0 01-3 3C10 21 3 14 3 6a3 3 0 013-3z",
+    chat: "M7 4h10a4 4 0 014 4v5a4 4 0 01-4 4h-5l-5 4v-4a4 4 0 01-4-4V8a4 4 0 014-4z",
+    bell: "M6 10a6 6 0 0112 0c0 5 2 6 2 7H4c0-1 2-2 2-7z",
+    home: "M4 11l8-7 8 7v7a2 2 0 01-2 2H6a2 2 0 01-2-2z",
+    folder: "M3 8a2 2 0 012-2h4l2 2.5h8a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+    file: "M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z",
+    image: "M6 4h12a2 2 0 012 2v12a2 2 0 01-2 2h-12a2 2 0 01-2-2v-12a2 2 0 012-2z",
+    camera: "M5 7h2.5L9 5h6l1.5 2H19a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2z",
+    heart: "M12 20s-8-4.8-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15.2 12 20 12 20z",
+    star: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z",
+    bookmark: "M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z",
+    tag: "M4 4h7l9 9-7 7-9-9z",
+    cart: "M5.5 7H20l-2.5 8h-10z",
+    card: "M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2h-14a2 2 0 01-2-2v-10a2 2 0 012-2z",
+    chart: "M4 11h2a1 1 0 011 1v7a1 1 0 01-1 1h-2a1 1 0 01-1-1v-7a1 1 0 011-1zM11 4h2a1 1 0 011 1v14a1 1 0 01-1 1h-2a1 1 0 01-1-1v-14a1 1 0 011-1zM18 14h2a1 1 0 011 1v4a1 1 0 01-1 1h-2a1 1 0 01-1-1v-4a1 1 0 011-1z",
+    clock: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+    globe: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+    pin: "M12 21s7-6 7-11.5a7 7 0 10-14 0C5 15 12 21 12 21z",
+    play: "M8 5l11 7-11 7z",
+    pause: "M9 5h6a2 2 0 012 2v10a2 2 0 01-2 2h-6a2 2 0 01-2-2v-10a2 2 0 012-2z",
+    sun: "M12 8a4 4 0 110 8 4 4 0 010-8z",
+    moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z",
+    grid: "M5 4h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4a1 1 0 011-1zM15 14h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4a1 1 0 011-1z",
+    monitor: "M5 5h14a2 2 0 012 2v7a2 2 0 01-2 2h-14a2 2 0 01-2-2v-7a2 2 0 012-2z",
+};
 /** Every icon in the pack, for pickers and docs. */
 export const iconNames = Object.keys(paths);
 /** Decorative by default. Give a `label` when the icon carries meaning on its own. */
-export function Icon({ name, size = 18, strokeWidth = 2, label }) {
-    return (_jsx("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, focusable: "false", children: _jsx("path", { d: paths[name] }) }));
+export function Icon({ name, size = 18, strokeWidth = 2, label, variant = "outline" }) {
+    return (_jsxs("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", overflow: "visible", role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, focusable: "false", children: [variant === "duotone" && _jsx("path", { className: "lu-duo", d: backs[name] ?? disc, transform: "translate(1.5 1.5)" }), _jsx("path", { d: paths[name] })] }));
 }

@@ -313,6 +313,8 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-datatable > .lu-pages { justify-content: center; }
 .lu-table .lu-check { min-height: 32px; }
 .lu-table :is(th, td):has(> .lu-check) { width: 1%; }
+.lu-duo { fill: var(--lucid-duo, var(--lucid-accent)); stroke: none; opacity: var(--lucid-duo-opacity, .25); }
+.lu-primary .lu-duo { fill: currentColor; }
 .lu-navbar > strong { display: flex; align-items: center; gap: 8px; }
 .lu-table tbody tr.lu-picked { background: rgb(128 128 128 / .2); }
 

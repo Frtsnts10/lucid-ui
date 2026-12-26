@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 - 2026-12-26
+
+### Ditambah
+
+- Icon gaya duotone glass untuk semua icon: variant="duotone"
+- Website: pilihan gaya di halaman Icon
+
 ## 0.8.1 - 2026-12-26
 
 ### Diperbarui

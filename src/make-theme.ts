@@ -57,7 +57,7 @@ export function makeTheme({ color, color2, shape, density, font, blur }: ThemeOp
   const vars = (mode: "light" | "dark") => {
     if (!color || !hex.test(color)) return [];
     const a = accents(color, second, mode);
-    return [`--lucid-accent: ${a.accent};`, `--lucid-accent-2: ${a.accent2};`, `--lucid-on-accent: ${a.on};`, `--lucid-focus: ${a.focus};`];
+    return [`--lucid-duo-opacity: ${mode === "dark" ? 0.75 : 0.55};`, `--lucid-accent: ${a.accent};`, `--lucid-accent-2: ${a.accent2};`, `--lucid-on-accent: ${a.on};`, `--lucid-focus: ${a.focus};`];
   };
   const rule = (selector: string, lines: string[]) => (lines.length ? `${selector} {\n  ${lines.join("\n  ")}\n}\n` : "");
   const base = vars("light");

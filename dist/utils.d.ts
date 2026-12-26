@@ -79,10 +79,11 @@ export type IconName = keyof typeof paths;
 /** Every icon in the pack, for pickers and docs. */
 export declare const iconNames: IconName[];
 /** Decorative by default. Give a `label` when the icon carries meaning on its own. */
-export declare function Icon({ name, size, strokeWidth, label }: {
+export declare function Icon({ name, size, strokeWidth, label, variant }: {
     name: IconName;
     size?: number;
     strokeWidth?: number;
     label?: string;
+    variant?: "outline" | "duotone";
 }): import("react").JSX.Element;
 export {};

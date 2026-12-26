@@ -76,8 +76,10 @@ function Icons({ t }) {
     return () => clearTimeout(timer);
   }, [copied]);
   const [px, setPx] = useState("24");
+  const [variant, setVariant] = useState("outline");
+  const code = (n) => `<Icon name="${n}"${variant === "duotone" ? ' variant="duotone"' : ""} />`;
   const found = iconNames.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
-  const copy = (n) => navigator.clipboard.writeText(`<Icon name="${n}" />`).then(() => setCopied({ name: n, ok: true }), () => setCopied({ name: n, ok: false }));
+  const copy = (n) => navigator.clipboard.writeText(code(n)).then(() => setCopied({ text: code(n), ok: true }), () => setCopied({ text: code(n), ok: false }));
   return (
     <>
       <h1>{t("Icon", "Icons")}</h1>
@@ -86,18 +88,21 @@ function Icons({ t }) {
       <div className="size-pick">
         <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
       </div>
+      <div className="size-pick">
+        <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[{ value: "outline", label: "Outline" }, { value: "duotone", label: "Duotone glass" }]} />
+      </div>
       {/* fixed, so it shows wherever you are in the grid */}
       <div className="copy-alert" aria-live="polite">
         {copied && (
           <Alert tone={copied.ok ? "success" : "danger"} title={copied.ok ? t("Tersalin", "Copied") : t("Gagal menyalin, salin manual:", "Copy failed, copy it by hand:")}>
-            {`<Icon name="${copied.name}" />`}
+            {copied.text}
           </Alert>
         )}
       </div>
       <div className="icon-grid">
         {found.map((n) => (
           <button type="button" key={n} className="lu-glass" onClick={() => copy(n)}>
-            <Icon name={n} size={+px} /><small>{n}</small>
+            <Icon name={n} size={+px} variant={variant} /><small>{n}</small>
           </button>
         ))}
       </div>
