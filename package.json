@@ -17,6 +17,7 @@
     "url": "git+https://github.com/Frtsnts10/velune-ui.git"
   },
   "bugs": "https://github.com/Frtsnts10/velune-ui/issues",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
