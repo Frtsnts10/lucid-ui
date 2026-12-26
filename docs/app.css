@@ -121,7 +121,7 @@
 /* Form */
 .lu-field.lu-sm { padding: 4px 14px; border-radius: 14px; }
 .lu-field.lu-lg { padding: 14px 18px; border-radius: 22px; }
-.lu-field textarea, .lu-field select { display: block; width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; padding: 2px 0; }
+.lu-field textarea { display: block; width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; padding: 2px 0; }
 .lu-field textarea { resize: vertical; }
 .lu-password { position: relative; padding-right: 52px; }
 .lu-password label { display: block; }
@@ -129,7 +129,6 @@
 .lu-password button:hover { background: rgb(128 128 128 / .16); }
 .lu-password button:focus-visible { outline: 2px solid var(--lucid-accent); }
 .lu-password input::-ms-reveal { display: none; }
-.lu-field option { color: #161827; background: #fff; }
 .lu-search { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 99px; }
 .lu-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; }
 .lu-search:focus-within { outline: 2px solid var(--lucid-accent); }
@@ -250,8 +249,11 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-calendar header strong { flex: 1; padding-left: 6px; font-size: 14px; }
 .lu-calendar header button { width: 36px; height: 36px; }
 .lu-calendar header button:disabled { opacity: .3; cursor: default; }
-.lu-calendar select { border: 0; border-radius: 8px; padding: 4px 2px; background: rgb(128 128 128 / .14); color: inherit; font: inherit; margin-right: 4px; }
-.lu-calendar option { color: #1b1d29; background: #fff; }
+.lu-calendar header strong { display: flex; gap: 4px; }
+.lu-calendar .lu-select button.lu-field { width: auto; min-height: 36px; padding: 0 10px; border-radius: 12px; }
+.lu-calendar .lu-select button.lu-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lu-calendar .lu-select button.lu-field b { font-size: 14px; }
+.lu-calendar .lu-glass.lu-pop { min-width: 92px; }
 .lu-calendar > div { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; row-gap: 2px; }
 .lu-calendar small { padding: 4px 0; color: var(--lucid-muted); }
 .lu-calendar > div button { width: 34px; max-width: 100%; height: 34px; padding: 0; }
@@ -311,6 +313,19 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-datatable > .lu-pages { justify-content: center; }
 .lu-table .lu-check { min-height: 32px; }
 .lu-table tbody tr.lu-picked { background: rgb(128 128 128 / .2); }
+
+.lu-select { position: relative; min-width: 0; }
+.lu-select > button.lu-field { width: 100%; text-align: left; color: var(--lucid-text); font: inherit; cursor: pointer; }
+.lu-select > button b { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 500 16px system-ui, sans-serif; }
+.lu-select > button b em { min-width: 0; overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.lu-select > button b svg { flex: none; transition: transform .25s var(--lucid-spring); }
+.lu-select > button[aria-expanded="true"] b svg { transform: rotate(180deg); }
+.lu-select > button b.lu-empty-value { color: var(--lucid-muted); }
+.lu-select > button:disabled { opacity: .5; cursor: not-allowed; }
+.lu-select > button.lu-field:focus-visible { outline: 2px solid var(--lucid-accent); }
+.lu-select > button.lu-field.lu-invalid { outline: 2px solid var(--lucid-danger); }
+.lu-select li { justify-content: space-between; gap: 8px; }
+.lu-select > .lu-native { position: absolute; bottom: 0; left: 50%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Motion for things that appear, leave or change state. */
 .lu-glass.lu-pop.lu-out, .lu-glass.lu-toast.lu-out { animation: lu-out .18s ease forwards; pointer-events: none; }

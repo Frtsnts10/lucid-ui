@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 - 2026-12-26
+
+### Diperbarui
+
+- Select dan pilihan bulan/tahun memakai dropdown glass sendiri, bukan bawaan browser
+
 ## 0.7.0 - 2026-12-26
 
 ### Ditambah

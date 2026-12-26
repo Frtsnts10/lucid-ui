@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.7.1",
+    "date": "2026-12-26",
+    "updated": [
+      ["Select dan pilihan bulan/tahun memakai dropdown glass sendiri, bukan bawaan browser", "Select and the month/year lists use Lucid's own glass dropdown instead of the browser's"]
+    ]
+  },
+  {
     "version": "0.7.0",
     "date": "2026-12-26",
     "added": [

@@ -53,7 +53,7 @@ export function SearchDemo() {
   return <Search label="Search files" />;
 }
 
-// @demo Select | Form|Forms | Pilihan memakai select bawaan perangkat.|Uses the device's own select.
+// @demo Select | Form|Forms | Dropdown glass; bisa dipakai dengan keyboard.|A glass dropdown that works with the keyboard.
 export function SelectDemo() {
   return <Select label="City" placeholder="Choose" options={[{ value: "mdn", label: "Medan" }, { value: "jkt", label: "Jakarta" }]} />;
 }

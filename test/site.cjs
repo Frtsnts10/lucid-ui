@@ -137,8 +137,10 @@ const { chromium } = require("playwright");
   await pick(/Due date/);
   await cal.waitFor({ state: "detached" });
   await pick(/Birth date/);
-  await cal.getByLabel("Year", { exact: true }).selectOption("1995");
-  await cal.getByLabel("Month", { exact: true }).selectOption("0");
+  await cal.getByRole("combobox", { name: "Year" }).click();
+  await cal.getByRole("option", { name: "1995" }).click();
+  await cal.getByRole("combobox", { name: "Month" }).click();
+  await cal.getByRole("option", { name: "Jan" }).click();
   assert.equal(await blocked(), 0);
   await cal.locator('button[tabindex="0"]').click();
   assert.match(await card("DatePicker").innerText(), /1995/);
@@ -157,6 +159,23 @@ const { chromium } = require("playwright");
     await page.waitForTimeout(500);
     assert.notEqual(await mark.evaluate((e) => getComputedStyle(e).transform), before, `${name} highlight moves`);
   }
+
+  const city = card("Select").getByRole("combobox", { name: "City" });
+  const native = card("Select").locator("select");
+  await city.click();
+  await card("Select").getByRole("option", { name: "Medan" }).click();
+  assert.match(await city.innerText(), /Medan/);
+  assert.equal(await native.inputValue(), await native.locator("option", { hasText: "Medan" }).getAttribute("value"));
+  await city.press("ArrowDown"); // open, move to the next city, choose it
+  await city.press("ArrowDown");
+  await city.press("Enter");
+  assert.match(await city.innerText(), /Jakarta/);
+  await city.press("m"); // type-ahead
+  await city.press("Enter");
+  assert.match(await city.innerText(), /Medan/);
+  await city.press("Enter");
+  await city.press("Escape");
+  await card("Select").getByRole("listbox").waitFor({ state: "detached" });
 
   const money = card("CurrencyInput").locator("input:not([type=hidden])");
   await money.fill("2500000abc");
@@ -239,8 +258,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 7);
+  assert.match(await page.locator("main").innerText(), /0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 8);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

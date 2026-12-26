@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { cx, Icon, zoom } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
 import { Card } from "./basic.js";
-import { Checkbox, Search } from "./form.js";
+import { Checkbox, Search, Select } from "./form.js";
 import { Pagination } from "./nav.js";
 const day = (y, m, d) => new Date(y, m, d);
 const same = (a, b) => !!a && !!b && a.toDateString() === b.toDateString();
@@ -30,7 +30,7 @@ export function Calendar({ range, size, value, onChange, birthDate, min = birthD
             grid.current?.querySelector('[tabindex="0"]')?.focus();
         moved.current = false;
     }, [focus]);
-    return (_jsxs("div", { className: cx("lu-calendar", zoom(size)), children: [_jsxs("header", { children: [birthDate ? (_jsxs("strong", { children: [_jsx("select", { "aria-label": monthLabel, value: m, onChange: (e) => go(y, +e.target.value), children: Array.from({ length: 12 }, (_, i) => _jsx("option", { value: i, children: day(2023, i, 1).toLocaleDateString(locale, { month: "short" }) }, i)) }), _jsx("select", { "aria-label": yearLabel, value: y, onChange: (e) => go(+e.target.value, m), children: Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => _jsx("option", { value: lastYear - i, children: lastYear - i }, i)) })] })) : _jsx("strong", { "aria-live": "polite", children: focus.toLocaleDateString(locale, { month: "long", year: "numeric" }) }), _jsx("button", { type: "button", "aria-label": prevLabel, disabled: day(y, m, 0) < first, onClick: () => month(-1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", "aria-label": nextLabel, disabled: !!max && day(y, m + 1, 1) > max, onClick: () => month(1), children: _jsx(Icon, { name: "right" }) })] }), _jsxs("div", { ref: grid, onKeyDown: (e) => {
+    return (_jsxs("div", { className: cx("lu-calendar", zoom(size)), children: [_jsxs("header", { children: [birthDate ? (_jsxs("strong", { children: [_jsx(Select, { label: monthLabel, value: String(m), onChange: (e) => go(y, +e.target.value), options: Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: day(2023, i, 1).toLocaleDateString(locale, { month: "short" }) })) }), _jsx(Select, { label: yearLabel, value: String(y), onChange: (e) => go(+e.target.value, m), options: Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => ({ value: String(lastYear - i), label: String(lastYear - i) })) })] })) : _jsx("strong", { "aria-live": "polite", children: focus.toLocaleDateString(locale, { month: "long", year: "numeric" }) }), _jsx("button", { type: "button", "aria-label": prevLabel, disabled: day(y, m, 0) < first, onClick: () => month(-1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", "aria-label": nextLabel, disabled: !!max && day(y, m + 1, 1) > max, onClick: () => month(1), children: _jsx(Icon, { name: "right" }) })] }), _jsxs("div", { ref: grid, onKeyDown: (e) => {
                     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
                     if (!step)
                         return;
