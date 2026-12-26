@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx, Icon } from "./utils.js";
-import { useDismiss } from "./overlay.js";
+import { useDismiss, usePresence } from "./overlay.js";
 
 const day = (y: number, m: number, d: number) => new Date(y, m, d);
 const same = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
@@ -9,24 +9,37 @@ const same = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString(
 export type CalendarProps = {
   value?: Date | null;
   onChange?: (d: Date) => void;
+  /** Earliest selectable day. Defaults to today (1900 with `birthDate`). */
   min?: Date;
+  /** Latest selectable day. No limit by default (today with `birthDate`). */
   max?: Date;
+  /** Date of birth: past days only, with month and year lists. */
+  birthDate?: boolean;
   locale?: string;
   prevLabel?: string;
   nextLabel?: string;
+  monthLabel?: string;
+  yearLabel?: string;
 };
 
-export function Calendar({ value, onChange, min, max, locale = "id-ID", prevLabel = "Previous month", nextLabel = "Next month" }: CalendarProps) {
+export function Calendar({ value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined,
+  monthLabel = "Month", yearLabel = "Year", locale = "id-ID", prevLabel = "Previous month", nextLabel = "Next month" }: CalendarProps) {
   const [inner, setInner] = useState<Date | null>(null);
   const selected = value === undefined ? inner : value;
-  const [focus, setFocus] = useState(() => selected ?? new Date());
+  const [focus, setFocus] = useState(() => {
+    const now = new Date();
+    return selected ?? (min > now ? min : max && max < now ? max : now);
+  });
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
   const y = focus.getFullYear(), m = focus.getMonth();
   const days = day(y, m + 1, 0).getDate();
   const lead = day(y, m, 1).getDay();
-  const off = (d: Date) => (min && d < day(min.getFullYear(), min.getMonth(), min.getDate())) || (max && d > max);
-  const month = (n: number) => setFocus(day(y, m + n, Math.min(focus.getDate(), day(y, m + n + 1, 0).getDate())));
+  const first = day(min.getFullYear(), min.getMonth(), min.getDate());
+  const off = (d: Date) => d < first || (!!max && d > max);
+  const go = (yy: number, mm: number) => setFocus(day(yy, mm, Math.min(focus.getDate(), day(yy, mm + 1, 0).getDate())));
+  const month = (n: number) => go(y, m + n);
+  const lastYear = (max ?? day(y + 10, 0, 1)).getFullYear();
   useEffect(() => {
     if (moved.current) grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
     moved.current = false;
@@ -34,11 +47,20 @@ export function Calendar({ value, onChange, min, max, locale = "id-ID", prevLabe
   return (
     <div className="lu-calendar">
       <header>
-        <strong aria-live="polite">{focus.toLocaleDateString(locale, { month: "long", year: "numeric" })}</strong>
-        <button type="button" aria-label={prevLabel} onClick={() => month(-1)}><Icon name="left" /></button>
-        <button type="button" aria-label={nextLabel} onClick={() => month(1)}><Icon name="right" /></button>
+        {birthDate ? (
+          <strong>
+            <select aria-label={monthLabel} value={m} onChange={(e) => go(y, +e.target.value)}>
+              {Array.from({ length: 12 }, (_, i) => <option key={i} value={i}>{day(2023, i, 1).toLocaleDateString(locale, { month: "short" })}</option>)}
+            </select>
+            <select aria-label={yearLabel} value={y} onChange={(e) => go(+e.target.value, m)}>
+              {Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => <option key={i} value={lastYear - i}>{lastYear - i}</option>)}
+            </select>
+          </strong>
+        ) : <strong aria-live="polite">{focus.toLocaleDateString(locale, { month: "long", year: "numeric" })}</strong>}
+        <button type="button" aria-label={prevLabel} disabled={day(y, m, 0) < first} onClick={() => month(-1)}><Icon name="left" /></button>
+        <button type="button" aria-label={nextLabel} disabled={!!max && day(y, m + 1, 1) > max} onClick={() => month(1)}><Icon name="right" /></button>
       </header>
-      <div ref={grid} onKeyDown={(e) => {
+      <div key={`${y}-${m}`} ref={grid} onKeyDown={(e) => {
         const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key];
         if (!step) return;
         e.preventDefault();
@@ -69,14 +91,15 @@ export function DatePicker({ label, placeholder = "-", value, onChange, ...calen
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
+  const pop = usePresence(open);
   return (
     <div className="lu-datepicker" ref={ref}>
       <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{label}</span>
         <b>{selected ? selected.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" }) : placeholder}<Icon name="calendar" /></b>
       </button>
-      {open && (
-        <div className="lu-glass lu-pop">
+      {pop.shown && (
+        <div className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done}>
           <Calendar {...calendar} value={selected} onChange={(d) => { setInner(d); onChange?.(d); close(); ref.current?.querySelector("button")?.focus(); }} />
         </div>
       )}
@@ -95,6 +118,16 @@ export function compare(a: unknown, b: unknown) {
 export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data" }:
   { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
   const [sort, setSort] = useState<{ key: keyof T; dir: 1 | -1 }>();
+  const body = useRef<HTMLTableSectionElement>(null);
+  const tops = useRef(new WeakMap<Element, number>());
+  useLayoutEffect(() => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const row of Array.from(body.current?.children ?? []) as HTMLElement[]) {
+      const was = tops.current.get(row), now = row.offsetTop;
+      if (!still && was !== undefined && was !== now) row.animate([{ transform: `translateY(${was - now}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+      tops.current.set(row, now);
+    }
+  });
   // Empty values stay last in both directions.
   const sorted = !sort ? rows : [...rows].sort((a, b) => {
     const x = a[sort.key], y = b[sort.key];
@@ -120,7 +153,7 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
             })}
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {sorted.map((row) => (
             <tr key={rowKey(row)}>{columns.map((c) => <td key={c.key}>{c.render ? c.render(row) : String(row[c.key] ?? "-")}</td>)}</tr>
           ))}

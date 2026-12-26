@@ -13,7 +13,8 @@ export function Navbar({ brand, children }) {
     return _jsxs("nav", { className: "lu-glass lu-navbar", children: [_jsx("strong", { children: brand }), _jsx("div", { children: children })] });
 }
 function NavList({ label, items, value, onChange, className }) {
-    return (_jsx("nav", { className: cx("lu-glass", className), "aria-label": label, children: items.map((i) => (_jsxs("button", { type: "button", "aria-current": i.value === value ? "page" : undefined, onClick: () => onChange(i.value), children: [i.icon, _jsx("span", { children: i.label })] }, i.value))) }));
+    const index = items.findIndex((i) => i.value === value);
+    return (_jsxs("nav", { className: cx("lu-glass", className), "aria-label": label, children: [index >= 0 && _jsx("i", { "aria-hidden": true, style: { "--lu-n": items.length, "--lu-i": index } }), items.map((i) => (_jsxs("button", { type: "button", "aria-current": i.value === value ? "page" : undefined, onClick: () => onChange(i.value), children: [i.icon, _jsx("span", { children: i.label })] }, i.value)))] }));
 }
 export const BottomBar = (props) => _jsx(NavList, { ...props, className: "lu-bottombar" });
 export const Sidebar = (props) => _jsx(NavList, { ...props, className: "lu-sidebar" });
@@ -32,6 +33,10 @@ export function Steps({ steps, current }) {
     return (_jsx("ol", { className: "lu-glass lu-steps", children: steps.map((s, i) => (_jsxs("li", { "aria-current": i === current ? "step" : undefined, className: cx(i < current && "lu-done"), children: [_jsx("i", { children: i < current ? _jsx(Icon, { name: "check", size: 14 }) : i + 1 }), s] }, s))) }));
 }
 export function Accordion({ items }) {
-    const name = useId();
-    return (_jsx("div", { className: "lu-glass lu-accordion", children: items.map((item) => (_jsxs("details", { name: name, children: [_jsxs("summary", { children: [item.title, _jsx(Icon, { name: "down", size: 16 })] }), _jsx("div", { children: item.content })] }, item.title))) }));
+    const id = useId();
+    const [open, setOpen] = useState(null);
+    return (_jsx("div", { className: "lu-glass lu-accordion", children: items.map((item, i) => {
+            const on = open === item.title;
+            return (_jsxs("div", { className: cx("lu-item", on && "lu-open"), children: [_jsxs("button", { type: "button", id: `${id}b${i}`, "aria-expanded": on, "aria-controls": `${id}p${i}`, onClick: () => setOpen(on ? null : item.title), children: [item.title, _jsx(Icon, { name: "down", size: 16 })] }), _jsx("div", { role: "region", id: `${id}p${i}`, "aria-labelledby": `${id}b${i}`, children: _jsx("div", { children: _jsx("div", { children: item.content }) }) })] }, item.title));
+        }) }));
 }

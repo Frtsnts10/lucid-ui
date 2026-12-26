@@ -27,6 +27,18 @@ export function useDismiss(open, close) {
     }, [open, close]);
     return ref;
 }
+/** Keeps a popup mounted while its closing animation runs. */
+export function usePresence(open) {
+    const [mounted, setMounted] = useState(open);
+    if (open && !mounted)
+        setMounted(true);
+    return {
+        shown: open || mounted,
+        leaving: !open && mounted ? "lu-out" : undefined,
+        done: (e) => { if (!open && e.target === e.currentTarget)
+            setMounted(false); },
+    };
+}
 export function Modal({ open, onClose, title, children, className = "lu-modal" }) {
     const ref = useRef(null);
     const id = useId();
@@ -51,7 +63,8 @@ export function Menu({ label, items }) {
     const [open, setOpen] = useState(false);
     const close = useCallback(() => setOpen(false), []);
     const ref = useDismiss(open, close);
-    return (_jsxs("div", { ref: ref, className: "lu-menu", children: [_jsx(Button, { "aria-expanded": open, onClick: () => setOpen(!open), children: label }), open && (_jsx("div", { className: "lu-glass lu-pop lu-menu-list", children: items.map((item) => (_jsx("button", { type: "button", className: cx(item.danger && "lu-danger-text"), onClick: () => { close(); item.onSelect(); }, children: item.label }, item.label))) }))] }));
+    const pop = usePresence(open);
+    return (_jsxs("div", { ref: ref, className: "lu-menu", children: [_jsx(Button, { "aria-expanded": open, onClick: () => setOpen(!open), children: label }), pop.shown && (_jsx("div", { className: cx("lu-glass lu-pop lu-menu-list", pop.leaving), onAnimationEnd: pop.done, children: items.map((item) => (_jsx("button", { type: "button", className: cx(item.danger && "lu-danger-text"), onClick: () => { close(); item.onSelect(); }, children: item.label }, item.label))) }))] }));
 }
 export function Tooltip({ text, children }) {
     const id = useId();
@@ -63,14 +76,15 @@ const ToastContext = createContext(null);
 export function ToastProvider({ children, closeLabel = "Close" }) {
     const [list, setList] = useState([]);
     const next = useRef(0);
-    const remove = useCallback((id) => setList((l) => l.filter((t) => t.id !== id)), []);
+    const remove = useCallback((id) => setList((l) => l.map((t) => (t.id === id ? { ...t, out: true } : t))), []);
+    const drop = (id) => setList((l) => l.filter((t) => t.id !== id));
     const show = useCallback((t) => {
         const id = ++next.current;
         setList((l) => [...l, { ...t, id }]);
         if (t.duration !== 0)
             setTimeout(() => remove(id), t.duration ?? 4000);
     }, [remove]);
-    return (_jsxs(ToastContext.Provider, { value: show, children: [children, _jsx("div", { className: "lu-toasts", "aria-live": "polite", children: list.map((t) => (_jsxs("div", { className: cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`), children: [_jsx("span", { children: t.title }), _jsx(IconButton, { variant: "ghost", size: "sm", label: closeLabel, onClick: () => remove(t.id), children: _jsx(Icon, { name: "x", size: 14 }) })] }, t.id))) })] }));
+    return (_jsxs(ToastContext.Provider, { value: show, children: [children, _jsx("div", { className: "lu-toasts", "aria-live": "polite", children: list.map((t) => (_jsxs("div", { className: cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`, t.out && "lu-out"), onAnimationEnd: (e) => t.out && e.target === e.currentTarget && drop(t.id), children: [_jsx("span", { children: t.title }), _jsx(IconButton, { variant: "ghost", size: "sm", label: closeLabel, onClick: () => remove(t.id), children: _jsx(Icon, { name: "x", size: 14 }) })] }, t.id))) })] }));
 }
 export function useToast() {
     const show = useContext(ToastContext);

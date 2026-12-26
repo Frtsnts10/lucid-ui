@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode, type CSSProperties } from "react";
 import { cx, Icon } from "./utils.js";
 
 export type NavItem = { value: string; label: ReactNode; icon?: ReactNode };
@@ -31,8 +31,11 @@ export function Navbar({ brand, children }: { brand: ReactNode; children?: React
 type NavProps = { label: string; items: NavItem[]; value: string; onChange: (v: string) => void };
 
 function NavList({ label, items, value, onChange, className }: NavProps & { className: string }) {
+  const index = items.findIndex((i) => i.value === value);
   return (
     <nav className={cx("lu-glass", className)} aria-label={label}>
+      {/* sliding highlight: the buttons are equally sized, so their index is enough */}
+      {index >= 0 && <i aria-hidden style={{ "--lu-n": items.length, "--lu-i": index } as CSSProperties} />}
       {items.map((i) => (
         <button type="button" key={i.value} aria-current={i.value === value ? "page" : undefined} onClick={() => onChange(i.value)}>
           {i.icon}<span>{i.label}</span>
@@ -91,15 +94,21 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
 }
 
 export function Accordion({ items }: { items: { title: string; content: ReactNode }[] }) {
-  const name = useId();
+  const id = useId();
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="lu-glass lu-accordion">
-      {items.map((item) => (
-        <details key={item.title} name={name}>
-          <summary>{item.title}<Icon name="down" size={16} /></summary>
-          <div>{item.content}</div>
-        </details>
-      ))}
+      {items.map((item, i) => {
+        const on = open === item.title;
+        return (
+          <div key={item.title} className={cx("lu-item", on && "lu-open")}>
+            <button type="button" id={`${id}b${i}`} aria-expanded={on} aria-controls={`${id}p${i}`} onClick={() => setOpen(on ? null : item.title)}>
+              {item.title}<Icon name="down" size={16} />
+            </button>
+            <div role="region" id={`${id}p${i}`} aria-labelledby={`${id}b${i}`}><div><div>{item.content}</div></div></div>
+          </div>
+        );
+      })}
     </div>
   );
 }
