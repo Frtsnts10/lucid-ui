@@ -38,7 +38,7 @@ export function accents(color, color2 = color, mode = "light") {
 const hex = /^#[0-9a-f]{6}$/i;
 const shapes = { sharp: [0.35, "8px"], soft: [1, "99px"], round: [1.35, "99px"] };
 const spaces = { compact: 0.82, normal: 1, cozy: 1.18 };
-/** CSS for a project theme. Put the result in a stylesheet or a <style> tag after lucid-ui/styles.css. */
+/** CSS for a project theme. Put the result in a stylesheet or a <style> tag after velune-ui/styles.css. */
 export function makeTheme({ color, color2, shape, density, font, blur }) {
     // Values end up inside CSS, so only well-formed ones get through.
     const second = color2 && hex.test(color2) ? color2 : undefined;
@@ -46,22 +46,22 @@ export function makeTheme({ color, color2, shape, density, font, blur }) {
         if (!color || !hex.test(color))
             return [];
         const a = accents(color, second, mode);
-        return [`--lucid-duo-opacity: ${mode === "dark" ? 0.75 : 0.55};`, `--lucid-accent: ${a.accent};`, `--lucid-accent-2: ${a.accent2};`, `--lucid-on-accent: ${a.on};`, `--lucid-focus: ${a.focus};`];
+        return [`--velune-duo-opacity: ${mode === "dark" ? 0.75 : 0.55};`, `--velune-accent: ${a.accent};`, `--velune-accent-2: ${a.accent2};`, `--velune-on-accent: ${a.on};`, `--velune-focus: ${a.focus};`];
     };
     const rule = (selector, lines) => (lines.length ? `${selector} {\n  ${lines.join("\n  ")}\n}\n` : "");
     const base = vars("light");
     if (shape && shape !== "soft")
-        base.push(`--lucid-round: ${shapes[shape][0]};`, `--lucid-pill: ${shapes[shape][1]};`);
+        base.push(`--velune-round: ${shapes[shape][0]};`, `--velune-pill: ${shapes[shape][1]};`);
     if (density && density !== "normal")
-        base.push(`--lucid-space: ${spaces[density]};`);
+        base.push(`--velune-space: ${spaces[density]};`);
     const family = font?.replace(/[^\w ,'"-]/g, "");
     if (family)
-        base.push(`--lucid-font: ${family};`);
+        base.push(`--velune-font: ${family};`);
     const dark = vars("dark");
     return rule(":root:root", base)
         + (dark.length ? `@media (prefers-color-scheme: dark) {\n${rule(':root:root:not([data-theme="light"])', dark)}}\n` : "")
         + rule(':root:root[data-theme="dark"]', dark)
-        + (blur !== undefined && blur !== 16 ? rule(':root:root:not([data-lucid-blur="off"])', [`--lucid-blur: blur(${Number(blur) || 0}px) saturate(1.6);`]) : "");
+        + (blur !== undefined && blur !== 16 ? rule(':root:root:not([data-velune-blur="off"])', [`--velune-blur: blur(${Number(blur) || 0}px) saturate(1.6);`]) : "");
 }
 /** Put this in a <script> in <head> to avoid a flash of the wrong mode on load. */
-export const themeScript = `try{var m=localStorage.getItem("lucid-theme");if(m==="light"||m==="dark")document.documentElement.dataset.theme=m}catch(e){}`;
+export const themeScript = `try{var m=localStorage.getItem("velune-theme");if(m==="light"||m==="dark")document.documentElement.dataset.theme=m}catch(e){}`;

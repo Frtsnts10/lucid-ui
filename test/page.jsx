@@ -1,5 +1,5 @@
 "use client";
-import { Card, ToastProvider } from "lucid-ui";
+import { Card, ToastProvider } from "velune-ui";
 import * as demos from "./demos.jsx";
 
 export default function Page() {

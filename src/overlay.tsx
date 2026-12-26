@@ -31,14 +31,14 @@ export function usePresence(open: boolean) {
   if (open && !mounted) setMounted(true);
   return {
     shown: open || mounted,
-    leaving: !open && mounted ? "lu-out" : undefined,
+    leaving: !open && mounted ? "vl-out" : undefined,
     done: (e: AnimationEvent) => { if (!open && e.target === e.currentTarget) setMounted(false); },
   };
 }
 
 type DialogProps = { size?: Size; open: boolean; onClose: () => void; title: string; children?: ReactNode };
 
-export function Modal({ open, onClose, title, children, size = "md", className = "lu-modal" }: DialogProps & { className?: string }) {
+export function Modal({ open, onClose, title, children, size = "md", className = "vl-modal" }: DialogProps & { className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -48,7 +48,7 @@ export function Modal({ open, onClose, title, children, size = "md", className =
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className={cx("lu-glass", className, `lu-width-${size}`)} aria-labelledby={id} onClose={onClose}
+    <dialog ref={ref} className={cx("vl-glass", className, `vl-width-${size}`)} aria-labelledby={id} onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}>
       <div>
         <h2 id={id}>{title}</h2>
@@ -59,7 +59,7 @@ export function Modal({ open, onClose, title, children, size = "md", className =
 }
 
 export function Sheet({ side = "bottom", ...props }: DialogProps & { side?: "bottom" | "left" | "right" }) {
-  return <Modal {...props} className={`lu-sheet lu-sheet-${side}`} />;
+  return <Modal {...props} className={`vl-sheet vl-sheet-${side}`} />;
 }
 
 export function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
@@ -67,7 +67,7 @@ export function ConfirmDialog({ size, open, onClose, onConfirm, title, descripti
   return (
     <Modal open={open} onClose={onClose} title={title} size={size}>
       {description && <p>{description}</p>}
-      <div className="lu-actions">
+      <div className="vl-actions">
         <Button onClick={onClose}>{cancelLabel}</Button>
         <Button variant={danger ? "danger" : "primary"} onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</Button>
       </div>
@@ -81,12 +81,12 @@ export function Menu({ label, items, size }: { size?: Size; label: ReactNode; it
   const ref = useDismiss(open, close);
   const pop = usePresence(open);
   return (
-    <div ref={ref} className={cx("lu-menu", zoom(size))}>
+    <div ref={ref} className={cx("vl-menu", zoom(size))}>
       <Button aria-expanded={open} onClick={() => setOpen(!open)}>{label}</Button>
       {pop.shown && (
-        <div className={cx("lu-glass lu-pop lu-menu-list", pop.leaving)} onAnimationEnd={pop.done}>
+        <div className={cx("vl-glass vl-pop vl-menu-list", pop.leaving)} onAnimationEnd={pop.done}>
           {items.map((item) => (
-            <button type="button" key={item.label} className={cx(item.danger && "lu-danger-text")}
+            <button type="button" key={item.label} className={cx(item.danger && "vl-danger-text")}
               onClick={() => { close(); item.onSelect(); }}>
               {item.label}
             </button>
@@ -102,7 +102,7 @@ export function Tooltip({ text, children, size }: { size?: Size; text: string; c
   const [hidden, setHidden] = useState(false);
   const reset = () => setHidden(false);
   return (
-    <span className={cx("lu-tip", hidden && "lu-tip-off", zoom(size))} onPointerLeave={reset} onBlur={reset} onKeyDown={(e) => e.key === "Escape" && setHidden(true)}>
+    <span className={cx("vl-tip", hidden && "vl-tip-off", zoom(size))} onPointerLeave={reset} onBlur={reset} onKeyDown={(e) => e.key === "Escape" && setHidden(true)}>
       {cloneElement(children, { "aria-describedby": id })}
       <span role="tooltip" id={id}>{text}</span>
     </span>
@@ -125,9 +125,9 @@ export function ToastProvider({ children, closeLabel = "Close", size }: { childr
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className={cx("lu-toasts", zoom(size))} aria-live="polite">
+      <div className={cx("vl-toasts", zoom(size))} aria-live="polite">
         {list.map((t) => (
-          <div key={t.id} className={cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`, t.out && "lu-out")}
+          <div key={t.id} className={cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out")}
             onAnimationEnd={(e) => t.out && e.target === e.currentTarget && drop(t.id)}>
             <span>{t.title}</span>
             <IconButton variant="ghost" size="sm" label={closeLabel} onClick={() => remove(t.id)}><Icon name="x" size={14} /></IconButton>

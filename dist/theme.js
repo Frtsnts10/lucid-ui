@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Tabs } from "./nav.js";
 import { IconButton } from "./basic.js";
 import { Icon } from "./utils.js";
-const KEY = "lucid-theme", EVENT = "lucid-theme";
+const KEY = "velune-theme", EVENT = "velune-theme";
 /** The chosen mode, saved for next time and shared by every toggle on the page. */
 export function useThemeMode() {
     const [mode, setMode] = useState("system");

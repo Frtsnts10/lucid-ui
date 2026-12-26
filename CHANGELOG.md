@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - 2026-12-26
+
+### Diperbarui
+
+- Nama baru: Velune UI. Ganti import ke velune-ui, variabel --lucid-* jadi --velune-*, class lu-* jadi vl-*, data-lucid-blur jadi data-velune-blur
+
 ## 0.9.0 - 2026-12-26
 
 ### Ditambah

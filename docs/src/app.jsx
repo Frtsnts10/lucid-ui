@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
+import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "velune-ui";
 import * as demos from "./demos.jsx";
 import { Preview } from "./preview.jsx";
 import releases from "../releases.json";
@@ -30,7 +30,7 @@ function CodeButton({ name, text, t }) {
       <Button size="sm" className="code-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t("Kode", "Code")}</Button>
       <Modal open={open} onClose={() => setOpen(false)} title={name} size="lg">
         <Code text={text} t={t} />
-        <div className="lu-actions"><Button onClick={() => setOpen(false)}>{t("Tutup", "Close")}</Button></div>
+        <div className="vl-actions"><Button onClick={() => setOpen(false)}>{t("Tutup", "Close")}</Button></div>
       </Modal>
     </>
   );
@@ -46,7 +46,7 @@ function Lazy({ children, zoom }) {
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [seen]);
-  return <div className="stage" ref={ref}>{seen ? <div className={`appear lu-z-${zoom}`}>{children}</div> : <Skeleton height={60} />}</div>;
+  return <div className="stage" ref={ref}>{seen ? <div className={`appear vl-z-${zoom}`}>{children}</div> : <Skeleton height={60} />}</div>;
 }
 
 function Home({ t }) {
@@ -58,10 +58,10 @@ function Home({ t }) {
         <p>{t("Komponen glass untuk app kamu sendiri. Satu package, light dan dark, tanpa library UI tambahan.",
           "Glass components for your own apps. One package, light and dark, no extra UI libraries.")}</p>
         <div className="demo-row center">
-          <a className="lu-glass lu-button lu-primary lu-md" href="#/components">{t("Lihat komponen", "See components")}</a>
-          <a className="lu-glass lu-button lu-md" href={REPO} target="_blank" rel="noopener">GitHub ↗</a>
+          <a className="vl-glass vl-button vl-primary vl-md" href="#/components">{t("Lihat komponen", "See components")}</a>
+          <a className="vl-glass vl-button vl-md" href={REPO} target="_blank" rel="noopener">GitHub ↗</a>
         </div>
-        <div className="lu-glass cmd"><span>npm i github:Frtsnts10/lucid-ui</span><Copy text={INSTALL} t={t} /></div>
+        <div className="vl-glass cmd"><span>npm i github:Frtsnts10/lucid-ui</span><Copy text={INSTALL} t={t} /></div>
       </section>
     </>
   );
@@ -83,7 +83,7 @@ function Icons({ t }) {
   return (
     <>
       <h1>{t("Icon", "Icons")}</h1>
-      <p>{iconNames.length} {t("icon bawaan Lucid UI. Klik untuk menyalin kodenya.", "built-in Lucid UI icons. Click one to copy its code.")}</p>
+      <p>{iconNames.length} {t("icon bawaan Velune UI. Klik untuk menyalin kodenya.", "built-in Velune UI icons. Click one to copy its code.")}</p>
       <Search label={t("Cari icon", "Search icons")} value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="size-pick">
         <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
@@ -101,7 +101,7 @@ function Icons({ t }) {
       </div>
       <div className="icon-grid">
         {found.map((n) => (
-          <button type="button" key={n} className="lu-glass" onClick={() => copy(n)}>
+          <button type="button" key={n} className="vl-glass" onClick={() => copy(n)}>
             <Icon name={n} size={+px} variant={variant} /><small>{n}</small>
           </button>
         ))}
@@ -116,13 +116,13 @@ function Install({ t }) {
     <>
       <h1>{t("Pasang dalam 3 langkah", "Install in 3 steps")}</h1>
       <div className="grid">
-        {[["1 · Install", INSTALL], ["2 · Style", 'import "lucid-ui/styles.css";'],
-          [t("3 · Pakai", "3 · Use it"), 'import { Button } from "lucid-ui";\n\n<Button variant="primary">\n  Publish\n</Button>']]
+        {[["1 · Install", INSTALL], ["2 · Style", 'import "velune-ui/styles.css";'],
+          [t("3 · Pakai", "3 · Use it"), 'import { Button } from "velune-ui";\n\n<Button variant="primary">\n  Publish\n</Button>']]
           .map(([title, text]) => <Card key={title}><small>{title}</small><Code text={text} t={t} /></Card>)}
       </div>
       <p className="demo-row center">
-        <a className="lu-glass lu-button lu-primary lu-md" href={REPO} target="_blank" rel="noopener">{t("Buka repo GitHub", "Open GitHub repo")} ↗</a>
-        <a className="lu-glass lu-button lu-md" href={`${REPO}/archive/refs/heads/master.zip`}>Download ZIP</a>
+        <a className="vl-glass vl-button vl-primary vl-md" href={REPO} target="_blank" rel="noopener">{t("Buka repo GitHub", "Open GitHub repo")} ↗</a>
+        <a className="vl-glass vl-button vl-md" href={`${REPO}/archive/refs/heads/master.zip`}>Download ZIP</a>
       </p>
     </>
   );
@@ -205,9 +205,9 @@ function Theme({ t, theme, setTheme, blur, setBlur }) {
       </div>
       <Card className="pv-stack">
         <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button><Badge tone="success">Active</Badge><Chip>Chip</Chip></div>
-        <Input label="Email" type="email" placeholder="hi@lucid.app" />
+        <Input label="Email" type="email" placeholder="hi@velune.app" />
         <Progress label="Upload" value={64} />
-        <a className="lu-glass lu-button lu-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} →</a>
+        <a className="vl-glass vl-button vl-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} →</a>
       </Card>
       <Card>
         <Code text={css} t={t} />
@@ -250,7 +250,7 @@ function App() {
     return () => removeEventListener("hashchange", change);
   }, []);
   useEffect(() => { root.lang = lang; store.set("lang", lang); }, [lang]);
-  useEffect(() => { if (blur) delete root.dataset.lucidBlur; else root.dataset.lucidBlur = "off"; }, [blur]);
+  useEffect(() => { if (blur) delete root.dataset.veluneBlur; else root.dataset.veluneBlur = "off"; }, [blur]);
   useEffect(() => { store.set("theme-options", JSON.stringify(theme)); }, [theme]);
 
   const Page = { "#/components": Components, "#/install": Install, "#/icons": Icons, "#/preview": Preview, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
@@ -260,8 +260,8 @@ function App() {
       <div className="bg" aria-hidden><i /><i /><i /></div>
       <style>{makeTheme(theme)}</style>
       <main className={Page === Home ? "home" : undefined}>
-        <header className="lu-glass top">
-          <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Lucid UI</a>
+        <header className="vl-glass top">
+          <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Velune UI</a>
           <nav>
             {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/preview", t("Contoh", "Example")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
               .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
@@ -272,7 +272,7 @@ function App() {
           <ThemeToggle variant="button" size="sm" label="Mode" />
         </header>
         <div className="page" key={route}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>
-        <footer>Lucid UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
+        <footer>Velune UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
       </main>
     </ToastProvider>
   );

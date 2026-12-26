@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { cx, Icon, zoom } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
 function Field({ label, error, size = "md", id, className, children }) {
-    return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("lu-glass lu-field", `lu-${size}`, !!error && "lu-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "lu-error", id: id, children: error })] }));
+    return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("vl-glass vl-field", `vl-${size}`, !!error && "vl-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "vl-error", id: id, children: error })] }));
 }
 const aria = (error, id) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? id : undefined });
 // Local date as yyyy-mm-dd (toISOString would give the UTC day).
@@ -26,14 +26,14 @@ export function Input({ label, error, size = "md", className, type, onBlur, onCh
     if (!password)
         return _jsx(Field, { label, error: message, size, id, className, children: input });
     // A button may not sit inside a <label>, so the password field links its label by id instead.
-    return (_jsxs("div", { className: className, children: [_jsxs("div", { className: cx("lu-glass lu-field lu-password", `lu-${size}`, !!message && "lu-invalid"), children: [_jsx("label", { htmlFor: props.id ?? `${id}i`, children: _jsx("span", { children: label }) }), input, _jsx("button", { type: "button", disabled: props.disabled, "aria-label": shown ? hidePasswordText : showPasswordText, onClick: () => setShown(!shown), children: _jsx(Icon, { name: shown ? "eyeOff" : "eye", size: 20 }) })] }), message && _jsx("p", { className: "lu-error", id: id, children: message })] }));
+    return (_jsxs("div", { className: className, children: [_jsxs("div", { className: cx("vl-glass vl-field vl-password", `vl-${size}`, !!message && "vl-invalid"), children: [_jsx("label", { htmlFor: props.id ?? `${id}i`, children: _jsx("span", { children: label }) }), input, _jsx("button", { type: "button", disabled: props.disabled, "aria-label": shown ? hidePasswordText : showPasswordText, onClick: () => setShown(!shown), children: _jsx(Icon, { name: shown ? "eyeOff" : "eye", size: 20 }) })] }), message && _jsx("p", { className: "vl-error", id: id, children: message })] }));
 }
 export function Textarea({ label, error, size, className, ...props }) {
     const id = useId();
     return _jsx(Field, { label, error, size, id, className, children: _jsx("textarea", { rows: 3, ...props, ...aria(error, id) }) });
 }
 /**
- * Lucid's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
+ * Velune's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
  * `name`, `required` and form reset behave as with the platform control.
  */
 export function Select({ label, error, size = "md", className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }) {
@@ -119,44 +119,44 @@ export function Select({ label, error, size = "md", className, options, placehol
             }
         }
     };
-    return (_jsxs("div", { ref: ref, className: cx("lu-select", zoom(size === "md" ? undefined : size), className), onBlur: (e) => {
+    return (_jsxs("div", { ref: ref, className: cx("vl-select", zoom(size === "md" ? undefined : size), className), onBlur: (e) => {
             if (e.currentTarget.contains(e.relatedTarget))
                 return;
             close();
             onBlur?.({ ...e, target: native.current, currentTarget: native.current });
-        }, children: [_jsxs("button", { type: "button", ref: trigger, id: given ?? `${id}b`, className: cx("lu-glass lu-field lu-md", !!error && "lu-invalid"), role: "combobox", "aria-haspopup": "listbox", "aria-expanded": open, "aria-controls": `${id}l`, "aria-labelledby": `${id}t`, "aria-activedescendant": open ? `${id}-${active}` : undefined, disabled: props.disabled, autoFocus: autoFocus, ...aria(error, id), onClick: () => (open ? close() : show()), onKeyDown: key, children: [_jsx("span", { id: `${id}t`, children: label }), _jsxs("b", { className: selected ? undefined : "lu-empty-value", children: [_jsx("em", { children: selected?.label ?? placeholder ?? "" }), _jsx(Icon, { name: "down" })] })] }), _jsxs("select", { ...props, ref: setRef, className: "lu-native", tabIndex: -1, "aria-hidden": true, onFocus: () => trigger.current?.focus(), onChange: (e) => { setCurrent(e.target.value); props.onChange?.(e); }, children: [placeholder && _jsx("option", { value: "", children: placeholder }), options.map((o) => _jsx("option", { value: o.value, children: o.label }, o.value))] }), pop.shown && (_jsx("ul", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: `${id}l`, "aria-label": label, children: list.map((o, i) => (_jsxs("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === current, className: cx(i === active && "lu-active"), onPointerDown: (e) => e.preventDefault(), onPointerEnter: () => setActive(i), onClick: () => { pick(o); trigger.current?.focus(); }, children: [o.label, o.value === current && _jsx(Icon, { name: "check", size: 16 })] }, o.value))) })), error && _jsx("p", { className: "lu-error", id: id, children: error })] }));
+        }, children: [_jsxs("button", { type: "button", ref: trigger, id: given ?? `${id}b`, className: cx("vl-glass vl-field vl-md", !!error && "vl-invalid"), role: "combobox", "aria-haspopup": "listbox", "aria-expanded": open, "aria-controls": `${id}l`, "aria-labelledby": `${id}t`, "aria-activedescendant": open ? `${id}-${active}` : undefined, disabled: props.disabled, autoFocus: autoFocus, ...aria(error, id), onClick: () => (open ? close() : show()), onKeyDown: key, children: [_jsx("span", { id: `${id}t`, children: label }), _jsxs("b", { className: selected ? undefined : "vl-empty-value", children: [_jsx("em", { children: selected?.label ?? placeholder ?? "" }), _jsx(Icon, { name: "down" })] })] }), _jsxs("select", { ...props, ref: setRef, className: "vl-native", tabIndex: -1, "aria-hidden": true, onFocus: () => trigger.current?.focus(), onChange: (e) => { setCurrent(e.target.value); props.onChange?.(e); }, children: [placeholder && _jsx("option", { value: "", children: placeholder }), options.map((o) => _jsx("option", { value: o.value, children: o.label }, o.value))] }), pop.shown && (_jsx("ul", { className: cx("vl-glass vl-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: `${id}l`, "aria-label": label, children: list.map((o, i) => (_jsxs("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === current, className: cx(i === active && "vl-active"), onPointerDown: (e) => e.preventDefault(), onPointerEnter: () => setActive(i), onClick: () => { pick(o); trigger.current?.focus(); }, children: [o.label, o.value === current && _jsx(Icon, { name: "check", size: 16 })] }, o.value))) })), error && _jsx("p", { className: "vl-error", id: id, children: error })] }));
 }
 export function Search({ size, label, className, ...props }) {
-    return (_jsxs("label", { className: cx("lu-glass lu-search", zoom(size), className), children: [_jsx(Icon, { name: "search" }), _jsx("input", { placeholder: label, ...props, type: "search", "aria-label": label })] }));
+    return (_jsxs("label", { className: cx("vl-glass vl-search", zoom(size), className), children: [_jsx(Icon, { name: "search" }), _jsx("input", { placeholder: label, ...props, type: "search", "aria-label": label })] }));
 }
 export function Checkbox({ size, label, className, ...props }) {
-    return (_jsxs("label", { className: cx("lu-check", zoom(size), className), children: [_jsx("input", { ...props, type: "checkbox" }), _jsx("i", { "aria-hidden": true, children: _jsx(Icon, { name: "check", size: 14 }) }), _jsx("span", { children: label })] }));
+    return (_jsxs("label", { className: cx("vl-check", zoom(size), className), children: [_jsx("input", { ...props, type: "checkbox" }), _jsx("i", { "aria-hidden": true, children: _jsx(Icon, { name: "check", size: 14 }) }), _jsx("span", { children: label })] }));
 }
 export function RadioGroup({ size, label, options, value, defaultValue, onChange }) {
     const name = useId();
     const [inner, setInner] = useState(defaultValue);
     const current = value ?? inner;
-    return (_jsxs("fieldset", { className: cx("lu-radios", zoom(size)), children: [_jsx("legend", { children: label }), options.map((o) => (_jsxs("label", { className: "lu-check lu-radio", children: [_jsx("input", { type: "radio", name: name, value: o.value, checked: current === o.value, onChange: () => { setInner(o.value); onChange?.(o.value); } }), _jsx("i", { "aria-hidden": true }), _jsx("span", { children: o.label })] }, o.value)))] }));
+    return (_jsxs("fieldset", { className: cx("vl-radios", zoom(size)), children: [_jsx("legend", { children: label }), options.map((o) => (_jsxs("label", { className: "vl-check vl-radio", children: [_jsx("input", { type: "radio", name: name, value: o.value, checked: current === o.value, onChange: () => { setInner(o.value); onChange?.(o.value); } }), _jsx("i", { "aria-hidden": true }), _jsx("span", { children: o.label })] }, o.value)))] }));
 }
 export function Toggle({ size, label, className, ...props }) {
-    return (_jsxs("label", { className: cx("lu-toggle", zoom(size), className), children: [_jsx("span", { children: label }), _jsx("input", { ...props, type: "checkbox", role: "switch" }), _jsx("i", { "aria-hidden": true })] }));
+    return (_jsxs("label", { className: cx("vl-toggle", zoom(size), className), children: [_jsx("span", { children: label }), _jsx("input", { ...props, type: "checkbox", role: "switch" }), _jsx("i", { "aria-hidden": true })] }));
 }
 export function Slider({ size, label, value, defaultValue = 50, min = 0, max = 100, step = 1, onChange, format = String, disabled }) {
     const [inner, setInner] = useState(defaultValue);
     const current = value ?? inner;
-    return (_jsxs("label", { className: cx("lu-slider", zoom(size)), children: [_jsxs("span", { children: [label, _jsx("output", { children: format(current) })] }), _jsx("input", { type: "range", "aria-label": label, min, max, step, disabled, value: current, style: { ["--lu-fill"]: `${max > min ? ((current - min) / (max - min)) * 100 : 0}%` }, onChange: (e) => { setInner(+e.target.value); onChange?.(+e.target.value); } })] }));
+    return (_jsxs("label", { className: cx("vl-slider", zoom(size)), children: [_jsxs("span", { children: [label, _jsx("output", { children: format(current) })] }), _jsx("input", { type: "range", "aria-label": label, min, max, step, disabled, value: current, style: { ["--vl-fill"]: `${max > min ? ((current - min) / (max - min)) * 100 : 0}%` }, onChange: (e) => { setInner(+e.target.value); onChange?.(+e.target.value); } })] }));
 }
 export function Stepper({ size, label, value, defaultValue = 0, min = 0, max = 99, onChange }) {
     const [inner, setInner] = useState(defaultValue);
     const current = value ?? inner;
     const set = (n) => { const v = Math.min(max, Math.max(min, n)); setInner(v); onChange?.(v); };
-    return (_jsxs("span", { className: cx("lu-glass lu-stepper", zoom(size)), role: "group", "aria-label": label, children: [_jsx("button", { type: "button", "aria-label": `${label} -1`, disabled: current <= min, onClick: () => set(current - 1), children: _jsx(Icon, { name: "minus" }) }), _jsx("output", { "aria-live": "polite", children: current }), _jsx("button", { type: "button", "aria-label": `${label} +1`, disabled: current >= max, onClick: () => set(current + 1), children: _jsx(Icon, { name: "plus" }) })] }));
+    return (_jsxs("span", { className: cx("vl-glass vl-stepper", zoom(size)), role: "group", "aria-label": label, children: [_jsx("button", { type: "button", "aria-label": `${label} -1`, disabled: current <= min, onClick: () => set(current - 1), children: _jsx(Icon, { name: "minus" }) }), _jsx("output", { "aria-live": "polite", children: current }), _jsx("button", { type: "button", "aria-label": `${label} +1`, disabled: current >= max, onClick: () => set(current + 1), children: _jsx(Icon, { name: "plus" }) })] }));
 }
 /** One real input behind the boxes, so paste and SMS autofill work. */
 export function OtpInput({ size, label, length = 6, value, onChange }) {
     const [inner, setInner] = useState("");
     const current = value ?? inner;
-    return (_jsxs("span", { className: cx("lu-otp", zoom(size)), children: [_jsx("input", { "aria-label": label, inputMode: "numeric", autoComplete: "one-time-code", value: current, onChange: (e) => { const v = e.target.value.replace(/\D/g, "").slice(0, length); setInner(v); onChange?.(v); } }), Array.from({ length }, (_, i) => (_jsx("span", { "aria-hidden": true, className: cx("lu-glass", i === Math.min(current.length, length - 1) && "lu-next"), children: current[i] ?? "" }, i)))] }));
+    return (_jsxs("span", { className: cx("vl-otp", zoom(size)), children: [_jsx("input", { "aria-label": label, inputMode: "numeric", autoComplete: "one-time-code", value: current, onChange: (e) => { const v = e.target.value.replace(/\D/g, "").slice(0, length); setInner(v); onChange?.(v); } }), Array.from({ length }, (_, i) => (_jsx("span", { "aria-hidden": true, className: cx("vl-glass", i === Math.min(current.length, length - 1) && "vl-next"), children: current[i] ?? "" }, i)))] }));
 }
 export function Combobox({ size, label, options, value, onChange, emptyText = "No results" }) {
     const id = useId();
@@ -171,7 +171,7 @@ export function Combobox({ size, label, options, value, onChange, emptyText = "N
         typed.current = query;
     const found = options.filter((o) => o.label.toLowerCase().includes(typed.current.toLowerCase()));
     const pick = (o) => { setInner(o.value); onChange?.(o.value); setQuery(null); };
-    return (_jsxs("div", { className: cx("lu-combo", zoom(size)), onBlur: (e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null), children: [_jsxs("label", { className: "lu-glass lu-field lu-md", children: [_jsx("span", { children: label }), _jsx("input", { role: "combobox", "aria-expanded": open, "aria-controls": id, "aria-autocomplete": "list", autoComplete: "off", "aria-activedescendant": open && found[active] ? `${id}-${active}` : undefined, value: query ?? selected?.label ?? "", onClick: () => { if (!open) {
+    return (_jsxs("div", { className: cx("vl-combo", zoom(size)), onBlur: (e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null), children: [_jsxs("label", { className: "vl-glass vl-field vl-md", children: [_jsx("span", { children: label }), _jsx("input", { role: "combobox", "aria-expanded": open, "aria-controls": id, "aria-autocomplete": "list", autoComplete: "off", "aria-activedescendant": open && found[active] ? `${id}-${active}` : undefined, value: query ?? selected?.label ?? "", onClick: () => { if (!open) {
                             setQuery("");
                             setActive(0);
                         } }, onChange: (e) => { setQuery(e.target.value); setActive(0); }, onKeyDown: (e) => {
@@ -192,7 +192,7 @@ export function Combobox({ size, label, options, value, onChange, emptyText = "N
                                 if (found[active])
                                     pick(found[active]);
                             }
-                        } })] }), pop.shown && (_jsxs("ul", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: id, "aria-label": label, children: [found.map((o, i) => (_jsx("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === selected?.value, className: cx(i === active && "lu-active"), onPointerDown: (e) => e.preventDefault(), onClick: () => pick(o), children: o.label }, o.value))), !found.length && _jsx("li", { className: "lu-none", children: emptyText })] }))] }));
+                        } })] }), pop.shown && (_jsxs("ul", { className: cx("vl-glass vl-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: id, "aria-label": label, children: [found.map((o, i) => (_jsx("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === selected?.value, className: cx(i === active && "vl-active"), onPointerDown: (e) => e.preventDefault(), onClick: () => pick(o), children: o.label }, o.value))), !found.length && _jsx("li", { className: "vl-none", children: emptyText })] }))] }));
 }
 function accepted(file, accept) {
     if (!accept)
@@ -211,7 +211,7 @@ export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, 
         if (ok.length < all.length)
             onReject?.(all.filter((f) => !ok.includes(f)));
     };
-    return (_jsxs("label", { className: cx("lu-glass lu-upload", over && "lu-over", zoom(size)), onDragOver: (e) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }, children: [_jsx("input", { type: "file", accept, multiple, onChange: (e) => { take(e.target.files); e.target.value = ""; } }), _jsx(Icon, { name: "upload", size: 24 }), _jsx("strong", { children: label }), hint && _jsx("small", { children: hint })] }));
+    return (_jsxs("label", { className: cx("vl-glass vl-upload", over && "vl-over", zoom(size)), onDragOver: (e) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }, children: [_jsx("input", { type: "file", accept, multiple, onChange: (e) => { take(e.target.files); e.target.value = ""; } }), _jsx(Icon, { name: "upload", size: 24 }), _jsx("strong", { children: label }), hint && _jsx("small", { children: hint })] }));
 }
 // shortcut: whole, non-negative amounts only (Rupiah has no cents in daily use); add decimals when a currency needs them.
 export function CurrencyInput({ label, value, defaultValue = null, onChange, prefix = "Rp", locale = "id-ID", name, error, size, className, ...props }) {
@@ -232,7 +232,7 @@ export function CurrencyInput({ label, value, defaultValue = null, onChange, pre
         input.current?.setSelectionRange(at, at);
         after.current = null;
     });
-    return (_jsxs(Field, { label, error, size, id, className, children: [_jsxs("span", { className: "lu-money", children: [prefix && _jsx("b", { "aria-hidden": true, children: prefix }), _jsx("input", { ...props, ref: input, inputMode: "numeric", value: text, ...aria(error, id), onChange: (e) => {
+    return (_jsxs(Field, { label, error, size, id, className, children: [_jsxs("span", { className: "vl-money", children: [prefix && _jsx("b", { "aria-hidden": true, children: prefix }), _jsx("input", { ...props, ref: input, inputMode: "numeric", value: text, ...aria(error, id), onChange: (e) => {
                             const el = e.target;
                             after.current = el.value.slice(el.selectionStart ?? el.value.length).replace(/\D/g, "").length;
                             const digits = el.value.replace(/\D/g, "").slice(0, 15);
@@ -253,7 +253,7 @@ export function TimePicker({ label, value, defaultValue = "", onChange, step = 5
     const pop = usePresence(open);
     const set = (v) => { setInner(v); onChange?.(v); };
     const column = (title, list, chosen, pick) => (_jsx("div", { role: "group", "aria-label": title, children: list.map((v) => _jsx("button", { type: "button", "aria-pressed": v === chosen, onClick: () => pick(v), children: v }, v)) }));
-    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [current || placeholder, _jsx(Icon, { name: "clock" })] })] }), pop.shown && (_jsxs("div", { className: cx("lu-glass lu-pop lu-time", pop.leaving), onAnimationEnd: pop.done, children: [column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`)), column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute, (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })] }))] }));
+    return (_jsxs("div", { className: cx("vl-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "vl-glass vl-field vl-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [current || placeholder, _jsx(Icon, { name: "clock" })] })] }), pop.shown && (_jsxs("div", { className: cx("vl-glass vl-pop vl-time", pop.leaving), onAnimationEnd: pop.done, children: [column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`)), column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute, (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })] }))] }));
 }
 export function MultiSelect({ label, options, value, defaultValue = [], onChange, placeholder = "-", searchLabel = "Search", emptyText = "No results", size }) {
     const [inner, setInner] = useState(defaultValue);
@@ -270,5 +270,5 @@ export function MultiSelect({ label, options, value, defaultValue = [], onChange
         onChange?.(next);
     };
     const chosen = options.filter((o) => current.includes(o.value)).map((o) => o.label);
-    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => { setOpen(!open); setQuery(""); }, children: [_jsx("span", { children: label }), _jsxs("b", { children: [_jsx("em", { children: chosen.join(", ") || placeholder }), _jsx(Icon, { name: "down" })] })] }), pop.shown && (_jsxs("div", { className: cx("lu-glass lu-pop lu-multi", pop.leaving), onAnimationEnd: pop.done, role: "group", "aria-label": label, children: [_jsx("input", { type: "search", "aria-label": searchLabel, placeholder: searchLabel, value: query, onChange: (e) => setQuery(e.target.value) }), found.map((o) => (_jsxs("label", { className: "lu-check", children: [_jsx("input", { type: "checkbox", checked: current.includes(o.value), onChange: () => toggle(o.value) }), _jsx("i", { "aria-hidden": true, children: _jsx(Icon, { name: "check", size: 14 }) }), _jsx("span", { children: o.label })] }, o.value))), !found.length && _jsx("p", { children: emptyText })] }))] }));
+    return (_jsxs("div", { className: cx("vl-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "vl-glass vl-field vl-md", "aria-expanded": open, onClick: () => { setOpen(!open); setQuery(""); }, children: [_jsx("span", { children: label }), _jsxs("b", { children: [_jsx("em", { children: chosen.join(", ") || placeholder }), _jsx(Icon, { name: "down" })] })] }), pop.shown && (_jsxs("div", { className: cx("vl-glass vl-pop vl-multi", pop.leaving), onAnimationEnd: pop.done, role: "group", "aria-label": label, children: [_jsx("input", { type: "search", "aria-label": searchLabel, placeholder: searchLabel, value: query, onChange: (e) => setQuery(e.target.value) }), found.map((o) => (_jsxs("label", { className: "vl-check", children: [_jsx("input", { type: "checkbox", checked: current.includes(o.value), onChange: () => toggle(o.value) }), _jsx("i", { "aria-hidden": true, children: _jsx(Icon, { name: "check", size: 14 }) }), _jsx("span", { children: o.label })] }, o.value))), !found.length && _jsx("p", { children: emptyText })] }))] }));
 }

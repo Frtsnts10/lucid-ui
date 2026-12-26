@@ -1,4 +1,4 @@
-// Example app page: a small shop back office built from every Lucid UI component and icon.
+// Example app page: a small shop back office built from every Velune UI component and icon.
 import { useState } from "react";
 import {
   Accordion, Alert, Avatar, AvatarGroup, Badge, BottomBar, Breadcrumb, Button, Calendar, Card, Carousel, Checkbox, Chip,
@@ -6,7 +6,7 @@ import {
   Input, List, Menu, Modal, MultiSelect, Navbar, OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar,
   Skeleton, Slider, Spinner, StatCard, Stepper, Steps, Table, Tabs, Textarea, ThemeToggle, TimePicker, Toggle, Tooltip, Upload,
   iconNames, useToast,
-} from "lucid-ui";
+} from "velune-ui";
 
 const PEOPLE = ["Nadia Rahman", "Arlo Okafor", "Imani Moreau", "Budi Santoso", "Sari Dewi", "Dian Putri"];
 const ORDERS = PEOPLE.map((name, i) => ({ id: `#${1042 - i}`, name, status: i % 3 === 1 ? "Pending" : "Paid", total: [125000, 48000, 310000, 76000, 92000, 154000][i] }));
@@ -182,7 +182,7 @@ function Settings({ t, shopIcon, setShopIcon }) {
       <div className="pv-stack">
       <Card className="pv-stack">
         <h3><Icon name="grid" /> {t("Icon toko", "Shop icon")}</h3>
-        <small>{t("Pilih dari seluruh icon Lucid UI.", "Pick from every Lucid UI icon.")}</small>
+        <small>{t("Pilih dari seluruh icon Velune UI.", "Pick from every Velune UI icon.")}</small>
         <div className="pv-icons">
           {iconNames.map((n) => (
             <IconButton key={n} size="sm" label={n} variant={n === shopIcon ? "primary" : "ghost"} aria-pressed={n === shopIcon} onClick={() => setShopIcon(n)}>
@@ -193,7 +193,7 @@ function Settings({ t, shopIcon, setShopIcon }) {
       </Card>
       <Accordion items={[
         { title: t("Apakah data disimpan?", "Is data saved?"), content: t("Tidak. Halaman ini hanya contoh.", "No. This page is only a demo.") },
-        { title: t("Bisa dipakai di project saya?", "Can I use this in my project?"), content: t("Bisa, semua dari package lucid-ui.", "Yes, it all comes from the lucid-ui package.") },
+        { title: t("Bisa dipakai di project saya?", "Can I use this in my project?"), content: t("Bisa, semua dari package velune-ui.", "Yes, it all comes from the velune-ui package.") },
       ]} />
       </div>
     </div>

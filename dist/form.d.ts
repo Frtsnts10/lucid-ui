@@ -18,7 +18,7 @@ export type InputProps = Omit<ComponentPropsWithoutRef<"input">, "size"> & Field
 export declare function Input({ label, error, size, className, type, onBlur, onChange, invalidEmailText, showPasswordText, hidePasswordText, ...props }: InputProps): import("react").JSX.Element;
 export declare function Textarea({ label, error, size, className, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps): import("react").JSX.Element;
 /**
- * Lucid's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
+ * Velune's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
  * `name`, `required` and form reset behave as with the platform control.
  */
 export declare function Select({ label, error, size, className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }: Omit<ComponentPropsWithRef<"select">, "size" | "multiple"> & FieldProps & {

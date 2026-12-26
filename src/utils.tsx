@@ -1,6 +1,6 @@
 export type Size = "sm" | "md" | "lg";
 /** Class that scales a whole component; "md" is the default look. */
-export const zoom = (size?: Size) => size && size !== "md" && `lu-z-${size}`;
+export const zoom = (size?: Size) => size && size !== "md" && `vl-z-${size}`;
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -134,7 +134,7 @@ export function Icon({ name, size = 18, strokeWidth = 2, label, variant = "outli
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
       strokeLinecap="round" strokeLinejoin="round" overflow="visible" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
-      {variant === "duotone" && <path className="lu-duo" d={backs[name] ?? disc} transform="translate(1.5 1.5)" />}
+      {variant === "duotone" && <path className="vl-duo" d={backs[name] ?? disc} transform="translate(1.5 1.5)" />}
       <path d={paths[name]} />
     </svg>
   );

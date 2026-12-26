@@ -53,7 +53,7 @@ export function Calendar({ range, size, value, onChange, birthDate, min = birthD
     moved.current = false;
   }, [focus]);
   return (
-    <div className={cx("lu-calendar", zoom(size))}>
+    <div className={cx("vl-calendar", zoom(size))}>
       <header>
         {birthDate ? (
           <strong>
@@ -100,13 +100,13 @@ export function DatePicker({ label, placeholder = "-", value, onChange, size, ..
   const ref = useDismiss(open, close);
   const pop = usePresence(open);
   return (
-    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
-      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className={cx("vl-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="vl-glass vl-field vl-md" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{label}</span>
         <b>{selected ? selected.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" }) : placeholder}<Icon name="calendar" /></b>
       </button>
       {pop.shown && (
-        <div className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done}>
+        <div className={cx("vl-glass vl-pop", pop.leaving)} onAnimationEnd={pop.done}>
           <Calendar {...calendar} value={selected} onChange={(d) => { setInner(d); onChange?.(d); close(); ref.current?.querySelector("button")?.focus(); }} />
         </div>
       )}
@@ -132,13 +132,13 @@ export function DateRangePicker({ label, placeholder = "-", value, onChange, siz
     if (ends) { close(); ref.current?.querySelector("button")?.focus(); }
   };
   return (
-    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
-      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className={cx("vl-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="vl-glass vl-field vl-md" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{label}</span>
         <b>{range.from ? `${show(range.from)} – ${range.to ? show(range.to) : "…"}` : placeholder}<Icon name="calendar" /></b>
       </button>
       {pop.shown && (
-        <div className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done}>
+        <div className={cx("vl-glass vl-pop", pop.leaving)} onAnimationEnd={pop.done}>
           <Calendar {...calendar} value={range.from} range={range} onChange={pick} />
         </div>
       )}
@@ -149,13 +149,13 @@ export function DateRangePicker({ label, placeholder = "-", value, onChange, siz
 export function StatCard({ label, value, change, hint, icon, size }:
   { label: string; value: ReactNode; /** Percent change; the sign picks arrow and colour. */ change?: number; hint?: string; icon?: IconName; size?: Size }) {
   return (
-    <Card className={cx("lu-stat", zoom(size))}>
+    <Card className={cx("vl-stat", zoom(size))}>
       <span>{label}{icon && <Icon name={icon} />}</span>
       <strong>{value}</strong>
       {(change !== undefined || hint) && (
         <small>
           {change !== undefined && (
-            <b className={change < 0 ? "lu-tone-danger" : "lu-tone-success"}><Icon name={change < 0 ? "arrowDown" : "arrowUp"} size={14} />{change > 0 && "+"}{change}%</b>
+            <b className={change < 0 ? "vl-tone-danger" : "vl-tone-success"}><Icon name={change < 0 ? "arrowDown" : "arrowUp"} size={14} />{change > 0 && "+"}{change}%</b>
           )}
           {hint}
         </small>
@@ -168,7 +168,7 @@ export type ListItem = { key?: string; title: ReactNode; description?: ReactNode
 
 export function List({ items, label, size }: { items: ListItem[]; label?: string; size?: Size }) {
   return (
-    <ul className={cx("lu-glass lu-list", zoom(size))} aria-label={label}>
+    <ul className={cx("vl-glass vl-list", zoom(size))} aria-label={label}>
       {items.map((item, i) => {
         const body = (
           <>
@@ -228,7 +228,7 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
     const tbody = body.current;
     if (!tbody) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const box = tbody.closest<HTMLElement>(".lu-table")!;
+    const box = tbody.closest<HTMLElement>(".vl-table")!;
     const was = before.current, height = box.offsetHeight;
     const turn = Math.sign(at - was.page);
     before.current = { page: at, height };
@@ -242,13 +242,13 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
     if (!still && was.height && was.height !== height) box.animate([{ height: `${was.height}px`, overflowY: "hidden" }, { height: `${height}px`, overflowY: "hidden" }], { duration: 300, easing: "ease-out" });
   });
   const table = (
-    <div className={cx("lu-glass lu-table", `lu-${variant}`, zoom(size))}>
+    <div className={cx("vl-glass vl-table", `vl-${variant}`, zoom(size))}>
       <table aria-label={caption}>
         <thead>
           <tr>
             {selectable && (
               <th scope="col">
-                <Checkbox label={<span className="lu-sr">{selectAllLabel}</span>} checked={all}
+                <Checkbox label={<span className="vl-sr">{selectAllLabel}</span>} checked={all}
                   onChange={() => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])])} />
               </th>
             )}
@@ -270,10 +270,10 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
           {shown.map((row) => {
             const key = rowKey(row);
             return (
-              <tr key={key} className={cx(picked.includes(key) && "lu-picked")}>
+              <tr key={key} className={cx(picked.includes(key) && "vl-picked")}>
                 {selectable && (
                   <td>
-                    <Checkbox label={<span className="lu-sr">{selectLabel} {key}</span>} checked={picked.includes(key)}
+                    <Checkbox label={<span className="vl-sr">{selectLabel} {key}</span>} checked={picked.includes(key)}
                       onChange={() => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key])} />
                   </td>
                 )}
@@ -288,7 +288,7 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
   );
   if (!searchable && !pageSize) return table;
   return (
-    <div className="lu-datatable">
+    <div className="vl-datatable">
       {searchable && <Search label={searchLabel} value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />}
       {table}
       {pages > 1 && <Pagination page={at} count={pages} onChange={setPage} />}
@@ -302,13 +302,13 @@ export function Carousel({ size, slides, label, prevLabel = "Previous slide", ne
   const [index, setIndex] = useState(0);
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return (
-    <section className={cx("lu-carousel", zoom(size))} aria-roledescription="carousel" aria-label={label}>
+    <section className={cx("vl-carousel", zoom(size))} aria-roledescription="carousel" aria-label={label}>
       <div ref={track} tabIndex={0} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((s, i) => <div key={i} role="group" aria-label={`${i + 1} / ${slides.length}`}>{s}</div>)}
       </div>
-      <button type="button" className="lu-glass lu-prev" aria-label={prevLabel} disabled={index <= 0} onClick={() => go(index - 1)}><Icon name="left" /></button>
-      <button type="button" className="lu-glass lu-next" aria-label={nextLabel} disabled={index >= slides.length - 1} onClick={() => go(index + 1)}><Icon name="right" /></button>
-      <span aria-hidden>{slides.map((_, i) => <i key={i} className={cx(i === index && "lu-on")} />)}</span>
+      <button type="button" className="vl-glass vl-prev" aria-label={prevLabel} disabled={index <= 0} onClick={() => go(index - 1)}><Icon name="left" /></button>
+      <button type="button" className="vl-glass vl-next" aria-label={nextLabel} disabled={index >= slides.length - 1} onClick={() => go(index + 1)}><Icon name="right" /></button>
+      <span aria-hidden>{slides.map((_, i) => <i key={i} className={cx(i === index && "vl-on")} />)}</span>
     </section>
   );
 }
@@ -333,8 +333,8 @@ export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onD
   const s = left ?? 0;
   const parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
   return (
-    <span className={cx("lu-countdown", zoom(size))} role="timer">
-      {parts.map((n, i) => <span key={i}><b className={variant === "boxes" ? "lu-glass" : undefined}>{String(n).padStart(2, "0")}</b><small>{labels[i]}</small></span>)}
+    <span className={cx("vl-countdown", zoom(size))} role="timer">
+      {parts.map((n, i) => <span key={i}><b className={variant === "boxes" ? "vl-glass" : undefined}>{String(n).padStart(2, "0")}</b><small>{labels[i]}</small></span>)}
     </span>
   );
 }
