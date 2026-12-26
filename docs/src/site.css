@@ -58,8 +58,10 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .appear .vl-card:not(.vl-stat) > * + * { margin-top: 10px; }
 .copy-alert { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; display: flex; justify-content: center; pointer-events: none; }
 .copy-alert .vl-alert { background: var(--velune-pop); animation: enter .25s ease-out; }
-.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.theme-grid .vl-card { display: grid; gap: 12px; align-content: start; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+.theme-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.theme-col .vl-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.grid + .demo-row { margin-top: 20px; }
 main > .vl-card { margin-top: 16px; }
 main > .vl-card > * + * { margin-top: 12px; }
 .pv { display: grid; gap: 12px; }

@@ -182,6 +182,7 @@ function Theme({ t, theme, setTheme, blur, setBlur }) {
       <h1>{t("Tema", "Theme")}</h1>
       <p>{t("Atur sekali, seluruh website ikut berubah. Salin CSS-nya ke project kamu.", "Set it once and this whole site follows. Copy the CSS into your project.")}</p>
       <div className="theme-grid">
+        <div className="theme-col">
         <Card>
           <h3>{t("Warna", "Color")}</h3>
           <div className="demo-row">
@@ -202,17 +203,20 @@ function Theme({ t, theme, setTheme, blur, setBlur }) {
           <Slider label={t("Tebal blur", "Blur strength")} min={0} max={32} value={theme.blur ?? 16} onChange={(v) => set({ blur: v })} format={(v) => `${v}px`} />
           <Toggle label="Glass blur" checked={blur} onChange={(e) => setBlur(e.target.checked)} />
         </Card>
+        </div>
+        <div className="theme-col">
+        <Card className="pv-stack">
+          <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button><Badge tone="success">Active</Badge><Chip>Chip</Chip></div>
+          <Input label="Email" type="email" placeholder="hi@velune.app" />
+          <Progress label="Upload" value={64} />
+          <a className="vl-glass vl-button vl-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} →</a>
+        </Card>
+        <Card>
+          <Code text={css} t={t} />
+          <small>{t("Atau dari JavaScript: makeTheme({ color, shape, density, font, blur }).", "Or from JavaScript: makeTheme({ color, shape, density, font, blur }).")}</small>
+        </Card>
+        </div>
       </div>
-      <Card className="pv-stack">
-        <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button><Badge tone="success">Active</Badge><Chip>Chip</Chip></div>
-        <Input label="Email" type="email" placeholder="hi@velune.app" />
-        <Progress label="Upload" value={64} />
-        <a className="vl-glass vl-button vl-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} →</a>
-      </Card>
-      <Card>
-        <Code text={css} t={t} />
-        <small>{t("Atau dari JavaScript: makeTheme({ color, shape, density, font, blur }).", "Or from JavaScript: makeTheme({ color, shape, density, font, blur }).")}</small>
-      </Card>
     </>
   );
 }
