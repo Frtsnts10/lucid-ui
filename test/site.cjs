@@ -270,8 +270,14 @@ const { chromium } = require("playwright");
   assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
   await page.locator(".copy-alert .vl-alert").waitFor({ state: "detached" });
   await page.getByText("Duotone glass", { exact: true }).click();
-  const tops = await page.locator(".size-pick .vl-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
+  const tops = await page.locator(".icon-picks .vl-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
   assert.ok(tops[1].top - tops[0].bottom >= 12 && tops[2].top - tops[1].bottom >= 12 && tops[3].top - tops[2].bottom >= 20, "icon pickers and grid have breathing room");
+  {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    const row = await page.locator(".icon-picks .vl-tabs").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
+    assert.ok(row.every((b) => Math.abs(b.top - row[0].top) < 2) && row[1].left > row[0].right && row[2].left > row[1].right, "icon pickers share one row on a desktop");
+    await page.setViewportSize({ width: 360, height: 740 });
+  }
   assert.equal(await page.locator(".icon-grid .vl-duo").count(), await tiles.count(), "every icon has a duotone layer");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);
@@ -336,7 +342,7 @@ const { chromium } = require("playwright");
   await page.keyboard.press("Enter");
   await page.locator(".vl-toasts").getByText("Settings").waitFor();
   await page.goto(url + "#/icons");
-  await page.locator(".size-pick label").filter({ hasText: "Bold" }).click();
+  await page.locator(".icon-picks label").filter({ hasText: "Bold" }).click();
   assert.equal(await page.locator(".icon-grid svg").first().getAttribute("stroke-width"), "2.5");
 
   // example page: uses every component and every icon, on each menu
