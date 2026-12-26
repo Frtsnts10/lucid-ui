@@ -280,6 +280,38 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-countdown small { color: var(--lucid-muted); }
 :is(.lu-stepper, .lu-pages, .lu-calendar, .lu-table, .lu-carousel, .lu-bottombar, .lu-sidebar) button:focus-visible, .lu-carousel > div:focus-visible, .lu-item > button:focus-visible, .lu-slider input:focus-visible, .lu-datepicker > button:focus-visible { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
 
+.lu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lu-field span.lu-money { display: flex; align-items: center; gap: 6px; }
+.lu-money > b { font: 600 16px system-ui, sans-serif; color: var(--lucid-muted); }
+.lu-datepicker > button b em { min-width: 0; overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.lu-datepicker > button b { gap: 8px; }
+.lu-glass.lu-pop.lu-time { display: flex; gap: 4px; }
+.lu-time > div { display: grid; align-content: start; gap: 2px; max-height: 220px; overflow: auto; scrollbar-width: thin; }
+.lu-time button { min-width: 56px; min-height: 36px; border: 0; border-radius: 12px; background: none; color: inherit; font: 500 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+.lu-time button:hover { background: rgb(128 128 128 / .18); }
+.lu-time button[aria-pressed="true"] { background: var(--lucid-accent); color: var(--lucid-on-accent); }
+.lu-glass.lu-pop.lu-multi { right: 0; max-height: 280px; overflow: auto; padding: 6px 12px; }
+.lu-multi > input { width: 100%; min-height: 40px; border: 0; border-radius: 12px; padding: 0 12px; background: rgb(128 128 128 / .14); color: inherit; font: 16px system-ui, sans-serif; }
+.lu-multi p { margin: 8px 0; color: var(--lucid-muted); }
+.lu-time button:focus-visible, .lu-multi > input:focus-visible, .lu-list button:focus-visible, .lu-list a:focus-visible { outline: 2px solid var(--lucid-accent); outline-offset: -2px; }
+.lu-calendar > div button[data-in] { width: 100%; border-radius: 0; background: rgb(128 128 128 / .2); }
+.lu-stat { display: grid; gap: 4px; }
+.lu-stat > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--lucid-muted); }
+.lu-stat > strong { font: 700 28px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.lu-stat small { display: flex; flex-wrap: wrap; gap: 8px; color: var(--lucid-muted); }
+.lu-stat small b { display: inline-flex; align-items: center; color: var(--lucid-tone); }
+.lu-list { margin: 0; padding: 6px; border-radius: 22px; list-style: none; color: var(--lucid-text); }
+.lu-list li > * { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 16px; background: none; color: inherit; font: 14px system-ui, sans-serif; text-align: left; text-decoration: none; }
+.lu-list button, .lu-list a { cursor: pointer; transition: background-color .2s; }
+.lu-list button:hover, .lu-list a:hover { background: rgb(128 128 128 / .14); }
+.lu-list li > * > span:not([class]) { flex: 1; min-width: 0; }
+.lu-list strong, .lu-list small { display: block; }
+.lu-list small { color: var(--lucid-muted); }
+.lu-datatable { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.lu-datatable > .lu-pages { justify-content: center; }
+.lu-table .lu-check { min-height: 32px; }
+.lu-table tbody tr.lu-picked { background: rgb(128 128 128 / .2); }
+
 /* Motion for things that appear, leave or change state. */
 .lu-glass.lu-pop.lu-out, .lu-glass.lu-toast.lu-out { animation: lu-out .18s ease forwards; pointer-events: none; }
 @keyframes lu-out { to { opacity: 0; transform: translateY(8px) scale(.96); } }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 - 2026-12-26
+
+### Ditambah
+
+- CurrencyInput (Rupiah), TimePicker, MultiSelect
+- DateRangePicker, StatCard, List
+
+### Diperbarui
+
+- Table: pencarian, pilih baris, dan halaman
+
 ## 0.6.0 - 2026-12-26
 
 ### Ditambah
