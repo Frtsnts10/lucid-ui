@@ -252,6 +252,10 @@ const { chromium } = require("playwright");
     .filter(([, b]) => (!b.width && !b.height) || b.x < 1 || b.y < 1 || b.x + b.width > 23 || b.y + b.height > 23).map(([n]) => n));
   assert.deepEqual(bad, []);
   await noOverflow("icons");
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.resolve(); });
+  await tiles.filter({ hasText: "moon" }).click();
+  assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
+  await page.locator(".copy-alert .lu-alert").waitFor({ state: "detached" });
   await role("searchbox", "Search icons").fill("trash");
   assert.equal(await tiles.count(), 1);
 
