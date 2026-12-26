@@ -1,0 +1,12 @@
+{
+  "name": "lucid-ui",
+  "version": "0.1.0",
+  "description": "Glass UI components for Next.js",
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./styles.css": "./styles.css" },
+  "files": ["dist", "styles.css"],
+  "sideEffects": ["*.css"],
+  "scripts": { "build": "tsc", "test": "npm run build && bash test/run.sh" },
+  "peerDependencies": { "react": ">=18", "react-dom": ">=18" },
+  "devDependencies": { "typescript": "^5", "@types/react": "^19", "react": "^19" }
+}

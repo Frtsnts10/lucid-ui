@@ -1,0 +1,86 @@
+/* Lucid UI. Override the --lucid-* variables per project. */
+:root {
+  color-scheme: light;
+  --lucid-bg: #f7f8fc; --lucid-text: #161827; --lucid-muted: #454a60;
+  --lucid-accent: #22242c; --lucid-accent-2: #3a3d48; --lucid-on-accent: #fff;
+  --lucid-glass: rgb(255 255 255 / .55); --lucid-rim: transparent; --lucid-danger: #b3261e;
+  --lucid-shadow: 0 8px 24px rgb(27 31 74 / .12);
+  --lucid-blur: blur(16px) saturate(1.6);
+  --lucid-spring: cubic-bezier(.3, 1.4, .5, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --lucid-bg: #10111a; --lucid-text: #f5f6fc; --lucid-muted: #c3c7da;
+    --lucid-accent: #edeef3; --lucid-accent-2: #cdd0da; --lucid-on-accent: #14162a;
+    --lucid-glass: rgb(36 38 56 / .62); --lucid-rim: rgb(255 255 255 / .12); --lucid-danger: #ffb4ab;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --lucid-bg: #10111a; --lucid-text: #f5f6fc; --lucid-muted: #c3c7da;
+  --lucid-accent: #edeef3; --lucid-accent-2: #cdd0da; --lucid-on-accent: #14162a;
+  --lucid-glass: rgb(36 38 56 / .62); --lucid-rim: rgb(255 255 255 / .12); --lucid-danger: #ffb4ab;
+}
+:root[data-lucid-blur="off"] { --lucid-blur: none; --lucid-glass: var(--lucid-bg); }
+
+.lu-glass {
+  color: var(--lucid-text); background: var(--lucid-glass); border: 1px solid var(--lucid-rim);
+  box-shadow: var(--lucid-shadow);
+  -webkit-backdrop-filter: var(--lucid-blur); backdrop-filter: var(--lucid-blur);
+}
+.lu-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  border-radius: 99px; font: 600 14px system-ui, sans-serif; cursor: pointer; transition: transform .25s var(--lucid-spring), opacity .2s;
+}
+.lu-button:hover:not(:disabled) { transform: translateY(-1px); }
+.lu-button:active:not(:disabled) { transform: scale(.94); }
+.lu-button:disabled { opacity: .5; cursor: not-allowed; }
+.lu-button.lu-primary { color: var(--lucid-on-accent); background: linear-gradient(135deg, var(--lucid-accent), var(--lucid-accent-2)); }
+.lu-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: lu-spin .7s linear infinite; }
+@keyframes lu-spin { to { transform: rotate(360deg); } }
+.lu-card { border-radius: 24px; padding: 20px; }
+.lu-field { display: block; border-radius: 18px; padding: 8px 16px; }
+.lu-field span { display: block; font-size: 12px; color: var(--lucid-muted); }
+.lu-field input { width: 100%; border: 0; outline: 0; background: none; color: inherit; font: 16px system-ui, sans-serif; padding: 2px 0; }
+.lu-field:focus-within { outline: 2px solid var(--lucid-accent); }
+.lu-field.lu-invalid { outline: 2px solid var(--lucid-danger); }
+.lu-error { margin: 6px 16px 0; font-size: 12px; color: var(--lucid-danger); }
+.lu-toggle { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; color: var(--lucid-text); }
+.lu-toggle input, .lu-tabs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lu-toggle i {
+  flex: none; position: relative; width: 50px; height: 30px; border-radius: 99px; background: rgb(128 128 128 / .45);
+  -webkit-backdrop-filter: var(--lucid-blur); backdrop-filter: var(--lucid-blur);
+}
+.lu-toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .25); transition: transform .3s var(--lucid-spring); }
+.lu-toggle input:checked + i { background: var(--lucid-accent); }
+.lu-toggle input:checked + i::after { transform: translateX(20px); background: var(--lucid-on-accent); }
+.lu-toggle input:disabled ~ * { opacity: .5; cursor: not-allowed; }
+.lu-toggle input:focus-visible + i, .lu-tabs input:focus-visible + span { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
+.lu-tabs { position: relative; display: grid; padding: 4px; border-radius: 99px; }
+.lu-tabs > i { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 99px; background: var(--lucid-glass); box-shadow: var(--lucid-shadow); transition: transform .35s var(--lucid-spring); }
+.lu-tabs label { position: relative; cursor: pointer; }
+.lu-tabs label span { display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: 99px; font: 600 13px system-ui, sans-serif; }
+.lu-modal { margin: auto; width: min(92vw, 420px); padding: 0; border-radius: 28px; }
+.lu-modal > div { padding: 24px; }
+.lu-modal h2 { margin: 0 0 12px; font-size: 18px; }
+.lu-modal::backdrop { background: rgb(10 11 20 / .35); }
+.lu-modal[open] { animation: lu-in .3s var(--lucid-spring); }
+@keyframes lu-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+.lu-menu { position: relative; display: inline-block; }
+.lu-menu-list { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; min-width: 200px; padding: 6px; border-radius: 20px; animation: lu-in .25s var(--lucid-spring); }
+.lu-menu-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: inherit; text-align: left; font: 500 14px system-ui, sans-serif; cursor: pointer; }
+.lu-menu-list button:hover, .lu-menu-list button:focus-visible { background: rgb(128 128 128 / .14); }
+.lu-menu-list .lu-danger { color: var(--lucid-danger); }
+.lu-button:focus-visible, .lu-menu-list button:focus-visible, .lu-chip button:focus-visible { outline: 2px solid var(--lucid-accent); outline-offset: 2px; }
+.lu-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px; border-radius: 99px; font: 500 13px system-ui, sans-serif; }
+.lu-chip button { width: 28px; height: 28px; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 16px; cursor: pointer; }
+.lu-progress {
+  height: 8px; overflow: hidden; border-radius: 99px; background: rgb(128 128 128 / .2);
+  -webkit-backdrop-filter: var(--lucid-blur); backdrop-filter: var(--lucid-blur);
+}
+.lu-progress i { display: block; height: 100%; transform-origin: left; background: var(--lucid-accent); transition: transform .4s var(--lucid-spring); }
+@media (prefers-reduced-motion: reduce) {
+  [class*="lu-"], [class*="lu-"] *, [class*="lu-"]::after, [class*="lu-"] *::after { transition: none !important; animation-duration: 0s !important; }
+  .lu-spinner { animation-duration: 1.4s !important; }
+}
