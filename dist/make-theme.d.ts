@@ -18,7 +18,7 @@ export declare function accents(color: string, color2?: string, mode?: "light" |
     on: string;
     focus: string;
 };
-/** CSS for a project theme. Put the result in a stylesheet or a <style> tag after lucid-ui/styles.css. */
+/** CSS for a project theme. Put the result in a stylesheet or a <style> tag after velune-ui/styles.css. */
 export declare function makeTheme({ color, color2, shape, density, font, blur }: ThemeOptions): string;
 /** Put this in a <script> in <head> to avoid a flash of the wrong mode on load. */
-export declare const themeScript = "try{var m=localStorage.getItem(\"lucid-theme\");if(m===\"light\"||m===\"dark\")document.documentElement.dataset.theme=m}catch(e){}";
+export declare const themeScript = "try{var m=localStorage.getItem(\"velune-theme\");if(m===\"light\"||m===\"dark\")document.documentElement.dataset.theme=m}catch(e){}";

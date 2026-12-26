@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/logo.svg" width="128" alt="Lucid UI logo"></p>
+<p align="center"><img src="docs/logo.svg" width="128" alt="Velune UI logo"></p>
 
-<h1 align="center">Lucid UI</h1>
+<h1 align="center">Velune UI</h1>
 
 <p align="center">Glass-style UI components for Next.js: light and dark, no UI library beyond React.</p>
 
-<p align="center"><a href="https://lucid-ui-beta.vercel.app">Website</a> · <a href="https://lucid-ui-beta.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://velune-ui.vercel.app">Website</a> · <a href="https://velune-ui.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 - 40+ components with frosted glass blur
 - Light and dark follow the device setting
@@ -24,21 +24,21 @@ npm install github:Frtsnts10/lucid-ui
 ## Install from a ZIP
 
 1. [Download the ZIP](https://github.com/Frtsnts10/lucid-ui/archive/refs/heads/master.zip) (or use **Code → Download ZIP**).
-2. Extract it into your project as `vendor/lucid-ui`.
-3. Run `npm install ./vendor/lucid-ui`.
+2. Extract it into your project as `vendor/velune-ui`.
+3. Run `npm install ./vendor/velune-ui`.
 
 ## Usage
 
 `app/layout.tsx`:
 
 ```tsx
-import "lucid-ui/styles.css";
+import "velune-ui/styles.css";
 import "./globals.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ background: "var(--lucid-bg)", color: "var(--lucid-text)" }}>{children}</body>
+      <body style={{ background: "var(--velune-bg)", color: "var(--velune-text)" }}>{children}</body>
     </html>
   );
 }
@@ -49,7 +49,7 @@ Pages that use events (`onClick`, state) must be client components:
 ```tsx
 "use client";
 import { useState } from "react";
-import { Button, Card, Modal } from "lucid-ui";
+import { Button, Card, Modal } from "velune-ui";
 
 export default function Page() {
   const [open, setOpen] = useState(false);
@@ -99,7 +99,7 @@ Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes 
 ### Theme
 
 ```ts
-import { makeTheme, ThemeToggle, themeScript } from "lucid-ui";
+import { makeTheme, ThemeToggle, themeScript } from "velune-ui";
 
 const css = makeTheme({ color: "#ffae93", shape: "round", density: "compact", font: "Georgia, serif", blur: 20 });
 // Render it once: <style>{css}</style>
@@ -127,14 +127,14 @@ Built-in labels (such as the calendar's previous-month button) are English and c
 
 ## Theming per project
 
-Use `makeTheme` above, or set the variables yourself in `globals.css`, imported after `lucid-ui/styles.css`:
+Use `makeTheme` above, or set the variables yourself in `globals.css`, imported after `velune-ui/styles.css`:
 
 ```css
-:root:root { --lucid-accent: #ffae93; --lucid-accent-2: #ffcf8a; --lucid-on-accent: #14162a; }
+:root:root { --velune-accent: #ffae93; --velune-accent-2: #ffcf8a; --velune-on-accent: #14162a; }
 ```
 
 - Force a mode: `<html data-theme="light">` or `"dark"`. Without the attribute it follows the device.
-- Turn blur off (slow phones): `<html data-lucid-blur="off">`.
+- Turn blur off (slow phones): `<html data-velune-blur="off">`.
 
 ## Development
 

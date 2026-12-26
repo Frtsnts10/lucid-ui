@@ -4,7 +4,7 @@ import {
   CircularProgress, Combobox, ConfirmDialog, Countdown, CurrencyInput, DatePicker, DateRangePicker, List, MultiSelect, StatCard, TimePicker, EmptyState, Icon, IconButton, Input, Menu, Modal, Navbar,
   OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar, Skeleton, Slider, Spinner, Stepper, Steps,
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
-} from "lucid-ui";
+} from "velune-ui";
 
 // @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
 export function ButtonDemo() {
@@ -36,7 +36,7 @@ export function IconButtonDemo() {
 export function InputDemo() {
   return (
     <>
-      <Input label="Email" type="email" placeholder="hi@lucid.app" />
+      <Input label="Email" type="email" placeholder="hi@velune.app" />
       <Input label="Password" type="password" />
       <Input label="Username" size="sm" error="Min. 3 characters" />
     </>

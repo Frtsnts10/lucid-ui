@@ -6,7 +6,7 @@ export type Tone = "neutral" | "success" | "warning" | "danger";
 
 export function Spinner({ label, variant = "ring", size }: { label?: string; variant?: "ring" | "dots" | "bars" | "pulse"; size?: Size }) {
   return (
-    <span className={cx("lu-spinner", `lu-${variant}`, zoom(size))} role={label ? "status" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <span className={cx("vl-spinner", `vl-${variant}`, zoom(size))} role={label ? "status" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {(variant === "dots" || variant === "bars") && <><i /><i /><i /></>}
     </span>
   );
@@ -21,7 +21,7 @@ export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
 export function Button({ variant = "glass", size = "md", loading, className, children, disabled, type = "button", ...props }: ButtonProps) {
   return (
     <button {...props} type={type} disabled={disabled || loading} aria-busy={loading || undefined}
-      className={cx("lu-button", variant !== "ghost" && "lu-glass", `lu-${variant}`, `lu-${size}`, className)}>
+      className={cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, className)}>
       {loading && <Spinner />}
       {children}
     </button>
@@ -29,23 +29,23 @@ export function Button({ variant = "glass", size = "md", loading, className, chi
 }
 
 export function IconButton({ label, className, children, ...props }: ButtonProps & { label: string }) {
-  return <Button {...props} aria-label={label} title={label} className={cx("lu-icon", className)}>{children}</Button>;
+  return <Button {...props} aria-label={label} title={label} className={cx("vl-icon", className)}>{children}</Button>;
 }
 
 export function Card({ variant = "glass", size = "md", className, ...props }:
   ComponentPropsWithoutRef<"div"> & { variant?: "glass" | "solid" | "outline"; size?: Size }) {
-  return <div {...props} className={cx("lu-card", `lu-card-${variant}`, variant !== "outline" && "lu-glass", `lu-card-${size}`, className)} />;
+  return <div {...props} className={cx("vl-card", `vl-card-${variant}`, variant !== "outline" && "vl-glass", `vl-card-${size}`, className)} />;
 }
 
 export function Badge({ tone = "neutral", variant = "soft", size, children }: { tone?: Tone; variant?: "soft" | "solid" | "outline"; size?: Size; children: ReactNode }) {
-  return <span className={cx("lu-badge", `lu-tone-${tone}`, `lu-${variant}`, zoom(size))}>{children}</span>;
+  return <span className={cx("vl-badge", `vl-tone-${tone}`, `vl-${variant}`, zoom(size))}>{children}</span>;
 }
 
 export function Avatar({ name, src, size = "md", shape = "circle" }: { name: string; src?: string; size?: Size; shape?: "circle" | "square" }) {
   const [broken, setBroken] = useState<string>();
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <span className={cx("lu-avatar", `lu-${size}`, shape === "square" && "lu-square")} role="img" aria-label={name}>
+    <span className={cx("vl-avatar", `vl-${size}`, shape === "square" && "vl-square")} role="img" aria-label={name}>
       {src && broken !== src ? <img src={src} alt="" onError={() => setBroken(src)} /> : initials}
     </span>
   );
@@ -54,9 +54,9 @@ export function Avatar({ name, src, size = "md", shape = "circle" }: { name: str
 export function AvatarGroup({ people, max = 4, size, shape }: { people: { name: string; src?: string }[]; max?: number; size?: Size; shape?: "circle" | "square" }) {
   const rest = people.length - max;
   return (
-    <span className={cx("lu-avatars", zoom(size))}>
+    <span className={cx("vl-avatars", zoom(size))}>
       {people.slice(0, max).map((p, i) => <Avatar key={i} {...p} shape={shape} />)}
-      {rest > 0 && <span className={cx("lu-avatar lu-md", shape === "square" && "lu-square")}>+{rest}</span>}
+      {rest > 0 && <span className={cx("vl-avatar vl-md", shape === "square" && "vl-square")}>+{rest}</span>}
     </span>
   );
 }
@@ -64,7 +64,7 @@ export function AvatarGroup({ people, max = 4, size, shape }: { people: { name: 
 export function Chip({ children, onRemove, removeLabel = "Remove", variant = "glass", size }:
   { children: ReactNode; onRemove?: () => void; removeLabel?: string; variant?: "glass" | "solid" | "outline"; size?: Size }) {
   return (
-    <span className={cx("lu-chip", variant !== "outline" && "lu-glass", `lu-${variant}`, zoom(size))}>
+    <span className={cx("vl-chip", variant !== "outline" && "vl-glass", `vl-${variant}`, zoom(size))}>
       {children}
       {onRemove && <button type="button" aria-label={removeLabel} onClick={onRemove}><Icon name="x" size={14} /></button>}
     </span>
@@ -74,7 +74,7 @@ export function Chip({ children, onRemove, removeLabel = "Remove", variant = "gl
 export function Alert({ tone = "neutral", variant = "accent", size, title, children }:
   { tone?: Tone; variant?: "accent" | "solid" | "outline"; size?: Size; title: string; children?: ReactNode }) {
   return (
-    <div className={cx("lu-alert", variant !== "outline" && "lu-glass", `lu-tone-${tone}`, `lu-${variant}`, zoom(size))} role={tone === "danger" ? "alert" : "status"}>
+    <div className={cx("vl-alert", variant !== "outline" && "vl-glass", `vl-tone-${tone}`, `vl-${variant}`, zoom(size))} role={tone === "danger" ? "alert" : "status"}>
       <strong>{title}</strong>
       {children && <div>{children}</div>}
     </div>
@@ -83,7 +83,7 @@ export function Alert({ tone = "neutral", variant = "accent", size, title, child
 
 export function EmptyState({ title, description, action, size }: { title: string; description?: string; action?: ReactNode; size?: Size }) {
   return (
-    <div className={cx("lu-empty", zoom(size))}>
+    <div className={cx("vl-empty", zoom(size))}>
       <strong>{title}</strong>
       {description && <p>{description}</p>}
       {action}
@@ -92,7 +92,7 @@ export function EmptyState({ title, description, action, size }: { title: string
 }
 
 export function Skeleton({ width = "100%", height = 16, circle }: { width?: number | string; height?: number | string; circle?: boolean }) {
-  return <span className="lu-skeleton" aria-hidden style={{ width: circle ? height : width, height, borderRadius: circle ? "50%" : undefined }} />;
+  return <span className="vl-skeleton" aria-hidden style={{ width: circle ? height : width, height, borderRadius: circle ? "50%" : undefined }} />;
 }
 
 const clamp = (n: number) => Math.min(100, Math.max(0, n));
@@ -101,7 +101,7 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
 export function Progress({ value, label, variant = "bar", size }: { value?: number; label: string; variant?: "bar" | "striped" | "segmented"; size?: Size }) {
   const v = value === undefined ? undefined : clamp(value);
   return (
-    <div className={cx("lu-progress", `lu-${variant}`, v === undefined && "lu-indeterminate", zoom(size))}
+    <div className={cx("vl-progress", `vl-${variant}`, v === undefined && "vl-indeterminate", zoom(size))}
       role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
       <i style={v === undefined ? undefined : { transform: `scaleX(${v / 100})` }} />
     </div>
@@ -116,7 +116,7 @@ export function CircularProgress({ value, label, size = "md", variant = "ring" }
   const px = typeof size === "number" ? size : rings[size];
   const sweep = variant === "gauge" ? 75 : 100; // the circle's length is 100
   return (
-    <span className={cx("lu-ring", `lu-${variant}`, v === undefined && "lu-indeterminate")}
+    <span className={cx("vl-ring", `vl-${variant}`, v === undefined && "vl-indeterminate")}
       role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} style={{ width: px, height: px, fontSize: px * 0.18 }}>
       <svg viewBox="0 0 36 36" aria-hidden>
         <circle cx="18" cy="18" r="15.9155" strokeDasharray={`${sweep} 100`} />

@@ -9,11 +9,11 @@ type FieldProps = { label: string; error?: string; size?: Size };
 function Field({ label, error, size = "md", id, className, children }: FieldProps & { id: string; className?: string; children: ReactNode }) {
   return (
     <div className={className}>
-      <label className={cx("lu-glass lu-field", `lu-${size}`, !!error && "lu-invalid")}>
+      <label className={cx("vl-glass vl-field", `vl-${size}`, !!error && "vl-invalid")}>
         <span>{label}</span>
         {children}
       </label>
-      {error && <p className="lu-error" id={id}>{error}</p>}
+      {error && <p className="vl-error" id={id}>{error}</p>}
     </div>
   );
 }
@@ -51,14 +51,14 @@ export function Input({ label, error, size = "md", className, type, onBlur, onCh
   // A button may not sit inside a <label>, so the password field links its label by id instead.
   return (
     <div className={className}>
-      <div className={cx("lu-glass lu-field lu-password", `lu-${size}`, !!message && "lu-invalid")}>
+      <div className={cx("vl-glass vl-field vl-password", `vl-${size}`, !!message && "vl-invalid")}>
         <label htmlFor={props.id ?? `${id}i`}><span>{label}</span></label>
         {input}
         <button type="button" disabled={props.disabled} aria-label={shown ? hidePasswordText : showPasswordText} onClick={() => setShown(!shown)}>
           <Icon name={shown ? "eyeOff" : "eye"} size={20} />
         </button>
       </div>
-      {message && <p className="lu-error" id={id}>{message}</p>}
+      {message && <p className="vl-error" id={id}>{message}</p>}
     </div>
   );
 }
@@ -69,7 +69,7 @@ export function Textarea({ label, error, size, className, ...props }: ComponentP
 }
 
 /**
- * Lucid's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
+ * Velune's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
  * `name`, `required` and form reset behave as with the platform control.
  */
 export function Select({ label, error, size = "md", className, options, placeholder, id: given, ref: outer, onBlur, autoFocus, ...props }:
@@ -134,42 +134,42 @@ export function Select({ label, error, size = "md", className, options, placehol
     }
   };
   return (
-    <div ref={ref} className={cx("lu-select", zoom(size === "md" ? undefined : size), className)}
+    <div ref={ref} className={cx("vl-select", zoom(size === "md" ? undefined : size), className)}
       onBlur={(e) => {
         if (e.currentTarget.contains(e.relatedTarget)) return;
         close();
         onBlur?.({ ...e, target: native.current!, currentTarget: native.current! });
       }}>
-      <button type="button" ref={trigger} id={given ?? `${id}b`} className={cx("lu-glass lu-field lu-md", !!error && "lu-invalid")}
+      <button type="button" ref={trigger} id={given ?? `${id}b`} className={cx("vl-glass vl-field vl-md", !!error && "vl-invalid")}
         role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}l`} aria-labelledby={`${id}t`}
         aria-activedescendant={open ? `${id}-${active}` : undefined} disabled={props.disabled} autoFocus={autoFocus}
         {...aria(error, id)} onClick={() => (open ? close() : show())} onKeyDown={key}>
         <span id={`${id}t`}>{label}</span>
-        <b className={selected ? undefined : "lu-empty-value"}><em>{selected?.label ?? placeholder ?? ""}</em><Icon name="down" /></b>
+        <b className={selected ? undefined : "vl-empty-value"}><em>{selected?.label ?? placeholder ?? ""}</em><Icon name="down" /></b>
       </button>
-      <select {...props} ref={setRef} className="lu-native" tabIndex={-1} aria-hidden
+      <select {...props} ref={setRef} className="vl-native" tabIndex={-1} aria-hidden
         onFocus={() => trigger.current?.focus()} onChange={(e) => { setCurrent(e.target.value); props.onChange?.(e); }}>
         {placeholder && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       {pop.shown && (
-        <ul className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done} role="listbox" id={`${id}l`} aria-label={label}>
+        <ul className={cx("vl-glass vl-pop", pop.leaving)} onAnimationEnd={pop.done} role="listbox" id={`${id}l`} aria-label={label}>
           {list.map((o, i) => (
-            <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === current} className={cx(i === active && "lu-active")}
+            <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === current} className={cx(i === active && "vl-active")}
               onPointerDown={(e) => e.preventDefault()} onPointerEnter={() => setActive(i)} onClick={() => { pick(o); trigger.current?.focus(); }}>
               {o.label}{o.value === current && <Icon name="check" size={16} />}
             </li>
           ))}
         </ul>
       )}
-      {error && <p className="lu-error" id={id}>{error}</p>}
+      {error && <p className="vl-error" id={id}>{error}</p>}
     </div>
   );
 }
 
 export function Search({ size, label, className, ...props }: { size?: Size } & Omit<ComponentPropsWithoutRef<"input">, "size" | "type"> & { label: string }) {
   return (
-    <label className={cx("lu-glass lu-search", zoom(size), className)}>
+    <label className={cx("vl-glass vl-search", zoom(size), className)}>
       <Icon name="search" />
       <input placeholder={label} {...props} type="search" aria-label={label} />
     </label>
@@ -180,7 +180,7 @@ type CheckProps = Omit<ComponentPropsWithoutRef<"input">, "type" | "size"> & { l
 
 export function Checkbox({ size, label, className, ...props }: { size?: Size } & CheckProps) {
   return (
-    <label className={cx("lu-check", zoom(size), className)}>
+    <label className={cx("vl-check", zoom(size), className)}>
       <input {...props} type="checkbox" />
       <i aria-hidden><Icon name="check" size={14} /></i>
       <span>{label}</span>
@@ -194,10 +194,10 @@ export function RadioGroup({ size, label, options, value, defaultValue, onChange
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
   return (
-    <fieldset className={cx("lu-radios", zoom(size))}>
+    <fieldset className={cx("vl-radios", zoom(size))}>
       <legend>{label}</legend>
       {options.map((o) => (
-        <label className="lu-check lu-radio" key={o.value}>
+        <label className="vl-check vl-radio" key={o.value}>
           <input type="radio" name={name} value={o.value} checked={current === o.value}
             onChange={() => { setInner(o.value); onChange?.(o.value); }} />
           <i aria-hidden />
@@ -210,7 +210,7 @@ export function RadioGroup({ size, label, options, value, defaultValue, onChange
 
 export function Toggle({ size, label, className, ...props }: { size?: Size } & CheckProps) {
   return (
-    <label className={cx("lu-toggle", zoom(size), className)}>
+    <label className={cx("vl-toggle", zoom(size), className)}>
       <span>{label}</span>
       <input {...props} type="checkbox" role="switch" />
       <i aria-hidden />
@@ -223,10 +223,10 @@ export function Slider({ size, label, value, defaultValue = 50, min = 0, max = 1
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
   return (
-    <label className={cx("lu-slider", zoom(size))}>
+    <label className={cx("vl-slider", zoom(size))}>
       <span>{label}<output>{format(current)}</output></span>
       <input type="range" aria-label={label} {...{ min, max, step, disabled }} value={current}
-        style={{ ["--lu-fill" as string]: `${max > min ? ((current - min) / (max - min)) * 100 : 0}%` }}
+        style={{ ["--vl-fill" as string]: `${max > min ? ((current - min) / (max - min)) * 100 : 0}%` }}
         onChange={(e) => { setInner(+e.target.value); onChange?.(+e.target.value); }} />
     </label>
   );
@@ -238,7 +238,7 @@ export function Stepper({ size, label, value, defaultValue = 0, min = 0, max = 9
   const current = value ?? inner;
   const set = (n: number) => { const v = Math.min(max, Math.max(min, n)); setInner(v); onChange?.(v); };
   return (
-    <span className={cx("lu-glass lu-stepper", zoom(size))} role="group" aria-label={label}>
+    <span className={cx("vl-glass vl-stepper", zoom(size))} role="group" aria-label={label}>
       <button type="button" aria-label={`${label} -1`} disabled={current <= min} onClick={() => set(current - 1)}><Icon name="minus" /></button>
       <output aria-live="polite">{current}</output>
       <button type="button" aria-label={`${label} +1`} disabled={current >= max} onClick={() => set(current + 1)}><Icon name="plus" /></button>
@@ -251,11 +251,11 @@ export function OtpInput({ size, label, length = 6, value, onChange }: { size?: 
   const [inner, setInner] = useState("");
   const current = value ?? inner;
   return (
-    <span className={cx("lu-otp", zoom(size))}>
+    <span className={cx("vl-otp", zoom(size))}>
       <input aria-label={label} inputMode="numeric" autoComplete="one-time-code" value={current}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, length); setInner(v); onChange?.(v); }} />
       {Array.from({ length }, (_, i) => (
-        <span aria-hidden key={i} className={cx("lu-glass", i === Math.min(current.length, length - 1) && "lu-next")}>{current[i] ?? ""}</span>
+        <span aria-hidden key={i} className={cx("vl-glass", i === Math.min(current.length, length - 1) && "vl-next")}>{current[i] ?? ""}</span>
       ))}
     </span>
   );
@@ -275,8 +275,8 @@ export function Combobox({ size, label, options, value, onChange, emptyText = "N
   const found = options.filter((o) => o.label.toLowerCase().includes(typed.current.toLowerCase()));
   const pick = (o: Option) => { setInner(o.value); onChange?.(o.value); setQuery(null); };
   return (
-    <div className={cx("lu-combo", zoom(size))} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null)}>
-      <label className="lu-glass lu-field lu-md">
+    <div className={cx("vl-combo", zoom(size))} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null)}>
+      <label className="vl-glass vl-field vl-md">
         <span>{label}</span>
         <input role="combobox" aria-expanded={open} aria-controls={id} aria-autocomplete="list" autoComplete="off"
           aria-activedescendant={open && found[active] ? `${id}-${active}` : undefined}
@@ -297,14 +297,14 @@ export function Combobox({ size, label, options, value, onChange, emptyText = "N
           }} />
       </label>
       {pop.shown && (
-        <ul className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done} role="listbox" id={id} aria-label={label}>
+        <ul className={cx("vl-glass vl-pop", pop.leaving)} onAnimationEnd={pop.done} role="listbox" id={id} aria-label={label}>
           {found.map((o, i) => (
             <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === selected?.value}
-              className={cx(i === active && "lu-active")} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(o)}>
+              className={cx(i === active && "vl-active")} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(o)}>
               {o.label}
             </li>
           ))}
-          {!found.length && <li className="lu-none">{emptyText}</li>}
+          {!found.length && <li className="vl-none">{emptyText}</li>}
         </ul>
       )}
     </div>
@@ -329,7 +329,7 @@ export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, 
     if (ok.length < all.length) onReject?.(all.filter((f) => !ok.includes(f)));
   };
   return (
-    <label className={cx("lu-glass lu-upload", over && "lu-over", zoom(size))}
+    <label className={cx("vl-glass vl-upload", over && "vl-over", zoom(size))}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
       <input type="file" {...{ accept, multiple }} onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
@@ -360,7 +360,7 @@ export function CurrencyInput({ label, value, defaultValue = null, onChange, pre
   });
   return (
     <Field {...{ label, error, size, id, className }}>
-      <span className="lu-money">
+      <span className="vl-money">
         {prefix && <b aria-hidden>{prefix}</b>}
         <input {...props} ref={input} inputMode="numeric" value={text} {...aria(error, id)}
           onChange={(e) => {
@@ -396,13 +396,13 @@ export function TimePicker({ label, value, defaultValue = "", onChange, step = 5
     </div>
   );
   return (
-    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
-      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className={cx("vl-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="vl-glass vl-field vl-md" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{label}</span>
         <b>{current || placeholder}<Icon name="clock" /></b>
       </button>
       {pop.shown && (
-        <div className={cx("lu-glass lu-pop lu-time", pop.leaving)} onAnimationEnd={pop.done}>
+        <div className={cx("vl-glass vl-pop vl-time", pop.leaving)} onAnimationEnd={pop.done}>
           {column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`))}
           {column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute,
             (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })}
@@ -429,16 +429,16 @@ export function MultiSelect({ label, options, value, defaultValue = [], onChange
   };
   const chosen = options.filter((o) => current.includes(o.value)).map((o) => o.label);
   return (
-    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
-      <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => { setOpen(!open); setQuery(""); }}>
+    <div className={cx("vl-datepicker", zoom(size))} ref={ref}>
+      <button type="button" className="vl-glass vl-field vl-md" aria-expanded={open} onClick={() => { setOpen(!open); setQuery(""); }}>
         <span>{label}</span>
         <b><em>{chosen.join(", ") || placeholder}</em><Icon name="down" /></b>
       </button>
       {pop.shown && (
-        <div className={cx("lu-glass lu-pop lu-multi", pop.leaving)} onAnimationEnd={pop.done} role="group" aria-label={label}>
+        <div className={cx("vl-glass vl-pop vl-multi", pop.leaving)} onAnimationEnd={pop.done} role="group" aria-label={label}>
           <input type="search" aria-label={searchLabel} placeholder={searchLabel} value={query} onChange={(e) => setQuery(e.target.value)} />
           {found.map((o) => (
-            <label className="lu-check" key={o.value}>
+            <label className="vl-check" key={o.value}>
               <input type="checkbox" checked={current.includes(o.value)} onChange={() => toggle(o.value)} />
               <i aria-hidden><Icon name="check" size={14} /></i>
               <span>{o.label}</span>

@@ -5,7 +5,7 @@ import { IconButton } from "./basic.js";
 import { Icon, type Size } from "./utils.js";
 
 export type ThemeMode = "light" | "dark" | "system";
-const KEY = "lucid-theme", EVENT = "lucid-theme";
+const KEY = "velune-theme", EVENT = "velune-theme";
 
 /** The chosen mode, saved for next time and shared by every toggle on the page. */
 export function useThemeMode(): [ThemeMode, (m: ThemeMode) => void] {

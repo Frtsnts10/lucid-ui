@@ -49,7 +49,7 @@ const { chromium } = require("playwright");
 
   // demos mount only near the viewport
   assert.ok((await page.locator(".appear").count()) < 48, "demos load lazily");
-  for (const c of await page.locator(".grid > .lu-card").all()) {
+  for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
@@ -60,7 +60,7 @@ const { chromium } = require("playwright");
   await email.fill("hi@");
   await email.blur();
   assert.match(await card("Input").innerText(), /valid email/);
-  await email.fill("hi@lucid.app");
+  await email.fill("hi@velune.app");
   assert.doesNotMatch(await card("Input").innerText(), /valid email/);
   const password = card("Input").getByLabel("Password", { exact: true });
   assert.equal(await password.getAttribute("type"), "password");
@@ -97,7 +97,7 @@ const { chromium } = require("playwright");
   assert.equal(await combo.inputValue(), "Orange");
 
   await card("Toast").locator(".stage button").click();
-  assert.match(await page.locator(".lu-toasts").innerText(), /Saved/);
+  assert.match(await page.locator(".vl-toasts").innerText(), /Saved/);
 
   await card("Stepper").getByRole("button", { name: "Quantity +1" }).click();
   assert.equal(await card("Stepper").locator("output").innerText(), "3");
@@ -125,12 +125,12 @@ const { chromium } = require("playwright");
 
   await card("DatePicker").getByRole("button", { name: /Due date/ }).click();
   await card("DatePicker").locator('button[tabindex="0"]').click();
-  await card("DatePicker").locator(".lu-calendar").waitFor({ state: "detached" });
+  await card("DatePicker").locator(".vl-calendar").waitFor({ state: "detached" });
 
   // past days are blocked, except for a date of birth
   const pick = (name) => card("DatePicker").getByRole("button", { name }).click();
   await pick(/Due date/);
-  const cal = card("DatePicker").locator(".lu-calendar");
+  const cal = card("DatePicker").locator(".vl-calendar");
   const blocked = () => cal.locator('button[aria-disabled="true"]').count();
   assert.equal(await blocked(), new Date().getDate() - 1, "past days blocked");
   assert.ok(await cal.locator("header button").first().isDisabled(), "no previous month");
@@ -145,8 +145,8 @@ const { chromium } = require("playwright");
   await cal.locator('button[tabindex="0"]').click();
   assert.match(await card("DatePicker").innerText(), /1995/);
 
-  const fold = card("Accordion").locator(".lu-item > button").first();
-  const panel = card("Accordion").locator('.lu-item [role="region"]').first();
+  const fold = card("Accordion").locator(".vl-item > button").first();
+  const panel = card("Accordion").locator('.vl-item [role="region"]').first();
   await fold.click();
   await panel.waitFor();
   await fold.click();
@@ -189,44 +189,44 @@ const { chromium } = require("playwright");
   await money.press("9");
   assert.equal(await money.inputValue(), "299.500.000");
 
-  const [rp, amount] = await Promise.all([card("CurrencyInput").locator(".lu-money b").boundingBox(), money.boundingBox()]);
+  const [rp, amount] = await Promise.all([card("CurrencyInput").locator(".vl-money b").boundingBox(), money.boundingBox()]);
   assert.ok(rp.x < amount.x && rp.y + rp.height > amount.y, "prefix sits beside the amount");
 
   const time = card("TimePicker");
   await time.getByRole("button", { name: /Start time/ }).click();
   await time.getByRole("group", { name: "Hour" }).getByRole("button", { name: "14" }).click();
   await time.getByRole("group", { name: "Minute" }).getByRole("button", { name: "30" }).click();
-  await time.locator(".lu-time").waitFor({ state: "detached" });
+  await time.locator(".vl-time").waitFor({ state: "detached" });
   assert.match(await time.innerText(), /14:30/);
 
   const multi = card("MultiSelect");
   await multi.getByRole("button", { name: /Toppings/ }).click();
-  await multi.locator(".lu-multi").getByText("Cheese").click();
+  await multi.locator(".vl-multi").getByText("Cheese").click();
   await multi.getByRole("searchbox").fill("mat");
-  await multi.locator(".lu-multi").getByText("Matcha").click();
+  await multi.locator(".vl-multi").getByText("Matcha").click();
   await page.keyboard.press("Escape");
-  await multi.locator(".lu-multi").waitFor({ state: "detached" });
+  await multi.locator(".vl-multi").waitFor({ state: "detached" });
   assert.match(await multi.innerText(), /Cheese, Matcha/);
 
   const stay = card("DateRangePicker");
   await stay.getByRole("button", { name: /Stay/ }).click();
-  const days = stay.locator('.lu-calendar > div button:not([aria-disabled="true"])');
+  const days = stay.locator('.vl-calendar > div button:not([aria-disabled="true"])');
   await stay.getByRole("button", { name: "Next month" }).click();
   await days.nth(2).click();
   await days.nth(6).click();
-  await stay.locator(".lu-calendar").waitFor({ state: "detached" });
+  await stay.locator(".vl-calendar").waitFor({ state: "detached" });
   assert.match(await stay.innerText(), /3 .* – 7 /);
 
   const table = card("Table");
-  const fits = await table.evaluate((c) => [...c.querySelectorAll(".lu-search, .lu-table")].every((e) => e.getBoundingClientRect().right <= c.getBoundingClientRect().right));
+  const fits = await table.evaluate((c) => [...c.querySelectorAll(".vl-search, .vl-table")].every((e) => e.getBoundingClientRect().right <= c.getBoundingClientRect().right));
   assert.ok(fits, "table stays inside its card");
   await table.getByRole("searchbox").fill("");
   assert.equal(await table.locator("tbody tr").count(), 4);
   await table.getByRole("button", { name: "2", exact: true }).click();
-  const moving = await table.locator(".lu-table").evaluate((box) => box.getAnimations({ subtree: true }).map((a) => a.effect.target.tagName));
+  const moving = await table.locator(".vl-table").evaluate((box) => box.getAnimations({ subtree: true }).map((a) => a.effect.target.tagName));
   assert.ok(moving.includes("TR") && moving.includes("DIV"), `rows slide and height eases on page change: ${moving}`);
   assert.equal(await table.locator("tbody tr").count(), 2);
-  await table.locator("thead .lu-check").click();
+  await table.locator("thead .vl-check").click();
   assert.equal(await table.locator("tbody input:checked").count(), 2, "select all covers every page");
   await table.getByRole("searchbox").fill("budi");
   assert.equal(await table.locator("tbody tr").count(), 1);
@@ -236,12 +236,12 @@ const { chromium } = require("playwright");
   assert.ok(await card("Pagination").getByRole("button", { name: "Next" }).isDisabled());
 
   await card("Carousel").getByRole("button", { name: "Next slide" }).click();
-  await page.waitForFunction(() => !document.querySelector("#Carousel .lu-prev").disabled);
+  await page.waitForFunction(() => !document.querySelector("#Carousel .vl-prev").disabled);
 
   await role("searchbox", "Search components").fill("calendar");
   assert.equal(await page.locator(".stage").count(), 2); // Calendar and DatePicker
   await card("Calendar").getByRole("button", { name: "Code", exact: true }).click();
-  assert.match(await page.locator("dialog[open] pre").innerText(), /import \{.*Calendar.*\} from "lucid-ui"/);
+  assert.match(await page.locator("dialog[open] pre").innerText(), /import \{.*Calendar.*\} from "velune-ui"/);
   await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
 
   await page.goto(url + "#/icons");
@@ -254,30 +254,30 @@ const { chromium } = require("playwright");
   await noOverflow("icons");
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.resolve(); });
   await tiles.filter({ hasText: "moon" }).click();
-  assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
-  await page.locator(".copy-alert .lu-alert").waitFor({ state: "detached" });
+  assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
+  await page.locator(".copy-alert .vl-alert").waitFor({ state: "detached" });
   await page.getByText("Duotone glass", { exact: true }).click();
-  const tops = await page.locator(".size-pick .lu-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
+  const tops = await page.locator(".size-pick .vl-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
   assert.ok(tops[1].top - tops[0].bottom >= 12 && tops[2].top - tops[1].bottom >= 20, "icon pickers and grid have breathing room");
-  assert.equal(await page.locator(".icon-grid .lu-duo").count(), await tiles.count(), "every icon has a duotone layer");
+  assert.equal(await page.locator(".icon-grid .vl-duo").count(), await tiles.count(), "every icon has a duotone layer");
   await tiles.filter({ hasText: "moon" }).click();
-  assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);
+  assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);
   await role("searchbox", "Search icons").fill("trash");
   assert.equal(await tiles.count(), 1);
 
   await page.goto(url + "#/theme");
   await role("button", "Peach").click();
-  assert.match(await page.locator("pre").innerText(), /--lucid-accent: #ffae93/);
+  assert.match(await page.locator("pre").innerText(), /--velune-accent: #ffae93/);
   await page.getByText("Glass blur").click();
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.lucidBlur), "off");
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.veluneBlur), "off");
   await noOverflow("theme");
 
   // theme: the choice applies site-wide, survives reload, and keeps readable text
-  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--lucid-accent").trim());
+  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--velune-accent").trim());
   await role("tab", "Sharp").click().catch(() => page.getByText("Sharp", { exact: true }).click());
   await page.reload();
   assert.equal(await accentNow(), "#ffae93");
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--lucid-round").trim()), "0.35");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--velune-round").trim()), "0.35");
   await page.getByRole("button", { name: "Reset" }).click();
 
   // accent text stays readable for any input colour, in both modes
@@ -311,7 +311,7 @@ const { chromium } = require("playwright");
   for (const width of [320, 1100]) {
     await page.setViewportSize({ width, height: 800 });
     await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Home" }).click();
-    const spill = await page.locator(".pv .lu-calendar").evaluate((c) => c.getBoundingClientRect().right - c.closest(".lu-card").getBoundingClientRect().right);
+    const spill = await page.locator(".pv .vl-calendar").evaluate((c) => c.getBoundingClientRect().right - c.closest(".vl-card").getBoundingClientRect().right);
     assert.ok(spill <= 0, `calendar spills by ${spill} at ${width}`);
   }
   for (const width of [390, 1100]) {
@@ -324,7 +324,7 @@ const { chromium } = require("playwright");
     }
   }
   await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Products" }).click();
-  const heights = await page.locator(".pv-form .lu-field:not(textarea):not(:has(textarea))").evaluateAll((l) => [...new Set(l.map((e) => e.offsetHeight))]);
+  const heights = await page.locator(".pv-form .vl-field:not(textarea):not(:has(textarea))").evaluateAll((l) => [...new Set(l.map((e) => e.offsetHeight))]);
   assert.equal(heights.length, 1, `form fields differ in height: ${heights}`);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Settings" }).click();
@@ -345,8 +345,8 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 12);
+  assert.match(await page.locator("main").innerText(), /0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 13);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

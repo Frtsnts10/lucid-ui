@@ -30,7 +30,7 @@ export function Calendar({ range, size, value, onChange, birthDate, min = birthD
             grid.current?.querySelector('[tabindex="0"]')?.focus();
         moved.current = false;
     }, [focus]);
-    return (_jsxs("div", { className: cx("lu-calendar", zoom(size)), children: [_jsxs("header", { children: [birthDate ? (_jsxs("strong", { children: [_jsx(Select, { label: monthLabel, value: String(m), onChange: (e) => go(y, +e.target.value), options: Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: day(2023, i, 1).toLocaleDateString(locale, { month: "short" }) })) }), _jsx(Select, { label: yearLabel, value: String(y), onChange: (e) => go(+e.target.value, m), options: Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => ({ value: String(lastYear - i), label: String(lastYear - i) })) })] })) : _jsx("strong", { "aria-live": "polite", children: focus.toLocaleDateString(locale, { month: "long", year: "numeric" }) }), _jsx("button", { type: "button", "aria-label": prevLabel, disabled: day(y, m, 0) < first, onClick: () => month(-1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", "aria-label": nextLabel, disabled: !!max && day(y, m + 1, 1) > max, onClick: () => month(1), children: _jsx(Icon, { name: "right" }) })] }), _jsxs("div", { ref: grid, onKeyDown: (e) => {
+    return (_jsxs("div", { className: cx("vl-calendar", zoom(size)), children: [_jsxs("header", { children: [birthDate ? (_jsxs("strong", { children: [_jsx(Select, { label: monthLabel, value: String(m), onChange: (e) => go(y, +e.target.value), options: Array.from({ length: 12 }, (_, i) => ({ value: String(i), label: day(2023, i, 1).toLocaleDateString(locale, { month: "short" }) })) }), _jsx(Select, { label: yearLabel, value: String(y), onChange: (e) => go(+e.target.value, m), options: Array.from({ length: lastYear - min.getFullYear() + 1 }, (_, i) => ({ value: String(lastYear - i), label: String(lastYear - i) })) })] })) : _jsx("strong", { "aria-live": "polite", children: focus.toLocaleDateString(locale, { month: "long", year: "numeric" }) }), _jsx("button", { type: "button", "aria-label": prevLabel, disabled: day(y, m, 0) < first, onClick: () => month(-1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", "aria-label": nextLabel, disabled: !!max && day(y, m + 1, 1) > max, onClick: () => month(1), children: _jsx(Icon, { name: "right" }) })] }), _jsxs("div", { ref: grid, onKeyDown: (e) => {
                     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
                     if (!step)
                         return;
@@ -50,7 +50,7 @@ export function DatePicker({ label, placeholder = "-", value, onChange, size, ..
     const close = useCallback(() => setOpen(false), []);
     const ref = useDismiss(open, close);
     const pop = usePresence(open);
-    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [selected ? selected.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" }) : placeholder, _jsx(Icon, { name: "calendar" })] })] }), pop.shown && (_jsx("div", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, children: _jsx(Calendar, { ...calendar, value: selected, onChange: (d) => { setInner(d); onChange?.(d); close(); ref.current?.querySelector("button")?.focus(); } }) }))] }));
+    return (_jsxs("div", { className: cx("vl-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "vl-glass vl-field vl-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [selected ? selected.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" }) : placeholder, _jsx(Icon, { name: "calendar" })] })] }), pop.shown && (_jsx("div", { className: cx("vl-glass vl-pop", pop.leaving), onAnimationEnd: pop.done, children: _jsx(Calendar, { ...calendar, value: selected, onChange: (d) => { setInner(d); onChange?.(d); close(); ref.current?.querySelector("button")?.focus(); } }) }))] }));
 }
 export function DateRangePicker({ label, placeholder = "-", value, onChange, size, ...calendar }) {
     const [inner, setInner] = useState({ from: null, to: null });
@@ -71,13 +71,13 @@ export function DateRangePicker({ label, placeholder = "-", value, onChange, siz
             ref.current?.querySelector("button")?.focus();
         }
     };
-    return (_jsxs("div", { className: cx("lu-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "lu-glass lu-field lu-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [range.from ? `${show(range.from)} – ${range.to ? show(range.to) : "…"}` : placeholder, _jsx(Icon, { name: "calendar" })] })] }), pop.shown && (_jsx("div", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, children: _jsx(Calendar, { ...calendar, value: range.from, range: range, onChange: pick }) }))] }));
+    return (_jsxs("div", { className: cx("vl-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "vl-glass vl-field vl-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [range.from ? `${show(range.from)} – ${range.to ? show(range.to) : "…"}` : placeholder, _jsx(Icon, { name: "calendar" })] })] }), pop.shown && (_jsx("div", { className: cx("vl-glass vl-pop", pop.leaving), onAnimationEnd: pop.done, children: _jsx(Calendar, { ...calendar, value: range.from, range: range, onChange: pick }) }))] }));
 }
 export function StatCard({ label, value, change, hint, icon, size }) {
-    return (_jsxs(Card, { className: cx("lu-stat", zoom(size)), children: [_jsxs("span", { children: [label, icon && _jsx(Icon, { name: icon })] }), _jsx("strong", { children: value }), (change !== undefined || hint) && (_jsxs("small", { children: [change !== undefined && (_jsxs("b", { className: change < 0 ? "lu-tone-danger" : "lu-tone-success", children: [_jsx(Icon, { name: change < 0 ? "arrowDown" : "arrowUp", size: 14 }), change > 0 && "+", change, "%"] })), hint] }))] }));
+    return (_jsxs(Card, { className: cx("vl-stat", zoom(size)), children: [_jsxs("span", { children: [label, icon && _jsx(Icon, { name: icon })] }), _jsx("strong", { children: value }), (change !== undefined || hint) && (_jsxs("small", { children: [change !== undefined && (_jsxs("b", { className: change < 0 ? "vl-tone-danger" : "vl-tone-success", children: [_jsx(Icon, { name: change < 0 ? "arrowDown" : "arrowUp", size: 14 }), change > 0 && "+", change, "%"] })), hint] }))] }));
 }
 export function List({ items, label, size }) {
-    return (_jsx("ul", { className: cx("lu-glass lu-list", zoom(size)), "aria-label": label, children: items.map((item, i) => {
+    return (_jsx("ul", { className: cx("vl-glass vl-list", zoom(size)), "aria-label": label, children: items.map((item, i) => {
             const body = (_jsxs(_Fragment, { children: [item.leading, _jsxs("span", { children: [_jsx("strong", { children: item.title }), item.description && _jsx("small", { children: item.description })] }), item.trailing] }));
             return (_jsx("li", { children: item.href ? _jsx("a", { href: item.href, onClick: item.onClick, children: body })
                     : item.onClick ? _jsx("button", { type: "button", onClick: item.onClick, children: body }) : _jsx("div", { children: body }) }, item.key ?? i));
@@ -121,7 +121,7 @@ export function Table({ columns, rows, rowKey, caption, emptyText = "No data", s
         if (!tbody)
             return;
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const box = tbody.closest(".lu-table");
+        const box = tbody.closest(".vl-table");
         const was = before.current, height = box.offsetHeight;
         const turn = Math.sign(at - was.page);
         before.current = { page: at, height };
@@ -138,22 +138,22 @@ export function Table({ columns, rows, rowKey, caption, emptyText = "No data", s
         if (!still && was.height && was.height !== height)
             box.animate([{ height: `${was.height}px`, overflowY: "hidden" }, { height: `${height}px`, overflowY: "hidden" }], { duration: 300, easing: "ease-out" });
     });
-    const table = (_jsx("div", { className: cx("lu-glass lu-table", `lu-${variant}`, zoom(size)), children: _jsxs("table", { "aria-label": caption, children: [_jsx("thead", { children: _jsxs("tr", { children: [selectable && (_jsx("th", { scope: "col", children: _jsx(Checkbox, { label: _jsx("span", { className: "lu-sr", children: selectAllLabel }), checked: all, onChange: () => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])]) }) })), columns.map((c) => {
+    const table = (_jsx("div", { className: cx("vl-glass vl-table", `vl-${variant}`, zoom(size)), children: _jsxs("table", { "aria-label": caption, children: [_jsx("thead", { children: _jsxs("tr", { children: [selectable && (_jsx("th", { scope: "col", children: _jsx(Checkbox, { label: _jsx("span", { className: "vl-sr", children: selectAllLabel }), checked: all, onChange: () => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])]) }) })), columns.map((c) => {
                                 const on = sort?.key === c.key ? sort.dir : 0;
                                 return (_jsx("th", { scope: "col", "aria-sort": on ? (on === 1 ? "ascending" : "descending") : undefined, children: c.sortable ? (_jsxs("button", { type: "button", onClick: () => setSort({ key: c.key, dir: on === 1 ? -1 : 1 }), children: [c.label, _jsx(Icon, { name: on ? (on === 1 ? "up" : "down") : "sort", size: 14 })] })) : c.label }, c.key));
                             })] }) }), _jsxs("tbody", { ref: body, children: [shown.map((row) => {
                             const key = rowKey(row);
-                            return (_jsxs("tr", { className: cx(picked.includes(key) && "lu-picked"), children: [selectable && (_jsx("td", { children: _jsx(Checkbox, { label: _jsxs("span", { className: "lu-sr", children: [selectLabel, " ", key] }), checked: picked.includes(key), onChange: () => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]) }) })), columns.map((c) => _jsx("td", { children: c.render ? c.render(row) : String(row[c.key] ?? "-") }, c.key))] }, key));
+                            return (_jsxs("tr", { className: cx(picked.includes(key) && "vl-picked"), children: [selectable && (_jsx("td", { children: _jsx(Checkbox, { label: _jsxs("span", { className: "vl-sr", children: [selectLabel, " ", key] }), checked: picked.includes(key), onChange: () => pick(picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]) }) })), columns.map((c) => _jsx("td", { children: c.render ? c.render(row) : String(row[c.key] ?? "-") }, c.key))] }, key));
                         }), !found.length && _jsx("tr", { children: _jsx("td", { colSpan: columns.length + (selectable ? 1 : 0), children: emptyText }) })] })] }) }));
     if (!searchable && !pageSize)
         return table;
-    return (_jsxs("div", { className: "lu-datatable", children: [searchable && _jsx(Search, { label: searchLabel, value: query, onChange: (e) => { setQuery(e.target.value); setPage(1); } }), table, pages > 1 && _jsx(Pagination, { page: at, count: pages, onChange: setPage })] }));
+    return (_jsxs("div", { className: "vl-datatable", children: [searchable && _jsx(Search, { label: searchLabel, value: query, onChange: (e) => { setQuery(e.target.value); setPage(1); } }), table, pages > 1 && _jsx(Pagination, { page: at, count: pages, onChange: setPage })] }));
 }
 export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide" }) {
     const track = useRef(null);
     const [index, setIndex] = useState(0);
     const go = (i) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    return (_jsxs("section", { className: cx("lu-carousel", zoom(size)), "aria-roledescription": "carousel", "aria-label": label, children: [_jsx("div", { ref: track, tabIndex: 0, onScroll: (e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth)), children: slides.map((s, i) => _jsx("div", { role: "group", "aria-label": `${i + 1} / ${slides.length}`, children: s }, i)) }), _jsx("button", { type: "button", className: "lu-glass lu-prev", "aria-label": prevLabel, disabled: index <= 0, onClick: () => go(index - 1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", className: "lu-glass lu-next", "aria-label": nextLabel, disabled: index >= slides.length - 1, onClick: () => go(index + 1), children: _jsx(Icon, { name: "right" }) }), _jsx("span", { "aria-hidden": true, children: slides.map((_, i) => _jsx("i", { className: cx(i === index && "lu-on") }, i)) })] }));
+    return (_jsxs("section", { className: cx("vl-carousel", zoom(size)), "aria-roledescription": "carousel", "aria-label": label, children: [_jsx("div", { ref: track, tabIndex: 0, onScroll: (e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth)), children: slides.map((s, i) => _jsx("div", { role: "group", "aria-label": `${i + 1} / ${slides.length}`, children: s }, i)) }), _jsx("button", { type: "button", className: "vl-glass vl-prev", "aria-label": prevLabel, disabled: index <= 0, onClick: () => go(index - 1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", className: "vl-glass vl-next", "aria-label": nextLabel, disabled: index >= slides.length - 1, onClick: () => go(index + 1), children: _jsx(Icon, { name: "right" }) }), _jsx("span", { "aria-hidden": true, children: slides.map((_, i) => _jsx("i", { className: cx(i === index && "vl-on") }, i)) })] }));
 }
 export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onDone, size, variant = "boxes" }) {
     const [left, setLeft] = useState(null); // null on the server, avoids hydration mismatch
@@ -177,5 +177,5 @@ export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onD
     }, [end]);
     const s = left ?? 0;
     const parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
-    return (_jsx("span", { className: cx("lu-countdown", zoom(size)), role: "timer", children: parts.map((n, i) => _jsxs("span", { children: [_jsx("b", { className: variant === "boxes" ? "lu-glass" : undefined, children: String(n).padStart(2, "0") }), _jsx("small", { children: labels[i] })] }, i)) }));
+    return (_jsx("span", { className: cx("vl-countdown", zoom(size)), role: "timer", children: parts.map((n, i) => _jsxs("span", { children: [_jsx("b", { className: variant === "boxes" ? "vl-glass" : undefined, children: String(n).padStart(2, "0") }), _jsx("small", { children: labels[i] })] }, i)) }));
 }

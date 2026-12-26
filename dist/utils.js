@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 /** Class that scales a whole component; "md" is the default look. */
-export const zoom = (size) => size && size !== "md" && `lu-z-${size}`;
+export const zoom = (size) => size && size !== "md" && `vl-z-${size}`;
 export const cx = (...c) => c.filter(Boolean).join(" ");
 const paths = {
     x: "M6 6l12 12M18 6L6 18", check: "M5 12l5 5 9-10", plus: "M12 5v14M5 12h14", minus: "M5 12h14",
@@ -126,5 +126,5 @@ const backs = {
 export const iconNames = Object.keys(paths);
 /** Decorative by default. Give a `label` when the icon carries meaning on its own. */
 export function Icon({ name, size = 18, strokeWidth = 2, label, variant = "outline" }) {
-    return (_jsxs("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", overflow: "visible", role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, focusable: "false", children: [variant === "duotone" && _jsx("path", { className: "lu-duo", d: backs[name] ?? disc, transform: "translate(1.5 1.5)" }), _jsx("path", { d: paths[name] })] }));
+    return (_jsxs("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", overflow: "visible", role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, focusable: "false", children: [variant === "duotone" && _jsx("path", { className: "vl-duo", d: backs[name] ?? disc, transform: "translate(1.5 1.5)" }), _jsx("path", { d: paths[name] })] }));
 }
