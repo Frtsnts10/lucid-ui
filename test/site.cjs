@@ -223,6 +223,8 @@ const { chromium } = require("playwright");
   await table.getByRole("searchbox").fill("");
   assert.equal(await table.locator("tbody tr").count(), 4);
   await table.getByRole("button", { name: "2", exact: true }).click();
+  const moving = await table.locator(".lu-table").evaluate((box) => box.getAnimations({ subtree: true }).map((a) => a.effect.target.tagName));
+  assert.ok(moving.includes("TR") && moving.includes("DIV"), `rows slide and height eases on page change: ${moving}`);
   assert.equal(await table.locator("tbody tr").count(), 2);
   await table.locator("thead .lu-check").click();
   assert.equal(await table.locator("tbody input:checked").count(), 2, "select all covers every page");
@@ -261,8 +263,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 8);
+  assert.match(await page.locator("main").innerText(), /0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 9);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

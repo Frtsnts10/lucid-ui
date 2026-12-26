@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2 - 2026-12-26
+
+### Diperbarui
+
+- Table: pindah halaman dan perubahan jumlah baris kini beranimasi halus
+
 ## 0.7.1 - 2026-12-26
 
 ### Diperbarui
