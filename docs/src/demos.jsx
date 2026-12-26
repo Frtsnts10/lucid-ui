@@ -535,10 +535,10 @@ export function ColorPickerDemo() {
 export function PhoneInputDemo() {
   const [phone, setPhone] = useState("");
   return (
-    <Card>
+    <>
       <PhoneInput label="WhatsApp" onChange={setPhone} />
-      <small>{phone || "-"}</small>
-    </Card>
+      {phone && <small>{phone}</small>}
+    </>
   );
 }
 

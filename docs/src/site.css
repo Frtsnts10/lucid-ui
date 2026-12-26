@@ -10,7 +10,7 @@ a.vl-button { text-decoration: none; }
 .bg i:nth-child(3) { background: #cfd6ff; top: 70%; left: 10%; }
 html[data-theme="dark"] .bg i { opacity: .18; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .bg i { opacity: .18; } }
-.top { position: sticky; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 8px 18px; border-radius: 28px; }
+.top { position: sticky; top: 8px; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 8px 18px; border-radius: 28px; background: color-mix(in srgb, var(--velune-bg) 96%, transparent); }
 .brand { display: flex; align-items: center; gap: 8px; margin-right: auto; font-weight: 700; text-decoration: none; }
 .top nav { display: flex; gap: 14px; margin-right: 12px; font-size: 14px; }
 .top nav a { display: flex; align-items: center; min-height: 36px; text-decoration: none; }
@@ -50,6 +50,11 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .grid > .vl-card { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 110px; }
 .size-pick { display: grid; gap: 6px; justify-items: start; margin-top: 12px; }
 .size-pick .vl-tabs { width: min(100%, 320px); }
+/* search and size picker side by side; they stack on narrow screens */
+.find-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; margin-bottom: 6px; }
+.find-row > .vl-search { flex: 1 1 260px; }
+.find-row > .vl-tabs { flex: 0 1 300px; }
+@media (max-width: 600px) { .find-row > * { flex-basis: 100% !important; } }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
 .icon-grid button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 84px; padding: 8px; border-radius: 18px; cursor: pointer; font: inherit; overflow-wrap: anywhere; transition: transform .2s; }
 .icon-grid button:hover { transform: translateY(-2px); }
