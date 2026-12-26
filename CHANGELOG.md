@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 - 2026-12-26
+
+### Ditambah
+
+- Paket icon Lucid UI (arah, aksi, status, orang, objek, media)
+- Icon: prop strokeWidth dan label, daftar iconNames
+- Website: halaman Icon dengan pencarian dan salin kode
+
 ## 0.5.0 - 2026-12-26
 
 ### Ditambah

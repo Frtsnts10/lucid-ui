@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Paket icon Lucid UI (arah, aksi, status, orang, objek, media)", "Lucid UI icon pack (arrows, actions, status, people, objects, media)"],
+      ["Icon: prop strokeWidth dan label, daftar iconNames", "Icon: strokeWidth and label props, iconNames list"],
+      ["Website: halaman Icon dengan pencarian dan salin kode", "Website: Icons page with search and copy"]
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-26",
     "added": [
