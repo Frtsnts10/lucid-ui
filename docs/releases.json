@@ -1,0 +1,17 @@
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Tombol: glass, primary, danger, ghost, ikon, 3 ukuran, loading", "Buttons: glass, primary, danger, ghost, icon, 3 sizes, loading"],
+      ["Form: Input, Textarea, Search, Select, Combobox, Checkbox, Radio, Toggle, Slider, Stepper, OTP, Upload", "Forms: input, textarea, search, select, combobox, checkbox, radio, toggle, slider, stepper, OTP, upload"],
+      ["Overlay: Modal, Confirm dialog, Sheet/Drawer, Menu, Tooltip", "Overlays: modal, confirm dialog, sheet/drawer, menu, tooltip"],
+      ["Feedback: Toast, Alert, Spinner, Skeleton, Empty state, Progress", "Feedback: toast, alert, spinner, skeleton, empty state, progress"],
+      ["Navigasi: Navbar, Bottom bar, Sidebar, Tabs, Breadcrumb, Pagination, Steps, Accordion", "Navigation: navbar, bottom bar, sidebar, tabs, breadcrumb, pagination, steps, accordion"],
+      ["Data: Calendar, Date picker, Table dengan sorting", "Data: calendar, date picker, sortable table"],
+      ["Tampilan: Card, Avatar, Badge, Chip, Carousel, Countdown", "Display: card, avatar, badge, chip, carousel, countdown"],
+      ["Light/dark mengikuti perangkat, warna aksen, blur bisa dimatikan", "Light/dark follows the device, accent color, blur can be turned off"],
+      ["Website: contoh komponen, pencarian, tema, ID/EN", "Website: component demos, search, theme, ID/EN"]
+    ]
+  }
+]

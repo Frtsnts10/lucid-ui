@@ -5,7 +5,7 @@ Komponen UI bergaya glass untuk Next.js: light/dark, tanpa library tambahan sela
 [Changelog](CHANGELOG.md)
 
 - Glass blur, light/dark otomatis, warna aksen bisa diganti
-- 9 komponen, cukup React 18 ke atas
+- 40+ komponen, cukup React 18 ke atas
 
 ## Kebutuhan
 
@@ -62,17 +62,19 @@ export default function Page() {
 
 ## Komponen
 
-| Komponen | Props utama |
+| Kelompok | Komponen |
 |---|---|
-| `Button` | `variant="glass" \| "primary"`, `loading` |
-| `Card` | props `div` |
-| `Input` | `label`, `error` |
-| `Toggle` | `label`, `checked`, `onChange` |
-| `Tabs` | `label`, `items`, `value`, `onChange` |
-| `Modal` | `open`, `onClose`, `title` |
-| `Menu` | `label`, `items[{ label, onSelect, danger }]` |
-| `Chip` | `onRemove`, `removeLabel` |
-| `Progress` | `label`, `value` (0–100) |
+| Tombol | `Button` (`variant`: glass, primary, danger, ghost; `size`: sm, md, lg; `loading`), `IconButton` (`label` wajib) |
+| Form | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload` |
+| Overlay | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip` |
+| Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress` |
+| Navigasi | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
+| Data | `Calendar`, `DatePicker`, `Table` |
+| Tampilan | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
+
+Contoh dan kode tiap komponen ada di halaman Komponen website (`docs/index.html`). Props lengkap muncul di editor lewat tipe TypeScript.
+
+Teks bawaan seperti tombol bulan sebelumnya berbahasa Inggris dan bisa diganti lewat props. Tanggal memakai `locale="id-ID"`.
 
 ## Tema per project
 
@@ -87,7 +89,9 @@ Di `globals.css`, di-import setelah `lucid-ui/styles.css`:
 
 ## Develop
 
+Website ada di `docs/`: ubah `docs/src/`, lalu `npm run site`. Changelog diisi per rilis fitur di `docs/releases.json` (bukan per push).
+
 `npm install`, ubah `src/`, lalu `npm run build`. Folder `dist/` ikut di-commit supaya ZIP langsung bisa dipakai.
-Website ada di `docs/`: ubah `docs/build.cjs`, lalu `npm run site`. Catat tiap perubahan di `CHANGELOG.md` dan naikkan `version` di `package.json`.
+
 
 `npm test` memasang package ke app Next.js kosong dan mengetesnya di browser (perlu Playwright).

@@ -1,0 +1,344 @@
+import { useState } from "react";
+import {
+  Accordion, Alert, Avatar, AvatarGroup, Badge, BottomBar, Breadcrumb, Button, Calendar, Card, Carousel, Checkbox, Chip,
+  CircularProgress, Combobox, ConfirmDialog, Countdown, DatePicker, EmptyState, Icon, IconButton, Input, Menu, Modal, Navbar,
+  OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar, Skeleton, Slider, Spinner, Stepper, Steps,
+  Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
+} from "lucid-ui";
+
+// @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
+export function ButtonDemo() {
+  return (
+    <div className="demo-row">
+      <Button>Glass</Button>
+      <Button variant="primary">Primary</Button>
+      <Button variant="danger">Delete</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button size="sm">Small</Button>
+      <Button size="lg">Large</Button>
+      <Button loading>Saving</Button>
+    </div>
+  );
+}
+
+// @demo IconButton | Tombol|Buttons | Tombol ikon; label wajib untuk pembaca layar.|Icon button; the label is required for screen readers.
+export function IconButtonDemo() {
+  return (
+    <div className="demo-row">
+      <IconButton label="Add"><Icon name="plus" /></IconButton>
+      <IconButton label="Search" variant="primary"><Icon name="search" /></IconButton>
+      <IconButton label="Close" variant="ghost"><Icon name="x" /></IconButton>
+    </div>
+  );
+}
+
+// @demo Input | Form|Forms | Input teks dengan label dan pesan error.|Text input with label and error message.
+export function InputDemo() {
+  return (
+    <>
+      <Input label="Email" type="email" placeholder="hi@lucid.app" />
+      <Input label="Password" type="password" size="sm" error="Min. 8 characters" />
+    </>
+  );
+}
+
+// @demo Textarea | Form|Forms | Teks panjang.|Multi-line text.
+export function TextareaDemo() {
+  return <Textarea label="Notes" />;
+}
+
+// @demo Search | Form|Forms | Kolom pencarian.|Search field.
+export function SearchDemo() {
+  return <Search label="Search files" />;
+}
+
+// @demo Select | Form|Forms | Pilihan memakai select bawaan perangkat.|Uses the device's own select.
+export function SelectDemo() {
+  return <Select label="City" placeholder="Choose" options={[{ value: "mdn", label: "Medan" }, { value: "jkt", label: "Jakarta" }]} />;
+}
+
+// @demo Combobox | Form|Forms | Pilihan yang bisa dicari.|Searchable select.
+export function ComboboxDemo() {
+  return (
+    <Card>
+      <Combobox label="Fruit" options={["Apple", "Banana", "Mango", "Orange"].map((f) => ({ value: f, label: f }))} />
+    </Card>
+  );
+}
+
+// @demo Checkbox | Form|Forms | Kotak centang.|Checkbox.
+export function CheckboxDemo() {
+  return <Checkbox label="Remember me" defaultChecked />;
+}
+
+// @demo RadioGroup | Form|Forms | Pilih satu.|Pick one.
+export function RadioGroupDemo() {
+  return <RadioGroup label="Plan" defaultValue="free" options={[{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }]} />;
+}
+
+// @demo Toggle | Form|Forms | Saklar nyala/mati.|On/off switch.
+export function ToggleDemo() {
+  return <Toggle label="Wi-Fi" defaultChecked />;
+}
+
+// @demo Slider | Form|Forms | Geser untuk memilih nilai.|Drag to pick a value.
+export function SliderDemo() {
+  return <Slider label="Glass tint" defaultValue={52} format={(v) => `${v}%`} />;
+}
+
+// @demo Stepper | Form|Forms | Tambah dan kurang angka.|Increase or decrease a number.
+export function StepperDemo() {
+  return <Stepper label="Quantity" defaultValue={2} min={0} max={5} />;
+}
+
+// @demo OtpInput | Form|Forms | Kode verifikasi; bisa ditempel.|Verification code; paste works.
+export function OtpDemo() {
+  return <OtpInput label="Verification code" />;
+}
+
+// @demo Upload | Form|Forms | Klik atau seret file. Validasi ulang di server.|Click or drop files. Validate again on the server.
+export function UploadDemo() {
+  const [name, setName] = useState("PNG, max 10 MB");
+  return (
+    <Upload label="Drop files to upload" hint={name} accept="image/png" maxSize={10 * 1024 * 1024}
+      onFiles={(f) => setName(f[0].name)} onReject={() => setName("File rejected")} />
+  );
+}
+
+// @demo Modal | Overlay|Overlays | Dialog di tengah layar.|Centered dialog.
+export function ModalDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open modal</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Publish?">
+        <Button variant="primary" onClick={() => setOpen(false)}>Done</Button>
+      </Modal>
+    </>
+  );
+}
+
+// @demo ConfirmDialog | Overlay|Overlays | Konfirmasi sebelum aksi berisiko.|Confirm before a risky action.
+export function ConfirmDialogDemo() {
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState("");
+  return (
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>Delete file</Button>
+      <ConfirmDialog danger open={open} onClose={() => setOpen(false)} onConfirm={() => setResult("Deleted")}
+        title="Delete file?" description="This cannot be undone." confirmLabel="Delete" />
+      <span>{result}</span>
+    </>
+  );
+}
+
+// @demo Sheet | Overlay|Overlays | Panel dari bawah atau samping.|Panel from the bottom or side.
+export function SheetDemo() {
+  const [side, setSide] = useState(null);
+  return (
+    <div className="demo-row">
+      <Button onClick={() => setSide("bottom")}>Bottom sheet</Button>
+      <Button onClick={() => setSide("right")}>Drawer</Button>
+      <Sheet side={side ?? "bottom"} open={!!side} onClose={() => setSide(null)} title="Filters">
+        <Toggle label="Only mine" />
+        <Button onClick={() => setSide(null)}>Apply</Button>
+      </Sheet>
+    </div>
+  );
+}
+
+// @demo Menu | Overlay|Overlays | Menu aksi.|Action menu.
+export function MenuDemo() {
+  const [picked, setPicked] = useState("");
+  return (
+    <Card>
+      <Menu label="Actions" items={[
+        { label: "Rename", onSelect: () => setPicked("Rename") },
+        { label: "Delete", danger: true, onSelect: () => setPicked("Delete") },
+      ]} />
+      <span> {picked}</span>
+    </Card>
+  );
+}
+
+// @demo Tooltip | Overlay|Overlays | Keterangan saat hover atau fokus.|Hint on hover or focus.
+export function TooltipDemo() {
+  return (
+    <div className="demo-row" style={{ paddingTop: 32 }}>
+      <Tooltip text="Copy link"><Button>Hover me</Button></Tooltip>
+    </div>
+  );
+}
+
+// @demo Toast | Feedback|Feedback | Notifikasi singkat. Bungkus app dengan ToastProvider.|Short notice. Wrap your app in ToastProvider.
+export function ToastDemo() {
+  const toast = useToast();
+  return <Button onClick={() => toast({ title: "Saved", tone: "success" })}>Show toast</Button>;
+}
+
+// @demo Alert | Feedback|Feedback | Pesan di dalam halaman.|Inline message.
+export function AlertDemo() {
+  return (
+    <>
+      <Alert tone="success" title="Payment received">Invoice #12 is paid.</Alert>
+      <Alert tone="danger" title="Upload failed" />
+    </>
+  );
+}
+
+// @demo Spinner | Feedback|Feedback | Tanda sedang memuat.|Loading indicator.
+export function SpinnerDemo() {
+  return <Spinner label="Loading" />;
+}
+
+// @demo Skeleton | Feedback|Feedback | Bayangan konten saat memuat.|Placeholder while loading.
+export function SkeletonDemo() {
+  return (
+    <div className="demo-row">
+      <Skeleton circle height={44} />
+      <div style={{ flex: 1, display: "grid", gap: 8 }}>
+        <Skeleton />
+        <Skeleton width="60%" />
+      </div>
+    </div>
+  );
+}
+
+// @demo EmptyState | Feedback|Feedback | Saat belum ada data.|When there is no data yet.
+export function EmptyStateDemo() {
+  return <EmptyState title="No projects" description="Create your first one." action={<Button variant="primary">New project</Button>} />;
+}
+
+// @demo Progress | Feedback|Feedback | Progres garis dan lingkaran.|Bar and circular progress.
+export function ProgressDemo() {
+  return (
+    <>
+      <Progress label="Uploading" value={25} />
+      <CircularProgress label="Cloud space" value={84} />
+    </>
+  );
+}
+
+// @demo Navbar | Navigasi|Navigation | Bilah atas.|Top bar.
+export function NavbarDemo() {
+  return <Navbar brand="Lumen"><Button variant="ghost" size="sm">Docs</Button><Button size="sm">Sign in</Button></Navbar>;
+}
+
+// @demo BottomBar | Navigasi|Navigation | Navigasi bawah untuk HP.|Bottom navigation for phones.
+export function BottomBarDemo() {
+  const [page, setPage] = useState("home");
+  return (
+    <BottomBar label="Main" value={page} onChange={setPage}
+      items={[{ value: "home", label: "Home" }, { value: "saved", label: "Saved" }, { value: "alerts", label: "Alerts" }]} />
+  );
+}
+
+// @demo Sidebar | Navigasi|Navigation | Navigasi samping.|Side navigation.
+export function SidebarDemo() {
+  const [page, setPage] = useState("inbox");
+  return (
+    <Sidebar label="Workspace" value={page} onChange={setPage}
+      items={[{ value: "inbox", label: "Inbox" }, { value: "projects", label: "Projects" }, { value: "settings", label: "Settings" }]} />
+  );
+}
+
+// @demo Tabs | Navigasi|Navigation | Pindah tampilan.|Switch views.
+export function TabsDemo() {
+  return <Tabs label="View" items={["List", "Board", "Timeline"].map((v) => ({ value: v, label: v }))} />;
+}
+
+// @demo Breadcrumb | Navigasi|Navigation | Jejak halaman.|Page trail.
+export function BreadcrumbDemo() {
+  return <Breadcrumb items={[{ label: "Home", href: "#/" }, { label: "Components", href: "#/components" }, { label: "Breadcrumb" }]} />;
+}
+
+// @demo Pagination | Navigasi|Navigation | Nomor halaman.|Page numbers.
+export function PaginationDemo() {
+  const [page, setPage] = useState(1);
+  return <Pagination page={page} count={12} onChange={setPage} />;
+}
+
+// @demo Steps | Navigasi|Navigation | Langkah proses.|Process steps.
+export function StepsDemo() {
+  return <Steps current={1} steps={["Account", "Profile", "Review"]} />;
+}
+
+// @demo Accordion | Navigasi|Navigation | Buka satu per satu.|One section open at a time.
+export function AccordionDemo() {
+  return (
+    <Accordion items={[
+      { title: "Can I theme the glass?", content: "Yes, with CSS variables." },
+      { title: "Does it reduce motion?", content: "Yes, when the device asks." },
+    ]} />
+  );
+}
+
+// @demo Calendar | Data|Data | Pilih tanggal; panah keyboard didukung.|Pick a date; arrow keys work.
+export function CalendarDemo() {
+  return <Card><Calendar /></Card>;
+}
+
+// @demo DatePicker | Data|Data | Input tanggal dengan kalender.|Date field with a calendar.
+export function DatePickerDemo() {
+  return <Card><DatePicker label="Due date" /></Card>;
+}
+
+// @demo Table | Data|Data | Klik judul kolom untuk mengurutkan.|Click a column header to sort.
+export function TableDemo() {
+  return (
+    <Table caption="Members" rowKey={(r) => r.name}
+      columns={[
+        { key: "name", label: "Name", sortable: true },
+        { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "Active" ? "success" : "neutral"}>{r.status}</Badge> },
+        { key: "files", label: "Files", sortable: true },
+      ]}
+      rows={[
+        { name: "Nadia", status: "Active", files: 9 },
+        { name: "Arlo", status: "Invited", files: 120 },
+        { name: "Imani", status: "Active", files: 30 },
+      ]} />
+  );
+}
+
+// @demo Card | Tampilan|Display | Wadah glass.|Glass container.
+export function CardDemo() {
+  return <Card><strong>Cloud space</strong><br />168 of 200 GB</Card>;
+}
+
+// @demo Avatar | Tampilan|Display | Foto atau inisial.|Photo or initials.
+export function AvatarDemo() {
+  return (
+    <div className="demo-row">
+      <Avatar name="Imani Moreau" size="lg" />
+      <AvatarGroup max={3} people={["Arlo Okafor", "Nadia Rahman", "Imani Moreau", "Budi", "Sari"].map((name) => ({ name }))} />
+    </div>
+  );
+}
+
+// @demo Badge | Tampilan|Display | Label status.|Status label.
+export function BadgeDemo() {
+  return <div className="demo-row"><Badge>Invited</Badge><Badge tone="success">Active</Badge><Badge tone="warning">Pending</Badge><Badge tone="danger">Blocked</Badge></div>;
+}
+
+// @demo Chip | Tampilan|Display | Label yang bisa dihapus.|Removable label.
+export function ChipDemo() {
+  const [tags, setTags] = useState(["Swift", "Glass"]);
+  return (
+    <div className="demo-row">
+      {tags.map((t) => <Chip key={t} removeLabel={`Remove ${t}`} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Chip>)}
+      <Button size="sm" onClick={() => setTags(["Swift", "Glass"])}>Reset</Button>
+    </div>
+  );
+}
+
+// @demo Carousel | Tampilan|Display | Geser atau pakai tombol.|Swipe or use the buttons.
+export function CarouselDemo() {
+  const slide = (from, to) => <div style={{ height: 150, background: `linear-gradient(135deg, ${from}, ${to})` }} />;
+  return <Carousel label="Photos" slides={[slide("#7cc8ff", "#ffcf8a"), slide("#bba7ff", "#ffc2e2"), slide("#3fd0bd", "#c9c2ff")]} />;
+}
+
+// @demo Countdown | Tampilan|Display | Hitung mundur.|Countdown.
+export function CountdownDemo() {
+  const [until] = useState(() => new Date(Date.now() + 2 * 3600e3 + 14 * 60e3 + 25e3));
+  return <Countdown until={until} />;
+}

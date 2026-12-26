@@ -8,6 +8,7 @@ trap '[ -n "$server" ] && kill "$server" 2>/dev/null; rm -rf "$app"' EXIT
 mkdir -p "$app/app" "$app/vendor/lucid-ui"
 cp -r "$root/package.json" "$root/dist" "$root/styles.css" "$app/vendor/lucid-ui/"
 cp "$root/test/page.jsx" "$app/app/page.jsx"
+cp "$root/docs/src/demos.jsx" "$app/app/demos.jsx"
 cat > "$app/app/layout.jsx" <<'JS'
 import "lucid-ui/styles.css";
 export default function L({ children }) { return <html lang="en"><body>{children}</body></html>; }

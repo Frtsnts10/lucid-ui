@@ -2,11 +2,14 @@
 
 ## 0.1.0 - 2026-12-26
 
-Rilis pertama.
+### Ditambah
 
-- Komponen: Button, Card, Input, Toggle, Tabs, Modal, Menu, Chip, Progress.
-- Glass blur di komponen, bisa dimatikan per project.
-- Light dan dark mengikuti setting perangkat.
-- Warna aksen diganti lewat variabel CSS.
-- Animasi dikurangi kalau perangkat memintanya.
-- Pasang lewat command atau ZIP.
+- Tombol: glass, primary, danger, ghost, ikon, 3 ukuran, loading
+- Form: Input, Textarea, Search, Select, Combobox, Checkbox, Radio, Toggle, Slider, Stepper, OTP, Upload
+- Overlay: Modal, Confirm dialog, Sheet/Drawer, Menu, Tooltip
+- Feedback: Toast, Alert, Spinner, Skeleton, Empty state, Progress
+- Navigasi: Navbar, Bottom bar, Sidebar, Tabs, Breadcrumb, Pagination, Steps, Accordion
+- Data: Calendar, Date picker, Table dengan sorting
+- Tampilan: Card, Avatar, Badge, Chip, Carousel, Countdown
+- Light/dark mengikuti perangkat, warna aksen, blur bisa dimatikan
+- Website: contoh komponen, pencarian, tema, ID/EN

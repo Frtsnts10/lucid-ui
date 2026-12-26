@@ -1,0 +1,185 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Badge, Button, Card, EmptyState, Search, ToastProvider, Toggle } from "lucid-ui";
+import * as demos from "./demos.jsx";
+import releases from "../releases.json";
+
+const REPO = "https://github.com/Frtsnts10/lucid-ui";
+const INSTALL = "npm install github:Frtsnts10/lucid-ui";
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+};
+
+function Copy({ text, t }) {
+  const [state, setState] = useState("");
+  const copy = () => navigator.clipboard.writeText(text)
+    .then(() => setState("✓"), () => setState(t("Gagal", "Failed")))
+    .finally(() => setTimeout(() => setState(""), 1500));
+  return <Button size="sm" onClick={copy}>{state || t("Salin", "Copy")}</Button>;
+}
+
+const Code = ({ text, t }) => <div className="code"><Copy text={text} t={t} /><pre tabIndex={0}>{text}</pre></div>;
+
+function Home({ t }) {
+  return (
+    <>
+      <section className="hero">
+        <Badge>v{releases[0].version} · Next.js</Badge>
+        <h1>{t("Jernih di mata,", "Clear to the eye,")}<br />{t("ringan di kode.", "light in code.")}</h1>
+        <p>{t("Komponen glass untuk app kamu sendiri. Satu package, light dan dark, tanpa library UI tambahan.",
+          "Glass components for your own apps. One package, light and dark, no extra UI libraries.")}</p>
+        <div className="demo-row center">
+          <a className="lu-glass lu-button lu-primary lu-md" href="#/components">{t("Lihat komponen", "See components")}</a>
+          <a className="lu-glass lu-button lu-md" href={REPO} target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div className="lu-glass cmd"><span>npm i github:Frtsnts10/lucid-ui</span><Copy text={INSTALL} t={t} /></div>
+      </section>
+      <h2>{t("Pasang dalam 3 langkah", "Install in 3 steps")}</h2>
+      <div className="grid">
+        {[["1 · Install", INSTALL], ["2 · Style", 'import "lucid-ui/styles.css";'],
+          [t("3 · Pakai", "3 · Use it"), 'import { Button } from "lucid-ui";\n\n<Button variant="primary">\n  Publish\n</Button>']]
+          .map(([title, text]) => <Card key={title}><small>{title}</small><Code text={text} t={t} /></Card>)}
+      </div>
+      <p className="demo-row center">
+        <a className="lu-glass lu-button lu-primary lu-md" href={REPO} target="_blank" rel="noopener">{t("Buka repo GitHub", "Open GitHub repo")} ↗</a>
+        <a className="lu-glass lu-button lu-md" href={`${REPO}/archive/refs/heads/master.zip`}>Download ZIP</a>
+      </p>
+    </>
+  );
+}
+
+function Components({ t }) {
+  const [query, setQuery] = useState("");
+  const found = __DEMOS__.filter((d) => `${d.name} ${d.group.join(" ")} ${d.desc.join(" ")}`.toLowerCase().includes(query.toLowerCase()));
+  const groups = [...new Set(found.map((d) => d.group[0]))];
+  return (
+    <>
+      <h1>{t("Komponen", "Components")}</h1>
+      <Search label={t("Cari komponen", "Search components")} value={query} onChange={(e) => setQuery(e.target.value)} />
+      {groups.map((g) => (
+        <section key={g}>
+          <h2>{t(...found.find((d) => d.group[0] === g).group)}</h2>
+          <div className="grid">
+            {found.filter((d) => d.group[0] === g).map((d) => {
+              const Demo = demos[d.fn];
+              return (
+                <Card key={d.name} id={d.name}>
+                  <h3>{d.name}</h3>
+                  <small>{t(...d.desc)}</small>
+                  <div className="stage"><Demo /></div>
+                  <details><summary>{t("Kode", "Code")}</summary><Code text={d.code} t={t} /></details>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {!found.length && <EmptyState title={t("Tidak ditemukan", "Nothing found")} />}
+    </>
+  );
+}
+
+const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+// Picks the text colour that stays most readable on both accent stops.
+const onAccent = (a, b) => ["#ffffff", "#14162a"].map((c) => [c, Math.min(contrast(c, a), contrast(c, b))]).sort((x, y) => y[1] - x[1])[0];
+
+function Theme({ t, accent, setAccent, blur, setBlur }) {
+  const [a, b] = accent ?? ["#777b88", "#777b88"];
+  const [on, ratio] = onAccent(a, b);
+  const css = accent ? `:root:root {\n  --lucid-accent: ${a};\n  --lucid-accent-2: ${b};\n  --lucid-on-accent: ${on};\n}` : t("/* warna dasar, tidak perlu CSS */", "/* default colors, no CSS needed */");
+  return (
+    <>
+      <h1>{t("Tema", "Theme")}</h1>
+      <Card>
+        <div className="demo-row">
+          {[["Peach", "#ffae93", "#ffcf8a"], ["Sky", "#7cc8ff", "#8fe3f5"], ["Lilac", "#bba7ff", "#e0b0ff"]]
+            .map(([name, x, y]) => <Button key={name} onClick={() => setAccent([x, y])}><i className="dot" style={{ background: `linear-gradient(135deg,${x},${y})` }} />{name}</Button>)}
+          <Button variant="ghost" onClick={() => setAccent(null)}>{t("Warna dasar", "Default")}</Button>
+        </div>
+        <div className="demo-row">
+          <label>{t("Aksen 1", "Accent 1")} <input type="color" value={a} onChange={(e) => setAccent([e.target.value, b])} /></label>
+          <label>{t("Aksen 2", "Accent 2")} <input type="color" value={b} onChange={(e) => setAccent([a, e.target.value])} /></label>
+        </div>
+        <Toggle label={t("Glass blur", "Glass blur")} checked={blur} onChange={(e) => setBlur(e.target.checked)} />
+        <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button></div>
+        {accent && ratio < 4.5 && <p className="warn">{t("Kontras teks kurang dari 4,5:1, pilih warna lain.", "Text contrast is below 4.5:1, pick another color.")}</p>}
+        <Code text={css} t={t} />
+      </Card>
+    </>
+  );
+}
+
+const Changelog = ({ t }) => (
+  <>
+    <h1>Changelog</h1>
+    {releases.map((r) => (
+      <Card key={r.version} className="release">
+        <h2>{r.version}</h2><small>{r.date}</small>
+        {[["added", t("Ditambah", "Added")], ["updated", t("Diperbarui", "Updated")], ["removed", t("Dihapus", "Removed")]]
+          .filter(([key]) => r[key]?.length)
+          .map(([key, title]) => (
+            <section key={key}>
+              <h3>{title}</h3>
+              <ul>{r[key].map((i) => <li key={i[1]}>{t(...i)}</li>)}</ul>
+            </section>
+          ))}
+      </Card>
+    ))}
+  </>
+);
+
+function App() {
+  const [lang, setLang] = useState(store.get("lang") === "en" ? "en" : "id");
+  const [theme, setTheme] = useState(null); // null follows the device
+  const [route, setRoute] = useState(location.hash);
+  const [accent, setAccent] = useState(null);
+  const [blur, setBlur] = useState(true);
+  const t = (id, en) => (lang === "id" ? id : en);
+  const root = document.documentElement;
+
+  useEffect(() => {
+    const change = () => { setRoute(location.hash); scrollTo(0, 0); };
+    addEventListener("hashchange", change);
+    return () => removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => { root.lang = lang; store.set("lang", lang); }, [lang]);
+  useEffect(() => { if (theme) root.dataset.theme = theme; }, [theme]);
+  useEffect(() => { if (blur) delete root.dataset.lucidBlur; else root.dataset.lucidBlur = "off"; }, [blur]);
+  useEffect(() => {
+    const values = accent && { accent: accent[0], "accent-2": accent[1], "on-accent": onAccent(...accent)[0] };
+    for (const k of ["accent", "accent-2", "on-accent"]) {
+      if (values) root.style.setProperty(`--lucid-${k}`, values[k]);
+      else root.style.removeProperty(`--lucid-${k}`);
+    }
+  }, [accent]);
+
+  const toggleMode = () => setTheme((root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark");
+  const Page = { "#/components": Components, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
+
+  return (
+    <ToastProvider>
+      <div className="bg" aria-hidden><i /><i /><i /></div>
+      <main>
+        <header className="lu-glass top">
+          <a className="brand" href="#/">Lucid UI</a>
+          <nav>
+            {[["#/components", t("Komponen", "Components")], ["#/theme", t("Tema", "Theme")], ["#/changelog", "Changelog"]]
+              .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
+          </nav>
+          <span className="langs" role="group" aria-label="Language">
+            {["id", "en"].map((l) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
+          </span>
+          <Button size="sm" onClick={toggleMode}>◐ Mode</Button>
+        </header>
+        <Page {...{ t, accent, setAccent, blur, setBlur }} />
+        <footer>Lucid UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
+      </main>
+    </ToastProvider>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);
