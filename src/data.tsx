@@ -201,16 +201,6 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
   { size?: Size; variant?: "lined" | "striped"; searchable?: boolean; searchLabel?: string; pageSize?: number;
     selectable?: boolean; selected?: (string | number)[]; onSelect?: (keys: (string | number)[]) => void; selectLabel?: string; selectAllLabel?: string; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
   const [sort, setSort] = useState<{ key: keyof T; dir: 1 | -1 }>();
-  const body = useRef<HTMLTableSectionElement>(null);
-  const tops = useRef(new WeakMap<Element, number>());
-  useLayoutEffect(() => {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    for (const row of Array.from(body.current?.children ?? []) as HTMLElement[]) {
-      const was = tops.current.get(row), now = row.offsetTop;
-      if (!still && was !== undefined && was !== now) row.animate([{ transform: `translateY(${was - now}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" });
-      tops.current.set(row, now);
-    }
-  });
   // Empty values stay last in both directions.
   const sorted = !sort ? rows : [...rows].sort((a, b) => {
     const x = a[sort.key], y = b[sort.key];
@@ -230,6 +220,27 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
   // "Select all" covers every row that matches the search, on all pages.
   const keys = found.map(rowKey);
   const all = keys.length > 0 && keys.every((k) => picked.includes(k));
+  // Motion: sorted rows glide, a new page slides in, and the height eases when the row count changes.
+  const body = useRef<HTMLTableSectionElement>(null);
+  const tops = useRef(new WeakMap<Element, number>());
+  const before = useRef({ page: at, height: 0 });
+  useLayoutEffect(() => {
+    const tbody = body.current;
+    if (!tbody) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const box = tbody.closest<HTMLElement>(".lu-table")!;
+    const was = before.current, height = box.offsetHeight;
+    const turn = Math.sign(at - was.page);
+    before.current = { page: at, height };
+    for (const row of Array.from(tbody.children) as HTMLElement[]) {
+      const top = tops.current.get(row), now = row.offsetTop;
+      tops.current.set(row, now);
+      if (still) continue;
+      if (turn) row.animate([{ opacity: 0, transform: `translateX(${turn * 24}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
+      else if (top !== undefined && top !== now) row.animate([{ transform: `translateY(${top - now}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+    }
+    if (!still && was.height && was.height !== height) box.animate([{ height: `${was.height}px`, overflowY: "hidden" }, { height: `${height}px`, overflowY: "hidden" }], { duration: 300, easing: "ease-out" });
+  });
   const table = (
     <div className={cx("lu-glass lu-table", `lu-${variant}`, zoom(size))}>
       <table aria-label={caption}>

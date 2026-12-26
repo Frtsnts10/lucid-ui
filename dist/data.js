@@ -92,17 +92,6 @@ export function compare(a, b) {
 }
 export function Table({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined", searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all" }) {
     const [sort, setSort] = useState();
-    const body = useRef(null);
-    const tops = useRef(new WeakMap());
-    useLayoutEffect(() => {
-        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        for (const row of Array.from(body.current?.children ?? [])) {
-            const was = tops.current.get(row), now = row.offsetTop;
-            if (!still && was !== undefined && was !== now)
-                row.animate([{ transform: `translateY(${was - now}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" });
-            tops.current.set(row, now);
-        }
-    });
     // Empty values stay last in both directions.
     const sorted = !sort ? rows : [...rows].sort((a, b) => {
         const x = a[sort.key], y = b[sort.key];
@@ -123,6 +112,32 @@ export function Table({ columns, rows, rowKey, caption, emptyText = "No data", s
     // "Select all" covers every row that matches the search, on all pages.
     const keys = found.map(rowKey);
     const all = keys.length > 0 && keys.every((k) => picked.includes(k));
+    // Motion: sorted rows glide, a new page slides in, and the height eases when the row count changes.
+    const body = useRef(null);
+    const tops = useRef(new WeakMap());
+    const before = useRef({ page: at, height: 0 });
+    useLayoutEffect(() => {
+        const tbody = body.current;
+        if (!tbody)
+            return;
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const box = tbody.closest(".lu-table");
+        const was = before.current, height = box.offsetHeight;
+        const turn = Math.sign(at - was.page);
+        before.current = { page: at, height };
+        for (const row of Array.from(tbody.children)) {
+            const top = tops.current.get(row), now = row.offsetTop;
+            tops.current.set(row, now);
+            if (still)
+                continue;
+            if (turn)
+                row.animate([{ opacity: 0, transform: `translateX(${turn * 24}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "ease-out" });
+            else if (top !== undefined && top !== now)
+                row.animate([{ transform: `translateY(${top - now}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+        }
+        if (!still && was.height && was.height !== height)
+            box.animate([{ height: `${was.height}px`, overflowY: "hidden" }, { height: `${height}px`, overflowY: "hidden" }], { duration: 300, easing: "ease-out" });
+    });
     const table = (_jsx("div", { className: cx("lu-glass lu-table", `lu-${variant}`, zoom(size)), children: _jsxs("table", { "aria-label": caption, children: [_jsx("thead", { children: _jsxs("tr", { children: [selectable && (_jsx("th", { scope: "col", children: _jsx(Checkbox, { label: _jsx("span", { className: "lu-sr", children: selectAllLabel }), checked: all, onChange: () => pick(all ? picked.filter((k) => !keys.includes(k)) : [...new Set([...picked, ...keys])]) }) })), columns.map((c) => {
                                 const on = sort?.key === c.key ? sort.dir : 0;
                                 return (_jsx("th", { scope: "col", "aria-sort": on ? (on === 1 ? "ascending" : "descending") : undefined, children: c.sortable ? (_jsxs("button", { type: "button", onClick: () => setSort({ key: c.key, dir: on === 1 ? -1 : 1 }), children: [c.label, _jsx(Icon, { name: on ? (on === 1 ? "up" : "down") : "sort", size: 14 })] })) : c.label }, c.key));

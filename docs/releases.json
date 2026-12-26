@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.7.2",
+    "date": "2026-12-26",
+    "updated": [
+      ["Table: pindah halaman dan perubahan jumlah baris kini beranimasi halus", "Table: page changes and row count changes now animate smoothly"]
+    ]
+  },
+  {
     "version": "0.7.1",
     "date": "2026-12-26",
     "updated": [
