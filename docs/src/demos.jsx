@@ -99,10 +99,13 @@ export function OtpDemo() {
 
 // @demo Upload | Form|Forms | Klik atau seret file. Validasi ulang di server.|Click or drop files. Validate again on the server.
 export function UploadDemo() {
-  const [name, setName] = useState("PNG, max 10 MB");
+  const [files, setFiles] = useState([]);
   return (
-    <Upload label="Drop files to upload" hint={name} accept="image/png" maxSize={10 * 1024 * 1024}
-      onFiles={(f) => setName(f[0].name)} onReject={() => setName("File rejected")} />
+    <>
+      <Upload label="Drop files to upload" hint="Any file, max 10 MB each" multiple maxSize={10 * 1024 * 1024}
+        onFiles={setFiles} onReject={(f) => setFiles(f.map((x) => ({ name: `${x.name} is too large`, size: x.size })))} />
+      {files.map((f) => <Chip key={f.name}>{f.name} · {Math.ceil(f.size / 1024)} KB</Chip>)}
+    </>
   );
 }
 
@@ -183,13 +186,19 @@ export function AlertDemo() {
     <>
       <Alert tone="success" title="Payment received">Invoice #12 is paid.</Alert>
       <Alert tone="danger" title="Upload failed" />
+      <Alert tone="warning" variant="solid" title="Storage almost full" />
+      <Alert variant="outline" title="New version available" />
     </>
   );
 }
 
 // @demo Spinner | Feedback|Feedback | Tanda sedang memuat.|Loading indicator.
 export function SpinnerDemo() {
-  return <Spinner label="Loading" />;
+  return (
+    <div className="demo-row">
+      {["ring", "dots", "bars", "pulse"].map((v) => <Spinner key={v} variant={v} size="lg" label={v} />)}
+    </div>
+  );
 }
 
 // @demo Skeleton | Feedback|Feedback | Bayangan konten saat memuat.|Placeholder while loading.
@@ -215,7 +224,14 @@ export function ProgressDemo() {
   return (
     <>
       <Progress label="Uploading" value={25} />
-      <CircularProgress label="Cloud space" value={84} />
+      <Progress label="Syncing" variant="striped" value={60} />
+      <Progress label="Steps done" variant="segmented" value={70} />
+      <Progress label="Working" />
+      <div className="demo-row">
+        <CircularProgress label="Cloud space" value={84} />
+        <CircularProgress label="Battery" variant="gauge" value={62} />
+        <CircularProgress label="Connecting" size="sm" />
+      </div>
     </>
   );
 }
@@ -245,7 +261,13 @@ export function SidebarDemo() {
 
 // @demo Tabs | Navigasi|Navigation | Pindah tampilan.|Switch views.
 export function TabsDemo() {
-  return <Tabs label="View" items={["List", "Board", "Timeline"].map((v) => ({ value: v, label: v }))} />;
+  const items = ["List", "Board", "Timeline"].map((v) => ({ value: v, label: v }));
+  return (
+    <>
+      <Tabs label="View" items={items} />
+      <Tabs label="Section" variant="underline" items={items} />
+    </>
+  );
 }
 
 // @demo Breadcrumb | Navigasi|Navigation | Jejak halaman.|Page trail.
@@ -261,16 +283,26 @@ export function PaginationDemo() {
 
 // @demo Steps | Navigasi|Navigation | Langkah proses.|Process steps.
 export function StepsDemo() {
-  return <Steps current={1} steps={["Account", "Profile", "Review"]} />;
+  const steps = ["Account", "Profile", "Review"];
+  return (
+    <>
+      <Steps current={1} steps={steps} />
+      <Steps current={1} steps={steps} variant="dots" />
+    </>
+  );
 }
 
 // @demo Accordion | Navigasi|Navigation | Buka satu per satu.|One section open at a time.
 export function AccordionDemo() {
+  const items = [
+    { title: "Can I theme the glass?", content: "Yes, with CSS variables." },
+    { title: "Does it reduce motion?", content: "Yes, when the device asks." },
+  ];
   return (
-    <Accordion items={[
-      { title: "Can I theme the glass?", content: "Yes, with CSS variables." },
-      { title: "Does it reduce motion?", content: "Yes, when the device asks." },
-    ]} />
+    <>
+      <Accordion items={items} />
+      <Accordion items={items} variant="separated" size="sm" />
+    </>
   );
 }
 
@@ -292,7 +324,7 @@ export function DatePickerDemo() {
 // @demo Table | Data|Data | Klik judul kolom untuk mengurutkan.|Click a column header to sort.
 export function TableDemo() {
   return (
-    <Table caption="Members" rowKey={(r) => r.name}
+    <Table caption="Members" variant="striped" rowKey={(r) => r.name}
       columns={[
         { key: "name", label: "Name", sortable: true },
         { key: "status", label: "Status", render: (r) => <Badge tone={r.status === "Active" ? "success" : "neutral"}>{r.status}</Badge> },
@@ -308,7 +340,13 @@ export function TableDemo() {
 
 // @demo Card | Tampilan|Display | Wadah glass.|Glass container.
 export function CardDemo() {
-  return <Card><strong>Cloud space</strong><br />168 of 200 GB</Card>;
+  return (
+    <>
+      <Card><strong>Cloud space</strong><br />168 of 200 GB</Card>
+      <Card variant="solid" size="sm">Solid, small</Card>
+      <Card variant="outline" size="sm">Outline, small</Card>
+    </>
+  );
 }
 
 // @demo Avatar | Tampilan|Display | Foto atau inisial.|Photo or initials.
@@ -316,6 +354,7 @@ export function AvatarDemo() {
   return (
     <div className="demo-row">
       <Avatar name="Imani Moreau" size="lg" />
+      <Avatar name="Budi Sari" shape="square" />
       <AvatarGroup max={3} people={["Arlo Okafor", "Nadia Rahman", "Imani Moreau", "Budi", "Sari"].map((name) => ({ name }))} />
     </div>
   );
@@ -323,7 +362,7 @@ export function AvatarDemo() {
 
 // @demo Badge | Tampilan|Display | Label status.|Status label.
 export function BadgeDemo() {
-  return <div className="demo-row"><Badge>Invited</Badge><Badge tone="success">Active</Badge><Badge tone="warning">Pending</Badge><Badge tone="danger">Blocked</Badge></div>;
+  return <div className="demo-row"><Badge>Invited</Badge><Badge tone="success">Active</Badge><Badge tone="warning">Pending</Badge><Badge tone="danger">Blocked</Badge><Badge tone="success" variant="solid">Solid</Badge><Badge tone="warning" variant="outline">Outline</Badge></div>;
 }
 
 // @demo Chip | Tampilan|Display | Label yang bisa dihapus.|Removable label.
@@ -332,6 +371,8 @@ export function ChipDemo() {
   return (
     <div className="demo-row">
       {tags.map((t) => <Chip key={t} removeLabel={`Remove ${t}`} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</Chip>)}
+      <Chip variant="solid">Solid</Chip>
+      <Chip variant="outline">Outline</Chip>
       <Button size="sm" onClick={() => setTags(["Swift", "Glass"])}>Reset</Button>
     </div>
   );
@@ -346,5 +387,10 @@ export function CarouselDemo() {
 // @demo Countdown | Tampilan|Display | Hitung mundur.|Countdown.
 export function CountdownDemo() {
   const [until] = useState(() => new Date(Date.now() + 2 * 3600e3 + 14 * 60e3 + 25e3));
-  return <Countdown until={until} />;
+  return (
+    <>
+      <Countdown until={until} />
+      <Countdown until={until} variant="plain" size="sm" />
+    </>
+  );
 }

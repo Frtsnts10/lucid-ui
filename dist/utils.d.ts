@@ -1,3 +1,6 @@
+export type Size = "sm" | "md" | "lg";
+/** Class that scales a whole component; "md" is the default look. */
+export declare const zoom: (size?: Size) => string | false | undefined;
 export declare const cx: (...c: (string | false | null | undefined)[]) => string;
 declare const paths: {
     x: string;

@@ -1,5 +1,5 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from "react";
-import type { Size } from "./basic.js";
+import { type Size } from "./utils.js";
 export type Option = {
     value: string;
     label: string;
@@ -21,22 +21,30 @@ export declare function Select({ label, error, size, className, options, placeho
     options: Option[];
     placeholder?: string;
 }): import("react").JSX.Element;
-export declare function Search({ label, className, ...props }: Omit<ComponentPropsWithoutRef<"input">, "size" | "type"> & {
+export declare function Search({ size, label, className, ...props }: {
+    size?: Size;
+} & Omit<ComponentPropsWithoutRef<"input">, "size" | "type"> & {
     label: string;
 }): import("react").JSX.Element;
-type CheckProps = Omit<ComponentPropsWithoutRef<"input">, "type"> & {
+type CheckProps = Omit<ComponentPropsWithoutRef<"input">, "type" | "size"> & {
     label: ReactNode;
 };
-export declare function Checkbox({ label, className, ...props }: CheckProps): import("react").JSX.Element;
-export declare function RadioGroup({ label, options, value, defaultValue, onChange }: {
+export declare function Checkbox({ size, label, className, ...props }: {
+    size?: Size;
+} & CheckProps): import("react").JSX.Element;
+export declare function RadioGroup({ size, label, options, value, defaultValue, onChange }: {
+    size?: Size;
     label: string;
     options: Option[];
     value?: string;
     defaultValue?: string;
     onChange?: (v: string) => void;
 }): import("react").JSX.Element;
-export declare function Toggle({ label, className, ...props }: CheckProps): import("react").JSX.Element;
-export declare function Slider({ label, value, defaultValue, min, max, step, onChange, format, disabled }: {
+export declare function Toggle({ size, label, className, ...props }: {
+    size?: Size;
+} & CheckProps): import("react").JSX.Element;
+export declare function Slider({ size, label, value, defaultValue, min, max, step, onChange, format, disabled }: {
+    size?: Size;
     label: string;
     value?: number;
     defaultValue?: number;
@@ -47,7 +55,8 @@ export declare function Slider({ label, value, defaultValue, min, max, step, onC
     format?: (v: number) => string;
     disabled?: boolean;
 }): import("react").JSX.Element;
-export declare function Stepper({ label, value, defaultValue, min, max, onChange }: {
+export declare function Stepper({ size, label, value, defaultValue, min, max, onChange }: {
+    size?: Size;
     label: string;
     value?: number;
     defaultValue?: number;
@@ -56,13 +65,15 @@ export declare function Stepper({ label, value, defaultValue, min, max, onChange
     onChange?: (v: number) => void;
 }): import("react").JSX.Element;
 /** One real input behind the boxes, so paste and SMS autofill work. */
-export declare function OtpInput({ label, length, value, onChange }: {
+export declare function OtpInput({ size, label, length, value, onChange }: {
+    size?: Size;
     label: string;
     length?: number;
     value?: string;
     onChange?: (v: string) => void;
 }): import("react").JSX.Element;
-export declare function Combobox({ label, options, value, onChange, emptyText }: {
+export declare function Combobox({ size, label, options, value, onChange, emptyText }: {
+    size?: Size;
     label: string;
     options: Option[];
     value?: string;
@@ -70,7 +81,8 @@ export declare function Combobox({ label, options, value, onChange, emptyText }:
     emptyText?: string;
 }): import("react").JSX.Element;
 /** Checks type and size for convenience only. Validate again on the server. */
-export declare function Upload({ label, hint, accept, multiple, maxSize, onFiles, onReject }: {
+export declare function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject }: {
+    size?: Size;
     label: string;
     hint?: string;
     accept?: string;

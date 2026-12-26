@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cx, Icon } from "./utils.js";
+import { cx, Icon, zoom, type Size } from "./utils.js";
 import { useDismiss, usePresence } from "./overlay.js";
 
 const day = (y: number, m: number, d: number) => new Date(y, m, d);
 const same = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
 
 export type CalendarProps = {
+  size?: Size;
   value?: Date | null;
   onChange?: (d: Date) => void;
   /** Earliest selectable day. Defaults to today (1900 with `birthDate`). */
@@ -22,7 +23,7 @@ export type CalendarProps = {
   yearLabel?: string;
 };
 
-export function Calendar({ value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined,
+export function Calendar({ size, value, onChange, birthDate, min = birthDate ? day(1900, 0, 1) : new Date(), max = birthDate ? new Date() : undefined,
   monthLabel = "Month", yearLabel = "Year", locale = "id-ID", prevLabel = "Previous month", nextLabel = "Next month" }: CalendarProps) {
   const [inner, setInner] = useState<Date | null>(null);
   const selected = value === undefined ? inner : value;
@@ -45,7 +46,7 @@ export function Calendar({ value, onChange, birthDate, min = birthDate ? day(190
     moved.current = false;
   }, [focus]);
   return (
-    <div className="lu-calendar">
+    <div className={cx("lu-calendar", zoom(size))}>
       <header>
         {birthDate ? (
           <strong>
@@ -85,7 +86,7 @@ export function Calendar({ value, onChange, birthDate, min = birthDate ? day(190
   );
 }
 
-export function DatePicker({ label, placeholder = "-", value, onChange, ...calendar }: CalendarProps & { label: string; placeholder?: string }) {
+export function DatePicker({ label, placeholder = "-", value, onChange, size, ...calendar }: CalendarProps & { label: string; placeholder?: string }) {
   const [inner, setInner] = useState<Date | null>(null);
   const selected = value === undefined ? inner : value;
   const [open, setOpen] = useState(false);
@@ -93,7 +94,7 @@ export function DatePicker({ label, placeholder = "-", value, onChange, ...calen
   const ref = useDismiss(open, close);
   const pop = usePresence(open);
   return (
-    <div className="lu-datepicker" ref={ref}>
+    <div className={cx("lu-datepicker", zoom(size))} ref={ref}>
       <button type="button" className="lu-glass lu-field lu-md" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{label}</span>
         <b>{selected ? selected.toLocaleDateString(calendar.locale ?? "id-ID", { dateStyle: "medium" }) : placeholder}<Icon name="calendar" /></b>
@@ -115,8 +116,8 @@ export function compare(a: unknown, b: unknown) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
 
-export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data" }:
-  { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
+export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined" }:
+  { size?: Size; variant?: "lined" | "striped"; columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; caption: string; emptyText?: string }) {
   const [sort, setSort] = useState<{ key: keyof T; dir: 1 | -1 }>();
   const body = useRef<HTMLTableSectionElement>(null);
   const tops = useRef(new WeakMap<Element, number>());
@@ -135,7 +136,7 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
     return compare(x, y) * sort.dir;
   });
   return (
-    <div className="lu-glass lu-table">
+    <div className={cx("lu-glass lu-table", `lu-${variant}`, zoom(size))}>
       <table aria-label={caption}>
         <thead>
           <tr>
@@ -164,13 +165,13 @@ export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey
   );
 }
 
-export function Carousel({ slides, label, prevLabel = "Previous slide", nextLabel = "Next slide" }:
-  { slides: ReactNode[]; label: string; prevLabel?: string; nextLabel?: string }) {
+export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide" }:
+  { size?: Size; slides: ReactNode[]; label: string; prevLabel?: string; nextLabel?: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return (
-    <section className="lu-carousel" aria-roledescription="carousel" aria-label={label}>
+    <section className={cx("lu-carousel", zoom(size))} aria-roledescription="carousel" aria-label={label}>
       <div ref={track} tabIndex={0} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((s, i) => <div key={i} role="group" aria-label={`${i + 1} / ${slides.length}`}>{s}</div>)}
       </div>
@@ -181,8 +182,8 @@ export function Carousel({ slides, label, prevLabel = "Previous slide", nextLabe
   );
 }
 
-export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onDone }:
-  { until: Date; labels?: [string, string, string, string]; onDone?: () => void }) {
+export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onDone, size, variant = "boxes" }:
+  { size?: Size; variant?: "boxes" | "plain"; until: Date; labels?: [string, string, string, string]; onDone?: () => void }) {
   const [left, setLeft] = useState<number | null>(null); // null on the server, avoids hydration mismatch
   const done = useRef(onDone);
   done.current = onDone;
@@ -201,8 +202,8 @@ export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onD
   const s = left ?? 0;
   const parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
   return (
-    <span className="lu-countdown" role="timer">
-      {parts.map((n, i) => <span key={i}><b className="lu-glass">{String(n).padStart(2, "0")}</b><small>{labels[i]}</small></span>)}
+    <span className={cx("lu-countdown", zoom(size))} role="timer">
+      {parts.map((n, i) => <span key={i}><b className={variant === "boxes" ? "lu-glass" : undefined}>{String(n).padStart(2, "0")}</b><small>{labels[i]}</small></span>)}
     </span>
   );
 }

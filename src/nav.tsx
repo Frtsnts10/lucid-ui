@@ -1,17 +1,17 @@
 "use client";
 import { useId, useState, type ReactNode, type CSSProperties } from "react";
-import { cx, Icon } from "./utils.js";
+import { cx, Icon, zoom, type Size } from "./utils.js";
 
 export type NavItem = { value: string; label: ReactNode; icon?: ReactNode };
 
-export function Tabs({ items, value, defaultValue, onChange, label }:
-  { items: { value: string; label: ReactNode }[]; value?: string; defaultValue?: string; onChange?: (v: string) => void; label: string }) {
+export function Tabs({ items, value, defaultValue, onChange, label, size, variant = "pill" }:
+  { items: { value: string; label: ReactNode }[]; value?: string; defaultValue?: string; onChange?: (v: string) => void; label: string; size?: Size; variant?: "pill" | "underline" }) {
   const name = useId();
   const [inner, setInner] = useState(defaultValue ?? items[0]?.value);
   const current = value ?? inner;
   const index = items.findIndex((i) => i.value === current);
   return (
-    <div className="lu-glass lu-tabs" role="radiogroup" aria-label={label} style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+    <div className={cx("lu-tabs", variant === "pill" ? "lu-glass" : "lu-underline", zoom(size))} role="radiogroup" aria-label={label} style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {index >= 0 && <i aria-hidden style={{ width: `calc((100% - 8px) / ${items.length})`, transform: `translateX(${index * 100}%)` }} />}
       {items.map((item) => (
         <label key={item.value}>
@@ -24,16 +24,16 @@ export function Tabs({ items, value, defaultValue, onChange, label }:
   );
 }
 
-export function Navbar({ brand, children }: { brand: ReactNode; children?: ReactNode }) {
-  return <nav className="lu-glass lu-navbar"><strong>{brand}</strong><div>{children}</div></nav>;
+export function Navbar({ size, brand, children }: { size?: Size; brand: ReactNode; children?: ReactNode }) {
+  return <nav className={cx("lu-glass lu-navbar", zoom(size))}><strong>{brand}</strong><div>{children}</div></nav>;
 }
 
-type NavProps = { label: string; items: NavItem[]; value: string; onChange: (v: string) => void };
+type NavProps = { size?: Size; label: string; items: NavItem[]; value: string; onChange: (v: string) => void };
 
-function NavList({ label, items, value, onChange, className }: NavProps & { className: string }) {
+function NavList({ label, items, value, onChange, className, size }: NavProps & { className: string }) {
   const index = items.findIndex((i) => i.value === value);
   return (
-    <nav className={cx("lu-glass", className)} aria-label={label}>
+    <nav className={cx("lu-glass", className, zoom(size))} aria-label={label}>
       {/* sliding highlight: the buttons are equally sized, so their index is enough */}
       {index >= 0 && <i aria-hidden style={{ "--lu-n": items.length, "--lu-i": index } as CSSProperties} />}
       {items.map((i) => (
@@ -47,9 +47,9 @@ function NavList({ label, items, value, onChange, className }: NavProps & { clas
 export const BottomBar = (props: NavProps) => <NavList {...props} className="lu-bottombar" />;
 export const Sidebar = (props: NavProps) => <NavList {...props} className="lu-sidebar" />;
 
-export function Breadcrumb({ items, label = "Breadcrumb" }: { items: { label: string; href?: string }[]; label?: string }) {
+export function Breadcrumb({ size, items, label = "Breadcrumb" }: { size?: Size; items: { label: string; href?: string }[]; label?: string }) {
   return (
-    <nav aria-label={label}>
+    <nav className={zoom(size) || undefined} aria-label={label}>
       <ol className="lu-crumbs">
         {items.map((item, i) => (
           <li key={i}>
@@ -68,10 +68,10 @@ export function pageList(page: number, count: number): (number | null)[] {
   return [...new Set(keep)].sort((a, b) => a - b).flatMap((n, i, all) => (i && n - all[i - 1] > 1 ? [null, n] : [n]));
 }
 
-export function Pagination({ page, count, onChange, label = "Pagination", prevLabel = "Previous", nextLabel = "Next" }:
-  { page: number; count: number; onChange: (p: number) => void; label?: string; prevLabel?: string; nextLabel?: string }) {
+export function Pagination({ size, page, count, onChange, label = "Pagination", prevLabel = "Previous", nextLabel = "Next" }:
+  { size?: Size; page: number; count: number; onChange: (p: number) => void; label?: string; prevLabel?: string; nextLabel?: string }) {
   return (
-    <nav className="lu-pages" aria-label={label}>
+    <nav className={cx("lu-pages", zoom(size))} aria-label={label}>
       <button type="button" aria-label={prevLabel} disabled={page <= 1} onClick={() => onChange(page - 1)}><Icon name="left" /></button>
       {pageList(page, count).map((n, i) => n === null ? <span key={`gap${i}`}>…</span> : (
         <button type="button" key={n} className={cx(n === page && "lu-glass")} aria-current={n === page ? "page" : undefined} onClick={() => onChange(n)}>{n}</button>
@@ -81,9 +81,9 @@ export function Pagination({ page, count, onChange, label = "Pagination", prevLa
   );
 }
 
-export function Steps({ steps, current }: { steps: string[]; current: number }) {
+export function Steps({ steps, current, size, variant = "numbers" }: { steps: string[]; current: number; size?: Size; variant?: "numbers" | "dots" }) {
   return (
-    <ol className="lu-glass lu-steps">
+    <ol className={cx("lu-glass lu-steps", `lu-${variant}`, zoom(size))}>
       {steps.map((s, i) => (
         <li key={s} aria-current={i === current ? "step" : undefined} className={cx(i < current && "lu-done")}>
           <i>{i < current ? <Icon name="check" size={14} /> : i + 1}</i>{s}
@@ -93,15 +93,15 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
   );
 }
 
-export function Accordion({ items }: { items: { title: string; content: ReactNode }[] }) {
+export function Accordion({ items, size, variant = "grouped" }: { items: { title: string; content: ReactNode }[]; size?: Size; variant?: "grouped" | "separated" }) {
   const id = useId();
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <div className="lu-glass lu-accordion">
+    <div className={cx("lu-accordion", variant === "grouped" ? "lu-glass" : "lu-separated", zoom(size))}>
       {items.map((item, i) => {
         const on = open === item.title;
         return (
-          <div key={item.title} className={cx("lu-item", on && "lu-open")}>
+          <div key={item.title} className={cx("lu-item", on && "lu-open", variant === "separated" && "lu-glass")}>
             <button type="button" id={`${id}b${i}`} aria-expanded={on} aria-controls={`${id}p${i}`} onClick={() => setOpen(on ? null : item.title)}>
               {item.title}<Icon name="down" size={16} />
             </button>

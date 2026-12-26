@@ -96,7 +96,7 @@ const { chromium } = require("playwright");
   await last.click();
   assert.equal(await combo.inputValue(), "Orange");
 
-  await card("Toast").getByRole("button").click();
+  await card("Toast").locator(".stage button").click();
   assert.match(await page.locator(".lu-toasts").innerText(), /Saved/);
 
   await card("Stepper").getByRole("button", { name: "Quantity +1" }).click();
@@ -107,7 +107,7 @@ const { chromium } = require("playwright");
 
   const file = card("Upload").locator("input[type=file]");
   await file.setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
-  assert.match(await card("Upload").innerText(), /rejected/);
+  assert.match(await card("Upload").innerText(), /a\.txt/); // any file type shows up
   await file.setInputFiles({ name: "coast.png", mimeType: "image/png", buffer: Buffer.from("x") });
   assert.match(await card("Upload").innerText(), /coast\.png/);
 
@@ -166,8 +166,9 @@ const { chromium } = require("playwright");
 
   await role("searchbox", "Search components").fill("calendar");
   assert.equal(await page.locator(".stage").count(), 2); // Calendar and DatePicker
-  await page.locator("#Calendar summary").click();
-  assert.match(await page.locator("#Calendar pre").innerText(), /import \{.*Calendar.*\} from "lucid-ui"/);
+  await card("Calendar").getByRole("button", { name: "Code", exact: true }).click();
+  assert.match(await page.locator("dialog[open] pre").innerText(), /import \{.*Calendar.*\} from "lucid-ui"/);
+  await page.locator("dialog[open]").getByRole("button", { name: "Close" }).click();
 
   await page.goto(url + "#/theme");
   await role("button", "Peach").click();
@@ -177,8 +178,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 4);
+  assert.match(await page.locator("main").innerText(), /0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 5);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

@@ -1,7 +1,10 @@
 import { type ComponentPropsWithoutRef, type ReactNode } from "react";
-export type Size = "sm" | "md" | "lg";
-export declare function Spinner({ label }: {
+import { type Size } from "./utils.js";
+export type Tone = "neutral" | "success" | "warning" | "danger";
+export declare function Spinner({ label, variant, size }: {
     label?: string;
+    variant?: "ring" | "dots" | "bars" | "pulse";
+    size?: Size;
 }): import("react").JSX.Element;
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
     variant?: "glass" | "primary" | "danger" | "ghost";
@@ -12,49 +15,66 @@ export declare function Button({ variant, size, loading, className, children, di
 export declare function IconButton({ label, className, children, ...props }: ButtonProps & {
     label: string;
 }): import("react").JSX.Element;
-export declare function Card({ className, ...props }: ComponentPropsWithoutRef<"div">): import("react").JSX.Element;
-export declare function Badge({ tone, children }: {
-    tone?: "neutral" | "success" | "warning" | "danger";
+export declare function Card({ variant, size, className, ...props }: ComponentPropsWithoutRef<"div"> & {
+    variant?: "glass" | "solid" | "outline";
+    size?: Size;
+}): import("react").JSX.Element;
+export declare function Badge({ tone, variant, size, children }: {
+    tone?: Tone;
+    variant?: "soft" | "solid" | "outline";
+    size?: Size;
     children: ReactNode;
 }): import("react").JSX.Element;
-export declare function Avatar({ name, src, size }: {
+export declare function Avatar({ name, src, size, shape }: {
     name: string;
     src?: string;
     size?: Size;
+    shape?: "circle" | "square";
 }): import("react").JSX.Element;
-export declare function AvatarGroup({ people, max }: {
+export declare function AvatarGroup({ people, max, size, shape }: {
     people: {
         name: string;
         src?: string;
     }[];
     max?: number;
+    size?: Size;
+    shape?: "circle" | "square";
 }): import("react").JSX.Element;
-export declare function Chip({ children, onRemove, removeLabel }: {
+export declare function Chip({ children, onRemove, removeLabel, variant, size }: {
     children: ReactNode;
     onRemove?: () => void;
     removeLabel?: string;
+    variant?: "glass" | "solid" | "outline";
+    size?: Size;
 }): import("react").JSX.Element;
-export declare function Alert({ tone, title, children }: {
-    tone?: "neutral" | "success" | "warning" | "danger";
+export declare function Alert({ tone, variant, size, title, children }: {
+    tone?: Tone;
+    variant?: "accent" | "solid" | "outline";
+    size?: Size;
     title: string;
     children?: ReactNode;
 }): import("react").JSX.Element;
-export declare function EmptyState({ title, description, action }: {
+export declare function EmptyState({ title, description, action, size }: {
     title: string;
     description?: string;
     action?: ReactNode;
+    size?: Size;
 }): import("react").JSX.Element;
 export declare function Skeleton({ width, height, circle }: {
     width?: number | string;
     height?: number | string;
     circle?: boolean;
 }): import("react").JSX.Element;
-export declare function Progress({ value, label }: {
-    value: number;
+/** Leave out `value` when the amount of work is unknown. */
+export declare function Progress({ value, label, variant, size }: {
+    value?: number;
     label: string;
+    variant?: "bar" | "striped" | "segmented";
+    size?: Size;
 }): import("react").JSX.Element;
-export declare function CircularProgress({ value, label, size }: {
-    value: number;
+export declare function CircularProgress({ value, label, size, variant }: {
+    value?: number;
     label: string;
-    size?: number;
+    size?: Size | number;
+    variant?: "ring" | "gauge";
 }): import("react").JSX.Element;

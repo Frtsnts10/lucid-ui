@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Card, EmptyState, Search, Skeleton, ToastProvider, Toggle } from "lucid-ui";
+import { Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle } from "lucid-ui";
 import * as demos from "./demos.jsx";
 import releases from "../releases.json";
 
@@ -21,8 +21,22 @@ function Copy({ text, t }) {
 
 const Code = ({ text, t }) => <div className="code"><Copy text={text} t={t} /><pre tabIndex={0}>{text}</pre></div>;
 
+// Code opens in a popup, so it never pushes the other cards down.
+function CodeButton({ name, text, t }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" className="code-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t("Kode", "Code")}</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title={name} size="lg">
+        <Code text={text} t={t} />
+        <div className="lu-actions"><Button onClick={() => setOpen(false)}>{t("Tutup", "Close")}</Button></div>
+      </Modal>
+    </>
+  );
+}
+
 // Mounts its children only when they are about to scroll into view.
-function Lazy({ children }) {
+function Lazy({ children, zoom }) {
   const ref = useRef(null);
   const [seen, setSeen] = useState(!("IntersectionObserver" in window));
   useEffect(() => {
@@ -31,7 +45,7 @@ function Lazy({ children }) {
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [seen]);
-  return <div className="stage" ref={ref}>{seen ? <div className="appear">{children}</div> : <Skeleton height={60} />}</div>;
+  return <div className="stage" ref={ref}>{seen ? <div className={`appear lu-z-${zoom}`}>{children}</div> : <Skeleton height={60} />}</div>;
 }
 
 function Home({ t }) {
@@ -71,12 +85,18 @@ function Install({ t }) {
 
 function Components({ t }) {
   const [query, setQuery] = useState("");
+  const [size, setSize] = useState("md");
   const found = __DEMOS__.filter((d) => `${d.name} ${d.group.join(" ")} ${d.desc.join(" ")}`.toLowerCase().includes(query.toLowerCase()));
   const groups = [...new Set(found.map((d) => d.group[0]))];
   return (
     <>
       <h1>{t("Komponen", "Components")}</h1>
       <Search label={t("Cari komponen", "Search components")} value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div className="size-pick">
+        <Tabs label={t("Ukuran", "Size")} value={size} onChange={setSize}
+          items={[["sm", "Small"], ["md", "Medium"], ["lg", "Large"]].map(([value, label]) => ({ value, label }))} />
+        <small>{t('Di kode: size="sm" atau size="lg".', 'In code: size="sm" or size="lg".')}</small>
+      </div>
       {groups.map((g) => (
         <section key={g}>
           <h2>{t(...found.find((d) => d.group[0] === g).group)}</h2>
@@ -87,8 +107,8 @@ function Components({ t }) {
                 <Card key={d.name} id={d.name}>
                   <h3>{d.name}</h3>
                   <small>{t(...d.desc)}</small>
-                  <Lazy><Demo /></Lazy>
-                  <details><summary>{t("Kode", "Code")}</summary><Code text={d.code} t={t} /></details>
+                  <Lazy zoom={size}><Demo /></Lazy>
+                  <CodeButton name={d.name} text={d.code} t={t} />
                 </Card>
               );
             })}
