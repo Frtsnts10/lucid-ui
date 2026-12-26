@@ -6,7 +6,8 @@
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./styles.css": "./styles.css" },
   "files": ["dist", "styles.css"],
   "sideEffects": ["*.css"],
-  "scripts": { "build": "tsc", "test": "npm run build && bash test/run.sh" },
+  "scripts": { "build": "tsc",
+    "site": "node docs/build.cjs", "test": "npm run build && bash test/run.sh" },
   "peerDependencies": { "react": ">=18", "react-dom": ">=18" },
   "devDependencies": { "typescript": "^5", "@types/react": "^19", "react": "^19" }
 }

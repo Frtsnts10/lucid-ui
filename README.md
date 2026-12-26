@@ -2,7 +2,14 @@
 
 Komponen UI bergaya glass untuk Next.js: light/dark, tanpa library tambahan selain React.
 
-Repo: https://github.com/Frtsnts10/lucid-ui
+[Changelog](CHANGELOG.md)
+
+- Glass blur, light/dark otomatis, warna aksen bisa diganti
+- 9 komponen, cukup React 18 ke atas
+
+## Kebutuhan
+
+Project Next.js (atau React) dan Node.js dengan npm.
 
 ## Pasang lewat command
 
@@ -81,4 +88,6 @@ Di `globals.css`, di-import setelah `lucid-ui/styles.css`:
 ## Develop
 
 `npm install`, ubah `src/`, lalu `npm run build`. Folder `dist/` ikut di-commit supaya ZIP langsung bisa dipakai.
+Website ada di `docs/`: ubah `docs/build.cjs`, lalu `npm run site`. Catat tiap perubahan di `CHANGELOG.md` dan naikkan `version` di `package.json`.
+
 `npm test` memasang package ke app Next.js kosong dan mengetesnya di browser (perlu Playwright).
