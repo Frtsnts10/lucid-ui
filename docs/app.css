@@ -305,6 +305,20 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .grid > * { min-width: 0; }
 .grid > .lu-card { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 110px; }
+/* Motion: transform and opacity only, so it stays smooth. */
+.page { animation: enter .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+.home .page { flex: 1; display: flex; flex-direction: column; }
+.home .hero > * { animation: enter .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.home .hero > :nth-child(2) { animation-delay: .06s; }
+.home .hero > :nth-child(3) { animation-delay: .12s; }
+.home .hero > :nth-child(4) { animation-delay: .18s; }
+.home .hero > :nth-child(5) { animation-delay: .24s; }
+.appear { display: flex; flex-direction: column; gap: 10px; animation: fade .3s ease-out backwards; }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade { from { opacity: 0; } }
+.boot { display: grid; place-items: center; min-height: 100vh; }
+.boot .lu-spinner { width: 32px; height: 32px; border-width: 3px; }
+@media (prefers-reduced-motion: reduce) { .page, .appear, .home .hero > * { animation: none; } }
 .stage { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 60px; justify-content: center; padding-block: 8px; }
 small { color: var(--lucid-muted); }
 summary { cursor: pointer; font-size: 13px; min-height: 32px; }

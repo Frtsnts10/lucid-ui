@@ -47,6 +47,14 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
   const card = (name) => page.locator("#" + name);
 
+  // demos mount only near the viewport
+  assert.ok((await page.locator(".appear").count()) < 42, "demos load lazily");
+  for (const c of await page.locator(".grid > .lu-card").all()) {
+    await c.scrollIntoViewIfNeeded();
+    await c.locator(".appear").waitFor();
+  }
+  assert.equal(await page.locator(".appear").count(), 42);
+
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
   await email.fill("hi@");
@@ -138,8 +146,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.2\.0[\s\S]*Updated[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 2);
+  assert.match(await page.locator("main").innerText(), /0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 3);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Website: animasi transisi, loading, dan lazy loading komponen", "Website: transitions, loading state and lazy-loaded components"],
+      ["Website: halaman Pasang", "Website: Install page"]
+    ],
+    "updated": [
+      ["Website: logo di bar atas, kartu komponen sejajar, home satu layar", "Website: header logo, aligned component cards, one-screen home page"]
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-26",
     "added": [
