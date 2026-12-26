@@ -1,9 +1,9 @@
 "use client";
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from "react";
-import { cx, Icon } from "./utils.js";
-export function Spinner({ label }) {
-    return _jsx("span", { className: "lu-spinner", role: label ? "status" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true });
+import { cx, Icon, zoom } from "./utils.js";
+export function Spinner({ label, variant = "ring", size }) {
+    return (_jsx("span", { className: cx("lu-spinner", `lu-${variant}`, zoom(size)), role: label ? "status" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, children: (variant === "dots" || variant === "bars") && _jsxs(_Fragment, { children: [_jsx("i", {}), _jsx("i", {}), _jsx("i", {})] }) }));
 }
 export function Button({ variant = "glass", size = "md", loading, className, children, disabled, type = "button", ...props }) {
     return (_jsxs("button", { ...props, type: type, disabled: disabled || loading, "aria-busy": loading || undefined, className: cx("lu-button", variant !== "ghost" && "lu-glass", `lu-${variant}`, `lu-${size}`, className), children: [loading && _jsx(Spinner, {}), children] }));
@@ -11,39 +11,43 @@ export function Button({ variant = "glass", size = "md", loading, className, chi
 export function IconButton({ label, className, children, ...props }) {
     return _jsx(Button, { ...props, "aria-label": label, title: label, className: cx("lu-icon", className), children: children });
 }
-export function Card({ className, ...props }) {
-    return _jsx("div", { ...props, className: cx("lu-glass lu-card", className) });
+export function Card({ variant = "glass", size = "md", className, ...props }) {
+    return _jsx("div", { ...props, className: cx("lu-card", `lu-card-${variant}`, variant !== "outline" && "lu-glass", `lu-card-${size}`, className) });
 }
-export function Badge({ tone = "neutral", children }) {
-    return _jsx("span", { className: cx("lu-badge", `lu-tone-${tone}`), children: children });
+export function Badge({ tone = "neutral", variant = "soft", size, children }) {
+    return _jsx("span", { className: cx("lu-badge", `lu-tone-${tone}`, `lu-${variant}`, zoom(size)), children: children });
 }
-export function Avatar({ name, src, size = "md" }) {
+export function Avatar({ name, src, size = "md", shape = "circle" }) {
     const [broken, setBroken] = useState();
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-    return (_jsx("span", { className: cx("lu-avatar", `lu-${size}`), role: "img", "aria-label": name, children: src && broken !== src ? _jsx("img", { src: src, alt: "", onError: () => setBroken(src) }) : initials }));
+    return (_jsx("span", { className: cx("lu-avatar", `lu-${size}`, shape === "square" && "lu-square"), role: "img", "aria-label": name, children: src && broken !== src ? _jsx("img", { src: src, alt: "", onError: () => setBroken(src) }) : initials }));
 }
-export function AvatarGroup({ people, max = 4 }) {
+export function AvatarGroup({ people, max = 4, size, shape }) {
     const rest = people.length - max;
-    return (_jsxs("span", { className: "lu-avatars", children: [people.slice(0, max).map((p, i) => _jsx(Avatar, { ...p }, i)), rest > 0 && _jsxs("span", { className: "lu-avatar lu-md", children: ["+", rest] })] }));
+    return (_jsxs("span", { className: cx("lu-avatars", zoom(size)), children: [people.slice(0, max).map((p, i) => _jsx(Avatar, { ...p, shape: shape }, i)), rest > 0 && _jsxs("span", { className: cx("lu-avatar lu-md", shape === "square" && "lu-square"), children: ["+", rest] })] }));
 }
-export function Chip({ children, onRemove, removeLabel = "Remove" }) {
-    return (_jsxs("span", { className: "lu-glass lu-chip", children: [children, onRemove && _jsx("button", { type: "button", "aria-label": removeLabel, onClick: onRemove, children: _jsx(Icon, { name: "x", size: 14 }) })] }));
+export function Chip({ children, onRemove, removeLabel = "Remove", variant = "glass", size }) {
+    return (_jsxs("span", { className: cx("lu-chip", variant !== "outline" && "lu-glass", `lu-${variant}`, zoom(size)), children: [children, onRemove && _jsx("button", { type: "button", "aria-label": removeLabel, onClick: onRemove, children: _jsx(Icon, { name: "x", size: 14 }) })] }));
 }
-export function Alert({ tone = "neutral", title, children }) {
-    return (_jsxs("div", { className: cx("lu-glass lu-alert", `lu-tone-${tone}`), role: tone === "danger" ? "alert" : "status", children: [_jsx("strong", { children: title }), children && _jsx("div", { children: children })] }));
+export function Alert({ tone = "neutral", variant = "accent", size, title, children }) {
+    return (_jsxs("div", { className: cx("lu-alert", variant !== "outline" && "lu-glass", `lu-tone-${tone}`, `lu-${variant}`, zoom(size)), role: tone === "danger" ? "alert" : "status", children: [_jsx("strong", { children: title }), children && _jsx("div", { children: children })] }));
 }
-export function EmptyState({ title, description, action }) {
-    return (_jsxs("div", { className: "lu-empty", children: [_jsx("strong", { children: title }), description && _jsx("p", { children: description }), action] }));
+export function EmptyState({ title, description, action, size }) {
+    return (_jsxs("div", { className: cx("lu-empty", zoom(size)), children: [_jsx("strong", { children: title }), description && _jsx("p", { children: description }), action] }));
 }
 export function Skeleton({ width = "100%", height = 16, circle }) {
     return _jsx("span", { className: "lu-skeleton", "aria-hidden": true, style: { width: circle ? height : width, height, borderRadius: circle ? "50%" : undefined } });
 }
 const clamp = (n) => Math.min(100, Math.max(0, n));
-export function Progress({ value, label }) {
-    const v = clamp(value);
-    return (_jsx("div", { className: "lu-progress", role: "progressbar", "aria-label": label, "aria-valuenow": v, "aria-valuemin": 0, "aria-valuemax": 100, children: _jsx("i", { style: { transform: `scaleX(${v / 100})` } }) }));
+/** Leave out `value` when the amount of work is unknown. */
+export function Progress({ value, label, variant = "bar", size }) {
+    const v = value === undefined ? undefined : clamp(value);
+    return (_jsx("div", { className: cx("lu-progress", `lu-${variant}`, v === undefined && "lu-indeterminate", zoom(size)), role: "progressbar", "aria-label": label, "aria-valuenow": v, "aria-valuemin": 0, "aria-valuemax": 100, children: _jsx("i", { style: v === undefined ? undefined : { transform: `scaleX(${v / 100})` } }) }));
 }
-export function CircularProgress({ value, label, size = 72 }) {
-    const v = clamp(value);
-    return (_jsxs("span", { className: "lu-ring", role: "progressbar", "aria-label": label, "aria-valuenow": v, "aria-valuemin": 0, "aria-valuemax": 100, style: { width: size, height: size }, children: [_jsxs("svg", { viewBox: "0 0 36 36", "aria-hidden": true, children: [_jsx("circle", { cx: "18", cy: "18", r: "15.9155" }), _jsx("circle", { cx: "18", cy: "18", r: "15.9155", strokeDasharray: `${v} 100` })] }), _jsxs("b", { children: [Math.round(v), "%"] })] }));
+const rings = { sm: 48, md: 72, lg: 104 };
+export function CircularProgress({ value, label, size = "md", variant = "ring" }) {
+    const v = value === undefined ? undefined : clamp(value);
+    const px = typeof size === "number" ? size : rings[size];
+    const sweep = variant === "gauge" ? 75 : 100; // the circle's length is 100
+    return (_jsxs("span", { className: cx("lu-ring", `lu-${variant}`, v === undefined && "lu-indeterminate"), role: "progressbar", "aria-label": label, "aria-valuenow": v, "aria-valuemin": 0, "aria-valuemax": 100, style: { width: px, height: px, fontSize: px * 0.18 }, children: [_jsxs("svg", { viewBox: "0 0 36 36", "aria-hidden": true, children: [_jsx("circle", { cx: "18", cy: "18", r: "15.9155", strokeDasharray: `${sweep} 100` }), _jsx("circle", { cx: "18", cy: "18", r: "15.9155", strokeDasharray: `${((v ?? 25) * sweep) / 100} 100` })] }), v !== undefined && _jsxs("b", { children: [Math.round(v), "%"] })] }));
 }

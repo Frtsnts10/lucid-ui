@@ -48,6 +48,8 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .grid > * { min-width: 0; }
 .grid > .lu-card { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 110px; }
+.size-pick { display: grid; gap: 6px; justify-items: start; margin-top: 12px; }
+.size-pick .lu-tabs { width: min(100%, 320px); }
 /* Motion: transform and opacity only, so it stays smooth. */
 .page { animation: enter .35s cubic-bezier(.2, .8, .2, 1) backwards; }
 .home .page { flex: 1; display: flex; flex-direction: column; }
@@ -64,7 +66,8 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 @media (prefers-reduced-motion: reduce) { .page, .appear, .home .hero > * { animation: none; } }
 .stage { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 60px; justify-content: center; padding-block: 8px; }
 small { color: var(--lucid-muted); }
-summary { cursor: pointer; font-size: 13px; min-height: 32px; }
+.code-open { align-self: flex-start; }
+.lu-modal pre { max-height: 55vh; }
 .code { position: relative; min-width: 0; }
 .code > button { float: right; margin: 0 0 4px 8px; }
 pre { clear: both; overflow: auto; margin: 0; padding: 12px; border-radius: 14px; background: rgb(128 128 128 / .12); font: 12px/1.5 ui-monospace, monospace; }

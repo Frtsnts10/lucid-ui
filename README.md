@@ -75,6 +75,25 @@ export default function Page() {
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
 | Data | `Calendar`, `DatePicker`, `Table` |
 
+Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
+
+| Component | `variant` |
+| --- | --- |
+| `Button`, `IconButton` | `glass`, `primary`, `danger`, `ghost` |
+| `Spinner` | `ring`, `dots`, `bars`, `pulse` |
+| `Progress` | `bar`, `striped`, `segmented` (no `value` means indeterminate) |
+| `CircularProgress` | `ring`, `gauge` |
+| `Card`, `Chip` | `glass`, `solid`, `outline` |
+| `Badge` | `soft`, `solid`, `outline` |
+| `Alert` | `accent`, `solid`, `outline` |
+| `Tabs` | `pill`, `underline` |
+| `Accordion` | `grouped`, `separated` |
+| `Steps` | `numbers`, `dots` |
+| `Table` | `lined`, `striped` |
+| `Countdown` | `boxes`, `plain` |
+
+`Avatar` and `AvatarGroup` also take `shape="circle" | "square"`.
+
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 | Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
 

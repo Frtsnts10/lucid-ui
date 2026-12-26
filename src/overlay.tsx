@@ -1,6 +1,6 @@
 "use client";
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type AnimationEvent, type ReactElement, type ReactNode } from "react";
-import { cx, Icon } from "./utils.js";
+import { cx, Icon, zoom, type Size } from "./utils.js";
 import { Button, IconButton } from "./basic.js";
 
 /** Closes a popup on outside click or Escape. */
@@ -36,9 +36,9 @@ export function usePresence(open: boolean) {
   };
 }
 
-type DialogProps = { open: boolean; onClose: () => void; title: string; children?: ReactNode };
+type DialogProps = { size?: Size; open: boolean; onClose: () => void; title: string; children?: ReactNode };
 
-export function Modal({ open, onClose, title, children, className = "lu-modal" }: DialogProps & { className?: string }) {
+export function Modal({ open, onClose, title, children, size = "md", className = "lu-modal" }: DialogProps & { className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -48,7 +48,7 @@ export function Modal({ open, onClose, title, children, className = "lu-modal" }
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className={cx("lu-glass", className)} aria-labelledby={id} onClose={onClose}
+    <dialog ref={ref} className={cx("lu-glass", className, `lu-width-${size}`)} aria-labelledby={id} onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}>
       <div>
         <h2 id={id}>{title}</h2>
@@ -62,10 +62,10 @@ export function Sheet({ side = "bottom", ...props }: DialogProps & { side?: "bot
   return <Modal {...props} className={`lu-sheet lu-sheet-${side}`} />;
 }
 
-export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
+export function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
   Omit<DialogProps, "children"> & { onConfirm: () => void; description?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) {
   return (
-    <Modal open={open} onClose={onClose} title={title}>
+    <Modal open={open} onClose={onClose} title={title} size={size}>
       {description && <p>{description}</p>}
       <div className="lu-actions">
         <Button onClick={onClose}>{cancelLabel}</Button>
@@ -75,13 +75,13 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, description, co
   );
 }
 
-export function Menu({ label, items }: { label: ReactNode; items: { label: string; onSelect: () => void; danger?: boolean }[] }) {
+export function Menu({ label, items, size }: { size?: Size; label: ReactNode; items: { label: string; onSelect: () => void; danger?: boolean }[] }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
   const pop = usePresence(open);
   return (
-    <div ref={ref} className="lu-menu">
+    <div ref={ref} className={cx("lu-menu", zoom(size))}>
       <Button aria-expanded={open} onClick={() => setOpen(!open)}>{label}</Button>
       {pop.shown && (
         <div className={cx("lu-glass lu-pop lu-menu-list", pop.leaving)} onAnimationEnd={pop.done}>
@@ -97,12 +97,12 @@ export function Menu({ label, items }: { label: ReactNode; items: { label: strin
   );
 }
 
-export function Tooltip({ text, children }: { text: string; children: ReactElement<{ "aria-describedby"?: string }> }) {
+export function Tooltip({ text, children, size }: { size?: Size; text: string; children: ReactElement<{ "aria-describedby"?: string }> }) {
   const id = useId();
   const [hidden, setHidden] = useState(false);
   const reset = () => setHidden(false);
   return (
-    <span className={cx("lu-tip", hidden && "lu-tip-off")} onPointerLeave={reset} onBlur={reset} onKeyDown={(e) => e.key === "Escape" && setHidden(true)}>
+    <span className={cx("lu-tip", hidden && "lu-tip-off", zoom(size))} onPointerLeave={reset} onBlur={reset} onKeyDown={(e) => e.key === "Escape" && setHidden(true)}>
       {cloneElement(children, { "aria-describedby": id })}
       <span role="tooltip" id={id}>{text}</span>
     </span>
@@ -112,7 +112,7 @@ export function Tooltip({ text, children }: { text: string; children: ReactEleme
 export type Toast = { title: string; tone?: "neutral" | "success" | "warning" | "danger"; duration?: number };
 const ToastContext = createContext<((t: Toast) => void) | null>(null);
 
-export function ToastProvider({ children, closeLabel = "Close" }: { children: ReactNode; closeLabel?: string }) {
+export function ToastProvider({ children, closeLabel = "Close", size }: { children: ReactNode; closeLabel?: string; size?: Size }) {
   const [list, setList] = useState<(Toast & { id: number; out?: boolean })[]>([]);
   const next = useRef(0);
   const remove = useCallback((id: number) => setList((l) => l.map((t) => (t.id === id ? { ...t, out: true } : t))), []);
@@ -125,7 +125,7 @@ export function ToastProvider({ children, closeLabel = "Close" }: { children: Re
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="lu-toasts" aria-live="polite">
+      <div className={cx("lu-toasts", zoom(size))} aria-live="polite">
         {list.map((t) => (
           <div key={t.id} className={cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`, t.out && "lu-out")}
             onAnimationEnd={(e) => t.out && e.target === e.currentTarget && drop(t.id)}>

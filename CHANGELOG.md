@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 - 2026-12-26
+
+### Ditambah
+
+- Ukuran sm, md, lg untuk komponen
+- Variant baru: Spinner, Progress, CircularProgress, Card, Badge, Chip, Alert, Tabs, Accordion, Steps, Table, Countdown, serta bentuk Avatar
+
+### Diperbarui
+
+- Latar Modal lebih pekat agar mudah dibaca
+- Website: kode tampil dalam popup, demo Upload menerima semua file, pilihan ukuran
+
 ## 0.4.0 - 2026-12-26
 
 ### Ditambah

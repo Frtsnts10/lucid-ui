@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Ukuran sm, md, lg untuk komponen", "sm, md and lg sizes for components"],
+      ["Variant baru: Spinner, Progress, CircularProgress, Card, Badge, Chip, Alert, Tabs, Accordion, Steps, Table, Countdown, serta bentuk Avatar", "New variants: Spinner, Progress, CircularProgress, Card, Badge, Chip, Alert, Tabs, Accordion, Steps, Table, Countdown, plus Avatar shape"]
+    ],
+    "updated": [
+      ["Latar Modal lebih pekat agar mudah dibaca", "Modal background is more solid for readability"],
+      ["Website: kode tampil dalam popup, demo Upload menerima semua file, pilihan ukuran", "Website: code opens in a popup, Upload demo accepts any file, size switch"]
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-26",
     "added": [

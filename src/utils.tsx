@@ -1,3 +1,7 @@
+export type Size = "sm" | "md" | "lg";
+/** Class that scales a whole component; "md" is the default look. */
+export const zoom = (size?: Size) => size && size !== "md" && `lu-z-${size}`;
+
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const paths = {

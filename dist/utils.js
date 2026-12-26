@@ -1,4 +1,6 @@
 import { jsx as _jsx } from "react/jsx-runtime";
+/** Class that scales a whole component; "md" is the default look. */
+export const zoom = (size) => size && size !== "md" && `lu-z-${size}`;
 export const cx = (...c) => c.filter(Boolean).join(" ");
 const paths = {
     x: "M6 6l12 12M18 6L6 18", check: "M5 12l5 5 9-10", plus: "M12 5v14M5 12h14", minus: "M5 12h14",

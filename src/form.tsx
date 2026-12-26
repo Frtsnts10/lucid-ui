@@ -1,8 +1,7 @@
 "use client";
 import { useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
-import { cx, Icon } from "./utils.js";
+import { cx, Icon, zoom, type Size } from "./utils.js";
 import { usePresence } from "./overlay.js";
-import type { Size } from "./basic.js";
 
 export type Option = { value: string; label: string };
 type FieldProps = { label: string; error?: string; size?: Size };
@@ -82,20 +81,20 @@ export function Select({ label, error, size, className, options, placeholder, ..
   );
 }
 
-export function Search({ label, className, ...props }: Omit<ComponentPropsWithoutRef<"input">, "size" | "type"> & { label: string }) {
+export function Search({ size, label, className, ...props }: { size?: Size } & Omit<ComponentPropsWithoutRef<"input">, "size" | "type"> & { label: string }) {
   return (
-    <label className={cx("lu-glass lu-search", className)}>
+    <label className={cx("lu-glass lu-search", zoom(size), className)}>
       <Icon name="search" />
       <input placeholder={label} {...props} type="search" aria-label={label} />
     </label>
   );
 }
 
-type CheckProps = Omit<ComponentPropsWithoutRef<"input">, "type"> & { label: ReactNode };
+type CheckProps = Omit<ComponentPropsWithoutRef<"input">, "type" | "size"> & { label: ReactNode };
 
-export function Checkbox({ label, className, ...props }: CheckProps) {
+export function Checkbox({ size, label, className, ...props }: { size?: Size } & CheckProps) {
   return (
-    <label className={cx("lu-check", className)}>
+    <label className={cx("lu-check", zoom(size), className)}>
       <input {...props} type="checkbox" />
       <i aria-hidden><Icon name="check" size={14} /></i>
       <span>{label}</span>
@@ -103,13 +102,13 @@ export function Checkbox({ label, className, ...props }: CheckProps) {
   );
 }
 
-export function RadioGroup({ label, options, value, defaultValue, onChange }:
-  { label: string; options: Option[]; value?: string; defaultValue?: string; onChange?: (v: string) => void }) {
+export function RadioGroup({ size, label, options, value, defaultValue, onChange }:
+  { size?: Size; label: string; options: Option[]; value?: string; defaultValue?: string; onChange?: (v: string) => void }) {
   const name = useId();
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
   return (
-    <fieldset className="lu-radios">
+    <fieldset className={cx("lu-radios", zoom(size))}>
       <legend>{label}</legend>
       {options.map((o) => (
         <label className="lu-check lu-radio" key={o.value}>
@@ -123,9 +122,9 @@ export function RadioGroup({ label, options, value, defaultValue, onChange }:
   );
 }
 
-export function Toggle({ label, className, ...props }: CheckProps) {
+export function Toggle({ size, label, className, ...props }: { size?: Size } & CheckProps) {
   return (
-    <label className={cx("lu-toggle", className)}>
+    <label className={cx("lu-toggle", zoom(size), className)}>
       <span>{label}</span>
       <input {...props} type="checkbox" role="switch" />
       <i aria-hidden />
@@ -133,12 +132,12 @@ export function Toggle({ label, className, ...props }: CheckProps) {
   );
 }
 
-export function Slider({ label, value, defaultValue = 50, min = 0, max = 100, step = 1, onChange, format = String, disabled }:
-  { label: string; value?: number; defaultValue?: number; min?: number; max?: number; step?: number; onChange?: (v: number) => void; format?: (v: number) => string; disabled?: boolean }) {
+export function Slider({ size, label, value, defaultValue = 50, min = 0, max = 100, step = 1, onChange, format = String, disabled }:
+  { size?: Size; label: string; value?: number; defaultValue?: number; min?: number; max?: number; step?: number; onChange?: (v: number) => void; format?: (v: number) => string; disabled?: boolean }) {
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
   return (
-    <label className="lu-slider">
+    <label className={cx("lu-slider", zoom(size))}>
       <span>{label}<output>{format(current)}</output></span>
       <input type="range" aria-label={label} {...{ min, max, step, disabled }} value={current}
         style={{ ["--lu-fill" as string]: `${max > min ? ((current - min) / (max - min)) * 100 : 0}%` }}
@@ -147,13 +146,13 @@ export function Slider({ label, value, defaultValue = 50, min = 0, max = 100, st
   );
 }
 
-export function Stepper({ label, value, defaultValue = 0, min = 0, max = 99, onChange }:
-  { label: string; value?: number; defaultValue?: number; min?: number; max?: number; onChange?: (v: number) => void }) {
+export function Stepper({ size, label, value, defaultValue = 0, min = 0, max = 99, onChange }:
+  { size?: Size; label: string; value?: number; defaultValue?: number; min?: number; max?: number; onChange?: (v: number) => void }) {
   const [inner, setInner] = useState(defaultValue);
   const current = value ?? inner;
   const set = (n: number) => { const v = Math.min(max, Math.max(min, n)); setInner(v); onChange?.(v); };
   return (
-    <span className="lu-glass lu-stepper" role="group" aria-label={label}>
+    <span className={cx("lu-glass lu-stepper", zoom(size))} role="group" aria-label={label}>
       <button type="button" aria-label={`${label} -1`} disabled={current <= min} onClick={() => set(current - 1)}><Icon name="minus" /></button>
       <output aria-live="polite">{current}</output>
       <button type="button" aria-label={`${label} +1`} disabled={current >= max} onClick={() => set(current + 1)}><Icon name="plus" /></button>
@@ -162,11 +161,11 @@ export function Stepper({ label, value, defaultValue = 0, min = 0, max = 99, onC
 }
 
 /** One real input behind the boxes, so paste and SMS autofill work. */
-export function OtpInput({ label, length = 6, value, onChange }: { label: string; length?: number; value?: string; onChange?: (v: string) => void }) {
+export function OtpInput({ size, label, length = 6, value, onChange }: { size?: Size; label: string; length?: number; value?: string; onChange?: (v: string) => void }) {
   const [inner, setInner] = useState("");
   const current = value ?? inner;
   return (
-    <span className="lu-otp">
+    <span className={cx("lu-otp", zoom(size))}>
       <input aria-label={label} inputMode="numeric" autoComplete="one-time-code" value={current}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, length); setInner(v); onChange?.(v); }} />
       {Array.from({ length }, (_, i) => (
@@ -176,8 +175,8 @@ export function OtpInput({ label, length = 6, value, onChange }: { label: string
   );
 }
 
-export function Combobox({ label, options, value, onChange, emptyText = "No results" }:
-  { label: string; options: Option[]; value?: string; onChange?: (v: string) => void; emptyText?: string }) {
+export function Combobox({ size, label, options, value, onChange, emptyText = "No results" }:
+  { size?: Size; label: string; options: Option[]; value?: string; onChange?: (v: string) => void; emptyText?: string }) {
   const id = useId();
   const [inner, setInner] = useState("");
   const [query, setQuery] = useState<string | null>(null); // null = closed
@@ -190,7 +189,7 @@ export function Combobox({ label, options, value, onChange, emptyText = "No resu
   const found = options.filter((o) => o.label.toLowerCase().includes(typed.current.toLowerCase()));
   const pick = (o: Option) => { setInner(o.value); onChange?.(o.value); setQuery(null); };
   return (
-    <div className="lu-combo" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null)}>
+    <div className={cx("lu-combo", zoom(size))} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null)}>
       <label className="lu-glass lu-field lu-md">
         <span>{label}</span>
         <input role="combobox" aria-expanded={open} aria-controls={id} aria-autocomplete="list" autoComplete="off"
@@ -234,8 +233,8 @@ function accepted(file: File, accept?: string) {
 }
 
 /** Checks type and size for convenience only. Validate again on the server. */
-export function Upload({ label, hint, accept, multiple, maxSize, onFiles, onReject }:
-  { label: string; hint?: string; accept?: string; multiple?: boolean; maxSize?: number; onFiles: (f: File[]) => void; onReject?: (f: File[]) => void }) {
+export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject }:
+  { size?: Size; label: string; hint?: string; accept?: string; multiple?: boolean; maxSize?: number; onFiles: (f: File[]) => void; onReject?: (f: File[]) => void }) {
   const [over, setOver] = useState(false);
   const take = (list: FileList | null) => {
     const all = Array.from(list ?? []).slice(0, multiple ? undefined : 1);
@@ -244,7 +243,7 @@ export function Upload({ label, hint, accept, multiple, maxSize, onFiles, onReje
     if (ok.length < all.length) onReject?.(all.filter((f) => !ok.includes(f)));
   };
   return (
-    <label className={cx("lu-glass lu-upload", over && "lu-over")}
+    <label className={cx("lu-glass lu-upload", over && "lu-over", zoom(size))}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
       <input type="file" {...{ accept, multiple }} onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
