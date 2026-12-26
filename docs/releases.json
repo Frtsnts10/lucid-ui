@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.2.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Tombol lihat/sembunyikan password dengan ikon mata", "Show/hide password button with eye icons"]
+    ],
+    "updated": [
+      ["Input email: keyboard email, autofill, dan cek format", "Email input: email keyboard, autofill and format check"],
+      ["Input password: terbaca oleh password manager", "Password input: works with password managers"]
+    ]
+  },
+  {
     "version": "0.1.0",
     "date": "2026-12-26",
     "added": [

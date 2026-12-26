@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 - 2026-12-26
+
+### Ditambah
+
+- Tombol lihat/sembunyikan password dengan ikon mata
+
+### Diperbarui
+
+- Input email: keyboard email, autofill, dan cek format
+- Input password: terbaca oleh password manager
+
 ## 0.1.0 - 2026-12-26
 
 ### Ditambah

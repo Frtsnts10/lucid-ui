@@ -6,9 +6,22 @@ function Field({ label, error, size = "md", id, className, children }) {
     return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("lu-glass lu-field", `lu-${size}`, !!error && "lu-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "lu-error", id: id, children: error })] }));
 }
 const aria = (error, id) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? id : undefined });
-export function Input({ label, error, size, className, ...props }) {
+export function Input({ label, error, size = "md", className, type, onBlur, onChange, invalidEmailText = "Enter a valid email address", showPasswordText = "Show password", hidePasswordText = "Hide password", ...props }) {
     const id = useId();
-    return _jsx(Field, { label, error, size, id, className, children: _jsx("input", { ...props, ...aria(error, id) }) });
+    const [badEmail, setBadEmail] = useState(false);
+    const [shown, setShown] = useState(false);
+    const password = type === "password";
+    const email = type === "email";
+    const message = error || (email && badEmail ? invalidEmailText : undefined);
+    // Keyboard and autofill hints. They come before {...props}, so any of them can be overridden.
+    const hints = email ? { inputMode: "email", autoComplete: "email", autoCapitalize: "none", spellCheck: false }
+        : password ? { autoComplete: "current-password", autoCapitalize: "none", spellCheck: false } : {};
+    const input = (_jsx("input", { ...hints, ...props, id: props.id ?? `${id}i`, type: password && shown ? "text" : type, ...aria(message, id), onBlur: (e) => { setBadEmail(!e.target.validity.valid && e.target.validity.typeMismatch); onBlur?.(e); }, onChange: (e) => { if (badEmail && !e.target.validity.typeMismatch)
+            setBadEmail(false); onChange?.(e); } }));
+    if (!password)
+        return _jsx(Field, { label, error: message, size, id, className, children: input });
+    // A button may not sit inside a <label>, so the password field links its label by id instead.
+    return (_jsxs("div", { className: className, children: [_jsxs("div", { className: cx("lu-glass lu-field lu-password", `lu-${size}`, !!message && "lu-invalid"), children: [_jsx("label", { htmlFor: props.id ?? `${id}i`, children: _jsx("span", { children: label }) }), input, _jsx("button", { type: "button", disabled: props.disabled, "aria-label": shown ? hidePasswordText : showPasswordText, onClick: () => setShown(!shown), children: _jsx(Icon, { name: shown ? "eyeOff" : "eye", size: 20 }) })] }), message && _jsx("p", { className: "lu-error", id: id, children: message })] }));
 }
 export function Textarea({ label, error, size, className, ...props }) {
     const id = useId();

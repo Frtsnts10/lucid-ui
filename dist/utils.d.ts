@@ -10,6 +10,8 @@ declare const paths: {
     up: string;
     search: string;
     upload: string;
+    eye: string;
+    eyeOff: string;
     calendar: string;
     sort: string;
 };
