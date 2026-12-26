@@ -19,7 +19,7 @@ npm install github:Frtsnts10/lucid-ui
 
 ## Pasang lewat ZIP
 
-1. [Download ZIP](https://github.com/Frtsnts10/lucid-ui/archive/refs/heads/main.zip) (atau tombol **Code → Download ZIP**).
+1. [Download ZIP](https://github.com/Frtsnts10/lucid-ui/archive/refs/heads/master.zip) (atau tombol **Code → Download ZIP**).
 2. Ekstrak ke dalam project sebagai `vendor/lucid-ui`.
 3. Jalankan `npm install ./vendor/lucid-ui`.
 
