@@ -257,6 +257,8 @@ const { chromium } = require("playwright");
   assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
   await page.locator(".copy-alert .lu-alert").waitFor({ state: "detached" });
   await page.getByText("Duotone glass", { exact: true }).click();
+  const tops = await page.locator(".size-pick .lu-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok(tops[1].top - tops[0].bottom >= 12 && tops[2].top - tops[1].bottom >= 20, "icon pickers and grid have breathing room");
   assert.equal(await page.locator(".icon-grid .lu-duo").count(), await tiles.count(), "every icon has a duotone layer");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);

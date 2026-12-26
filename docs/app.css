@@ -516,5 +516,5 @@ pre { clear: both; overflow: auto; margin: 0; padding: 12px; border-radius: 14px
 .release h2 { margin: 0; }
 footer { padding: 48px 0 16px; text-align: center; font-size: 13px; color: var(--lucid-muted); }
 
-.size-pick + .size-pick { margin-top: 0; }
-.icon-grid { margin-top: 16px; }
+.size-pick + .size-pick { margin-top: 12px; }
+.icon-grid { margin-top: 20px; }
