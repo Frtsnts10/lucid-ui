@@ -22,8 +22,29 @@ const { chromium } = require("playwright");
   await role("button", "EN").click();
   assert.match(await page.locator("h1").innerText(), /Clear/);
 
+  for (const [width, height] of [[320, 568], [360, 640], [390, 700], [768, 1024], [1366, 650], [1920, 960]]) {
+    await page.setViewportSize({ width, height });
+    for (const lang of ["ID", "EN"]) {
+      await role("button", lang).click();
+      const extra = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      assert.equal(extra, 0, `home scrolls by ${extra}px at ${width}x${height} ${lang}`);
+    }
+  }
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(url + "#/install");
+  assert.equal(await page.locator("pre").count(), 3);
+  await noOverflow("install");
+
   await page.goto(url + "#/components");
   await noOverflow("components");
+  await page.setViewportSize({ width: 1100, height: 800 });
+  const uneven = await page.evaluate(() => [...document.querySelectorAll(".grid")].flatMap((grid) => {
+    const rows = {};
+    for (const c of grid.children) (rows[c.offsetTop] ??= new Set()).add(c.offsetHeight);
+    return Object.values(rows).filter((heights) => heights.size > 1);
+  }).length);
+  assert.equal(uneven, 0, "cards in a row share a height");
+  await page.setViewportSize({ width: 360, height: 740 });
   const card = (name) => page.locator("#" + name);
 
   const email = card("Input").getByLabel("Email");

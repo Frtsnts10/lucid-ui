@@ -22,7 +22,11 @@ h1 { font-size: 34px; letter-spacing: -.03em; }
 h2 { margin: 36px 0 14px; font-size: 22px; }
 h3 { margin: 0; font-size: 16px; }
 .hero { text-align: center; padding: 56px 0 24px; }
-.hero h1 { font-size: clamp(38px, 8vw, 76px); line-height: 1.02; letter-spacing: -.04em; margin: 16px 0; }
+/* The home page fits one screen; very short screens (landscape phones) may still scroll. */
+main.home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.home .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px 0; }
+.home footer { padding: 8px 0 0; }
+.hero h1 { font-size: clamp(32px, min(8vw, 9vh), 76px); line-height: 1.02; letter-spacing: -.04em; margin: 16px 0; }
 .hero p { max-width: 480px; margin: 0 auto 24px; color: var(--lucid-muted); }
 .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 4px; }
 .center { justify-content: center; }
@@ -31,10 +35,11 @@ h3 { margin: 0; font-size: 16px; }
 .cmd .lu-button { flex: none; }
 @media (max-width: 600px) { .cmd { font-size: 12px; gap: 8px; padding-left: 14px; } .top nav { order: 1; width: 100%; justify-content: space-around; margin: 0; } }
 @media (max-width: 340px) { .cmd { font-size: 11px; } }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+@media (max-height: 620px) { .home .hero p { margin-bottom: 12px; font-size: 14px; } .home .cmd { margin-top: 10px; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .grid > * { min-width: 0; }
 .grid > .lu-card { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 110px; }
-.stage { display: flex; flex-direction: column; gap: 10px; min-height: 60px; justify-content: center; padding-block: 8px; }
+.stage { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 60px; justify-content: center; padding-block: 8px; }
 small { color: var(--lucid-muted); }
 summary { cursor: pointer; font-size: 13px; min-height: 32px; }
 .code { position: relative; min-width: 0; }

@@ -35,7 +35,14 @@ function Home({ t }) {
         </div>
         <div className="lu-glass cmd"><span>npm i github:Frtsnts10/lucid-ui</span><Copy text={INSTALL} t={t} /></div>
       </section>
-      <h2>{t("Pasang dalam 3 langkah", "Install in 3 steps")}</h2>
+    </>
+  );
+}
+
+function Install({ t }) {
+  return (
+    <>
+      <h1>{t("Pasang dalam 3 langkah", "Install in 3 steps")}</h1>
       <div className="grid">
         {[["1 · Install", INSTALL], ["2 · Style", 'import "lucid-ui/styles.css";'],
           [t("3 · Pakai", "3 · Use it"), 'import { Button } from "lucid-ui";\n\n<Button variant="primary">\n  Publish\n</Button>']]
@@ -158,16 +165,16 @@ function App() {
   }, [accent]);
 
   const toggleMode = () => setTheme((root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark");
-  const Page = { "#/components": Components, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
+  const Page = { "#/components": Components, "#/install": Install, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
 
   return (
     <ToastProvider>
       <div className="bg" aria-hidden><i /><i /><i /></div>
-      <main>
+      <main className={Page === Home ? "home" : undefined}>
         <header className="lu-glass top">
           <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Lucid UI</a>
           <nav>
-            {[["#/components", t("Komponen", "Components")], ["#/theme", t("Tema", "Theme")], ["#/changelog", "Changelog"]]
+            {[["#/components", t("Komponen", "Components")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
               .map(([href, label]) => <a key={href} href={href} aria-current={route === href ? "page" : undefined}>{label}</a>)}
           </nav>
           <span className="langs" role="group" aria-label="Language">
