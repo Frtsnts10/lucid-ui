@@ -5,6 +5,7 @@
 ### Diperbarui
 
 - Nama baru: Velune UI. Ganti import ke velune-ui, variabel --lucid-* jadi --velune-*, class lu-* jadi vl-*, data-lucid-blur jadi data-velune-blur
+- Logo baru: bulan di balik kaca buram
 
 ## 0.9.0 - 2026-12-26
 
