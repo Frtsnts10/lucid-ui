@@ -4,7 +4,7 @@
 
 <p align="center">Glass-style UI components for Next.js: light and dark, no UI library beyond React.</p>
 
-<p align="center"><a href="https://lucid-ui-beta.vercel.app">Website</a> · <a href="https://lucid-ui-beta.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://velune-ui.vercel.app">Website</a> · <a href="https://velune-ui.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 - 40+ components with frosted glass blur
 - Light and dark follow the device setting
