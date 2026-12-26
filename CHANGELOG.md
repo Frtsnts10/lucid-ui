@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0 - 2026-12-26
+
+### Ditambah
+
+- Tombol: glass, primary, danger, ghost, ikon, 3 ukuran, loading
+- Form: Input, Textarea, Search, Select, Combobox, Checkbox, Radio, Toggle, Slider, Stepper, OTP, Upload
+- Overlay: Modal, Confirm dialog, Sheet/Drawer, Menu, Tooltip
+- Feedback: Toast, Alert, Spinner, Skeleton, Empty state, Progress
+- Navigasi: Navbar, Bottom bar, Sidebar, Tabs, Breadcrumb, Pagination, Steps, Accordion
+- Data: Calendar, Date picker, Table dengan sorting
+- Tampilan: Card, Avatar, Badge, Chip, Carousel, Countdown
+- Light/dark mengikuti perangkat, warna aksen, blur bisa dimatikan
+- Website: contoh komponen, pencarian, tema, ID/EN

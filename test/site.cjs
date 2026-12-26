@@ -1,0 +1,109 @@
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+(async () => {
+  const browser = await chromium.launch();
+  const url = "file://" + path.join(__dirname, "../docs/index.html");
+  const page = await browser.newPage({ viewport: { width: 360, height: 740 }, colorScheme: "dark" });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const noOverflow = async (where) => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360, "overflow on " + where);
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const role = (r, name) => page.getByRole(r, { name, exact: true });
+
+  await page.goto(url);
+  assert.equal(await bg(), "rgb(16, 17, 26)", "follows device dark mode");
+  await role("button", "◐ Mode").click();
+  assert.equal(await bg(), "rgb(247, 248, 252)");
+  await noOverflow("home");
+  await role("button", "EN").click();
+  assert.match(await page.locator("h1").innerText(), /Clear/);
+
+  await page.goto(url + "#/components");
+  await noOverflow("components");
+  const card = (name) => page.locator("#" + name);
+
+  await card("ConfirmDialog").getByRole("button", { name: "Delete file" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  assert.match(await card("ConfirmDialog").innerText(), /Deleted/);
+
+  await card("Sheet").getByRole("button", { name: "Drawer" }).click();
+  assert.ok(await page.getByRole("dialog").isVisible());
+  await page.keyboard.press("Escape");
+
+  await card("Menu").getByRole("button", { name: "Actions" }).click();
+  await card("Menu").getByRole("button", { name: "Rename" }).click();
+  assert.match(await card("Menu").innerText(), /Rename/);
+
+  const combo = card("Combobox").getByRole("combobox");
+  await combo.click();
+  await combo.fill("man");
+  await combo.press("Enter");
+  assert.equal(await combo.inputValue(), "Mango");
+
+  // the open list must sit above the cards that come after it
+  await combo.click();
+  const last = card("Combobox").getByRole("option", { name: "Orange" });
+  await last.click();
+  assert.equal(await combo.inputValue(), "Orange");
+
+  await card("Toast").getByRole("button").click();
+  assert.match(await page.locator(".lu-toasts").innerText(), /Saved/);
+
+  await card("Stepper").getByRole("button", { name: "Quantity +1" }).click();
+  assert.equal(await card("Stepper").locator("output").innerText(), "3");
+
+  await card("OtpInput").getByLabel("Verification code").fill("12a345678");
+  assert.equal(await card("OtpInput").getByLabel("Verification code").inputValue(), "123456");
+
+  const file = card("Upload").locator("input[type=file]");
+  await file.setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  assert.match(await card("Upload").innerText(), /rejected/);
+  await file.setInputFiles({ name: "coast.png", mimeType: "image/png", buffer: Buffer.from("x") });
+  assert.match(await card("Upload").innerText(), /coast\.png/);
+
+  const firstName = () => card("Table").locator("tbody tr").first().locator("td").first().innerText();
+  await card("Table").getByRole("button", { name: "Files" }).click();
+  assert.equal(await firstName(), "Nadia"); // 9 sorts before 30 and 120
+  await card("Table").getByRole("button", { name: "Files" }).click();
+  assert.equal(await firstName(), "Arlo");
+
+  const pressed = card("Calendar").locator('[aria-pressed="true"]');
+  await card("Calendar").locator('button[tabindex="0"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  assert.equal(await pressed.count(), 1);
+
+  await card("DatePicker").getByRole("button", { name: /Due date/ }).click();
+  await card("DatePicker").locator('button[tabindex="0"]').click();
+  assert.equal(await card("DatePicker").locator(".lu-calendar").count(), 0, "picker closes");
+
+  await card("Pagination").getByRole("button", { name: "12" }).click();
+  assert.ok(await card("Pagination").getByRole("button", { name: "Next" }).isDisabled());
+
+  await card("Carousel").getByRole("button", { name: "Next slide" }).click();
+  await page.waitForFunction(() => !document.querySelector("#Carousel .lu-prev").disabled);
+
+  await role("searchbox", "Search components").fill("calendar");
+  assert.equal(await page.locator(".stage").count(), 2); // Calendar and DatePicker
+  await page.locator("#Calendar summary").click();
+  assert.match(await page.locator("#Calendar pre").innerText(), /import \{.*Calendar.*\} from "lucid-ui"/);
+
+  await page.goto(url + "#/theme");
+  await role("button", "Peach").click();
+  assert.match(await page.locator("pre").innerText(), /--lucid-accent: #ffae93/);
+  await page.getByText("Glass blur").click();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.lucidBlur), "off");
+  await noOverflow("theme");
+
+  await page.goto(url + "#/changelog");
+  assert.match(await page.locator("main").innerText(), /0\.1\.0[\s\S]*Added/);
+  assert.equal(await page.locator(".release").count(), 1);
+  await noOverflow("changelog");
+
+  assert.deepEqual(errors, []);
+  console.log("SITE CHECKS PASSED");
+  await browser.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });

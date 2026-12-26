@@ -1,0 +1,103 @@
+"use client";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useId, useState } from "react";
+import { cx, Icon } from "./utils.js";
+function Field({ label, error, size = "md", id, className, children }) {
+    return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("lu-glass lu-field", `lu-${size}`, !!error && "lu-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "lu-error", id: id, children: error })] }));
+}
+const aria = (error, id) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? id : undefined });
+export function Input({ label, error, size, className, ...props }) {
+    const id = useId();
+    return _jsx(Field, { label, error, size, id, className, children: _jsx("input", { ...props, ...aria(error, id) }) });
+}
+export function Textarea({ label, error, size, className, ...props }) {
+    const id = useId();
+    return _jsx(Field, { label, error, size, id, className, children: _jsx("textarea", { rows: 3, ...props, ...aria(error, id) }) });
+}
+export function Select({ label, error, size, className, options, placeholder, ...props }) {
+    const id = useId();
+    return (_jsx(Field, { label, error, size, id, className, children: _jsxs("select", { ...props, ...aria(error, id), children: [placeholder && _jsx("option", { value: "", children: placeholder }), options.map((o) => _jsx("option", { value: o.value, children: o.label }, o.value))] }) }));
+}
+export function Search({ label, className, ...props }) {
+    return (_jsxs("label", { className: cx("lu-glass lu-search", className), children: [_jsx(Icon, { name: "search" }), _jsx("input", { placeholder: label, ...props, type: "search", "aria-label": label })] }));
+}
+export function Checkbox({ label, className, ...props }) {
+    return (_jsxs("label", { className: cx("lu-check", className), children: [_jsx("input", { ...props, type: "checkbox" }), _jsx("i", { "aria-hidden": true, children: _jsx(Icon, { name: "check", size: 14 }) }), _jsx("span", { children: label })] }));
+}
+export function RadioGroup({ label, options, value, defaultValue, onChange }) {
+    const name = useId();
+    const [inner, setInner] = useState(defaultValue);
+    const current = value ?? inner;
+    return (_jsxs("fieldset", { className: "lu-radios", children: [_jsx("legend", { children: label }), options.map((o) => (_jsxs("label", { className: "lu-check lu-radio", children: [_jsx("input", { type: "radio", name: name, value: o.value, checked: current === o.value, onChange: () => { setInner(o.value); onChange?.(o.value); } }), _jsx("i", { "aria-hidden": true }), _jsx("span", { children: o.label })] }, o.value)))] }));
+}
+export function Toggle({ label, className, ...props }) {
+    return (_jsxs("label", { className: cx("lu-toggle", className), children: [_jsx("span", { children: label }), _jsx("input", { ...props, type: "checkbox", role: "switch" }), _jsx("i", { "aria-hidden": true })] }));
+}
+export function Slider({ label, value, defaultValue = 50, min = 0, max = 100, step = 1, onChange, format = String, disabled }) {
+    const [inner, setInner] = useState(defaultValue);
+    const current = value ?? inner;
+    return (_jsxs("label", { className: "lu-slider", children: [_jsxs("span", { children: [label, _jsx("output", { children: format(current) })] }), _jsx("input", { type: "range", "aria-label": label, min, max, step, disabled, value: current, style: { ["--lu-fill"]: `${max > min ? ((current - min) / (max - min)) * 100 : 0}%` }, onChange: (e) => { setInner(+e.target.value); onChange?.(+e.target.value); } })] }));
+}
+export function Stepper({ label, value, defaultValue = 0, min = 0, max = 99, onChange }) {
+    const [inner, setInner] = useState(defaultValue);
+    const current = value ?? inner;
+    const set = (n) => { const v = Math.min(max, Math.max(min, n)); setInner(v); onChange?.(v); };
+    return (_jsxs("span", { className: "lu-glass lu-stepper", role: "group", "aria-label": label, children: [_jsx("button", { type: "button", "aria-label": `${label} -1`, disabled: current <= min, onClick: () => set(current - 1), children: _jsx(Icon, { name: "minus" }) }), _jsx("output", { "aria-live": "polite", children: current }), _jsx("button", { type: "button", "aria-label": `${label} +1`, disabled: current >= max, onClick: () => set(current + 1), children: _jsx(Icon, { name: "plus" }) })] }));
+}
+/** One real input behind the boxes, so paste and SMS autofill work. */
+export function OtpInput({ label, length = 6, value, onChange }) {
+    const [inner, setInner] = useState("");
+    const current = value ?? inner;
+    return (_jsxs("span", { className: "lu-otp", children: [_jsx("input", { "aria-label": label, inputMode: "numeric", autoComplete: "one-time-code", value: current, onChange: (e) => { const v = e.target.value.replace(/\D/g, "").slice(0, length); setInner(v); onChange?.(v); } }), Array.from({ length }, (_, i) => (_jsx("span", { "aria-hidden": true, className: cx("lu-glass", i === Math.min(current.length, length - 1) && "lu-next"), children: current[i] ?? "" }, i)))] }));
+}
+export function Combobox({ label, options, value, onChange, emptyText = "No results" }) {
+    const id = useId();
+    const [inner, setInner] = useState("");
+    const [query, setQuery] = useState(null); // null = closed
+    const [active, setActive] = useState(0);
+    const selected = options.find((o) => o.value === (value ?? inner));
+    const open = query !== null;
+    const found = options.filter((o) => o.label.toLowerCase().includes((query ?? "").toLowerCase()));
+    const pick = (o) => { setInner(o.value); onChange?.(o.value); setQuery(null); };
+    return (_jsxs("div", { className: "lu-combo", onBlur: (e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null), children: [_jsxs("label", { className: "lu-glass lu-field lu-md", children: [_jsx("span", { children: label }), _jsx("input", { role: "combobox", "aria-expanded": open, "aria-controls": id, "aria-autocomplete": "list", autoComplete: "off", "aria-activedescendant": open && found[active] ? `${id}-${active}` : undefined, value: query ?? selected?.label ?? "", onClick: () => { if (!open) {
+                            setQuery("");
+                            setActive(0);
+                        } }, onChange: (e) => { setQuery(e.target.value); setActive(0); }, onKeyDown: (e) => {
+                            if (e.key === "Escape")
+                                setQuery(null);
+                            else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                                e.preventDefault();
+                                if (!open) {
+                                    setQuery("");
+                                    setActive(0);
+                                    return;
+                                }
+                                const n = found.length || 1;
+                                setActive((active + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+                            }
+                            else if (e.key === "Enter" && open) {
+                                e.preventDefault();
+                                if (found[active])
+                                    pick(found[active]);
+                            }
+                        } })] }), open && (_jsxs("ul", { className: "lu-glass lu-pop", role: "listbox", id: id, "aria-label": label, children: [found.map((o, i) => (_jsx("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === selected?.value, className: cx(i === active && "lu-active"), onPointerDown: (e) => e.preventDefault(), onClick: () => pick(o), children: o.label }, o.value))), !found.length && _jsx("li", { className: "lu-none", children: emptyText })] }))] }));
+}
+function accepted(file, accept) {
+    if (!accept)
+        return true;
+    return accept.split(",").map((a) => a.trim().toLowerCase()).some((a) => a.startsWith(".") ? file.name.toLowerCase().endsWith(a)
+        : a.endsWith("/*") ? file.type.startsWith(a.slice(0, -1)) : file.type === a);
+}
+/** Checks type and size for convenience only. Validate again on the server. */
+export function Upload({ label, hint, accept, multiple, maxSize, onFiles, onReject }) {
+    const [over, setOver] = useState(false);
+    const take = (list) => {
+        const all = Array.from(list ?? []).slice(0, multiple ? undefined : 1);
+        const ok = all.filter((f) => accepted(f, accept) && (!maxSize || f.size <= maxSize));
+        if (ok.length)
+            onFiles(ok);
+        if (ok.length < all.length)
+            onReject?.(all.filter((f) => !ok.includes(f)));
+    };
+    return (_jsxs("label", { className: cx("lu-glass lu-upload", over && "lu-over"), onDragOver: (e) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }, children: [_jsx("input", { type: "file", accept, multiple, onChange: (e) => { take(e.target.files); e.target.value = ""; } }), _jsx(Icon, { name: "upload", size: 24 }), _jsx("strong", { children: label }), hint && _jsx("small", { children: hint })] }));
+}

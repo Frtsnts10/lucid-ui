@@ -1,0 +1,40 @@
+import { type ReactNode } from "react";
+export type CalendarProps = {
+    value?: Date | null;
+    onChange?: (d: Date) => void;
+    min?: Date;
+    max?: Date;
+    locale?: string;
+    prevLabel?: string;
+    nextLabel?: string;
+};
+export declare function Calendar({ value, onChange, min, max, locale, prevLabel, nextLabel }: CalendarProps): import("react").JSX.Element;
+export declare function DatePicker({ label, placeholder, value, onChange, ...calendar }: CalendarProps & {
+    label: string;
+    placeholder?: string;
+}): import("react").JSX.Element;
+export type Column<T> = {
+    key: keyof T & string;
+    label: string;
+    sortable?: boolean;
+    render?: (row: T) => ReactNode;
+};
+export declare function compare(a: unknown, b: unknown): number;
+export declare function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText }: {
+    columns: Column<T>[];
+    rows: T[];
+    rowKey: (row: T) => string | number;
+    caption: string;
+    emptyText?: string;
+}): import("react").JSX.Element;
+export declare function Carousel({ slides, label, prevLabel, nextLabel }: {
+    slides: ReactNode[];
+    label: string;
+    prevLabel?: string;
+    nextLabel?: string;
+}): import("react").JSX.Element;
+export declare function Countdown({ until, labels, onDone }: {
+    until: Date;
+    labels?: [string, string, string, string];
+    onDone?: () => void;
+}): import("react").JSX.Element;

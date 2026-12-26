@@ -1,0 +1,131 @@
+"use client";
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { cx, Icon } from "./utils.js";
+import { Button, IconButton } from "./basic.js";
+
+/** Closes a popup on outside click or Escape. */
+export function useDismiss(open: boolean, close: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      close();
+      ref.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open, close]);
+  return ref;
+}
+
+type DialogProps = { open: boolean; onClose: () => void; title: string; children?: ReactNode };
+
+export function Modal({ open, onClose, title, children, className = "lu-modal" }: DialogProps & { className?: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className={cx("lu-glass", className)} aria-labelledby={id} onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}>
+      <div>
+        <h2 id={id}>{title}</h2>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+export function Sheet({ side = "bottom", ...props }: DialogProps & { side?: "bottom" | "left" | "right" }) {
+  return <Modal {...props} className={`lu-sheet lu-sheet-${side}`} />;
+}
+
+export function ConfirmDialog({ open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
+  Omit<DialogProps, "children"> & { onConfirm: () => void; description?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) {
+  return (
+    <Modal open={open} onClose={onClose} title={title}>
+      {description && <p>{description}</p>}
+      <div className="lu-actions">
+        <Button onClick={onClose}>{cancelLabel}</Button>
+        <Button variant={danger ? "danger" : "primary"} onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</Button>
+      </div>
+    </Modal>
+  );
+}
+
+export function Menu({ label, items }: { label: ReactNode; items: { label: string; onSelect: () => void; danger?: boolean }[] }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  return (
+    <div ref={ref} className="lu-menu">
+      <Button aria-expanded={open} onClick={() => setOpen(!open)}>{label}</Button>
+      {open && (
+        <div className="lu-glass lu-pop lu-menu-list">
+          {items.map((item) => (
+            <button type="button" key={item.label} className={cx(item.danger && "lu-danger-text")}
+              onClick={() => { close(); item.onSelect(); }}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Tooltip({ text, children }: { text: string; children: ReactElement<{ "aria-describedby"?: string }> }) {
+  const id = useId();
+  const [hidden, setHidden] = useState(false);
+  const reset = () => setHidden(false);
+  return (
+    <span className={cx("lu-tip", hidden && "lu-tip-off")} onPointerLeave={reset} onBlur={reset} onKeyDown={(e) => e.key === "Escape" && setHidden(true)}>
+      {cloneElement(children, { "aria-describedby": id })}
+      <span role="tooltip" id={id}>{text}</span>
+    </span>
+  );
+}
+
+export type Toast = { title: string; tone?: "neutral" | "success" | "warning" | "danger"; duration?: number };
+const ToastContext = createContext<((t: Toast) => void) | null>(null);
+
+export function ToastProvider({ children, closeLabel = "Close" }: { children: ReactNode; closeLabel?: string }) {
+  const [list, setList] = useState<(Toast & { id: number })[]>([]);
+  const next = useRef(0);
+  const remove = useCallback((id: number) => setList((l) => l.filter((t) => t.id !== id)), []);
+  const show = useCallback((t: Toast) => {
+    const id = ++next.current;
+    setList((l) => [...l, { ...t, id }]);
+    if (t.duration !== 0) setTimeout(() => remove(id), t.duration ?? 4000);
+  }, [remove]);
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      <div className="lu-toasts" aria-live="polite">
+        {list.map((t) => (
+          <div key={t.id} className={cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`)}>
+            <span>{t.title}</span>
+            <IconButton variant="ghost" size="sm" label={closeLabel} onClick={() => remove(t.id)}><Icon name="x" size={14} /></IconButton>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+}
+
+export function useToast() {
+  const show = useContext(ToastContext);
+  if (!show) throw new Error("useToast needs <ToastProvider>");
+  return show;
+}
