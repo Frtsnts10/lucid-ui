@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 - 2026-12-26
+
+### Ditambah
+
+- Website: animasi transisi, loading, dan lazy loading komponen
+- Website: halaman Pasang
+
+### Diperbarui
+
+- Website: logo di bar atas, kartu komponen sejajar, home satu layar
+
 ## 0.2.0 - 2026-12-26
 
 ### Ditambah

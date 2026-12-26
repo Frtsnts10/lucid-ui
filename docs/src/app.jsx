@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Badge, Button, Card, EmptyState, Search, ToastProvider, Toggle } from "lucid-ui";
+import { Badge, Button, Card, EmptyState, Search, Skeleton, ToastProvider, Toggle } from "lucid-ui";
 import * as demos from "./demos.jsx";
 import releases from "../releases.json";
 
@@ -20,6 +20,19 @@ function Copy({ text, t }) {
 }
 
 const Code = ({ text, t }) => <div className="code"><Copy text={text} t={t} /><pre tabIndex={0}>{text}</pre></div>;
+
+// Mounts its children only when they are about to scroll into view.
+function Lazy({ children }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(!("IntersectionObserver" in window));
+  useEffect(() => {
+    if (seen) return;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setSeen(true), { rootMargin: "120px" });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [seen]);
+  return <div className="stage" ref={ref}>{seen ? <div className="appear">{children}</div> : <Skeleton height={60} />}</div>;
+}
 
 function Home({ t }) {
   return (
@@ -74,7 +87,7 @@ function Components({ t }) {
                 <Card key={d.name} id={d.name}>
                   <h3>{d.name}</h3>
                   <small>{t(...d.desc)}</small>
-                  <div className="stage"><Demo /></div>
+                  <Lazy><Demo /></Lazy>
                   <details><summary>{t("Kode", "Code")}</summary><Code text={d.code} t={t} /></details>
                 </Card>
               );
@@ -182,7 +195,7 @@ function App() {
           </span>
           <Button size="sm" onClick={toggleMode}>◐ Mode</Button>
         </header>
-        <Page {...{ t, accent, setAccent, blur, setBlur }} />
+        <div className="page" key={route}><Page {...{ t, accent, setAccent, blur, setBlur }} /></div>
         <footer>Lucid UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
       </main>
     </ToastProvider>
