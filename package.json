@@ -2,6 +2,21 @@
   "name": "velune-ui",
   "version": "0.10.0",
   "description": "Glass UI components for Next.js",
+  "keywords": [
+    "ui",
+    "components",
+    "react",
+    "nextjs",
+    "glassmorphism",
+    "icons",
+    "dark-mode"
+  ],
+  "homepage": "https://velune-ui.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Frtsnts10/velune-ui.git"
+  },
+  "bugs": "https://github.com/Frtsnts10/velune-ui/issues",
   "type": "module",
   "exports": {
     ".": {
