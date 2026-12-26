@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 - 2026-12-26
+
+### Ditambah
+
+- DatePicker dan Calendar: mode birthDate dengan pilihan bulan dan tahun
+- Animasi buka tutup Accordion, popup, dialog, toast, kalender, dan urutan Table
+
+### Diperbarui
+
+- Tanggal lampau tidak bisa dipilih (Calendar, DatePicker, Input date), kecuali tanggal lahir
+- Item aktif Tabs, BottomBar, Sidebar, dan Pagination lebih jelas, dengan sorotan yang bergeser halus
+
 ## 0.3.0 - 2026-12-26
 
 ### Ditambah

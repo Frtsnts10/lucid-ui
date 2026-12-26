@@ -74,6 +74,8 @@ export default function Page() {
 | Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress` |
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
 | Data | `Calendar`, `DatePicker`, `Table` |
+
+Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 | Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
 
 The website's Components page has a live demo and code for each one. TypeScript types list all props.

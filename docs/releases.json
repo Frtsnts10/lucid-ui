@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-26",
+    "added": [
+      ["DatePicker dan Calendar: mode birthDate dengan pilihan bulan dan tahun", "DatePicker and Calendar: birthDate mode with month and year lists"],
+      ["Animasi buka tutup Accordion, popup, dialog, toast, kalender, dan urutan Table", "Open and close animations for Accordion, popups, dialogs, toasts, calendar and Table sorting"]
+    ],
+    "updated": [
+      ["Tanggal lampau tidak bisa dipilih (Calendar, DatePicker, Input date), kecuali tanggal lahir", "Past dates cannot be picked (Calendar, DatePicker, date Input), except for a date of birth"],
+      ["Item aktif Tabs, BottomBar, Sidebar, dan Pagination lebih jelas, dengan sorotan yang bergeser halus", "Clearer active item in Tabs, BottomBar, Sidebar and Pagination, with a sliding highlight"]
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-26",
     "added": [

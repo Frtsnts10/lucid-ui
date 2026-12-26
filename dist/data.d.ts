@@ -2,13 +2,19 @@ import { type ReactNode } from "react";
 export type CalendarProps = {
     value?: Date | null;
     onChange?: (d: Date) => void;
+    /** Earliest selectable day. Defaults to today (1900 with `birthDate`). */
     min?: Date;
+    /** Latest selectable day. No limit by default (today with `birthDate`). */
     max?: Date;
+    /** Date of birth: past days only, with month and year lists. */
+    birthDate?: boolean;
     locale?: string;
     prevLabel?: string;
     nextLabel?: string;
+    monthLabel?: string;
+    yearLabel?: string;
 };
-export declare function Calendar({ value, onChange, min, max, locale, prevLabel, nextLabel }: CalendarProps): import("react").JSX.Element;
+export declare function Calendar({ value, onChange, birthDate, min, max, monthLabel, yearLabel, locale, prevLabel, nextLabel }: CalendarProps): import("react").JSX.Element;
 export declare function DatePicker({ label, placeholder, value, onChange, ...calendar }: CalendarProps & {
     label: string;
     placeholder?: string;

@@ -1,6 +1,12 @@
-import { type ReactElement, type ReactNode } from "react";
+import { type AnimationEvent, type ReactElement, type ReactNode } from "react";
 /** Closes a popup on outside click or Escape. */
 export declare function useDismiss(open: boolean, close: () => void): import("react").RefObject<HTMLDivElement | null>;
+/** Keeps a popup mounted while its closing animation runs. */
+export declare function usePresence(open: boolean): {
+    shown: boolean;
+    leaving: string | undefined;
+    done: (e: AnimationEvent) => void;
+};
 type DialogProps = {
     open: boolean;
     onClose: () => void;

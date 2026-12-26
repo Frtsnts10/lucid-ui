@@ -1,6 +1,7 @@
 "use client";
-import { useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cx, Icon } from "./utils.js";
+import { usePresence } from "./overlay.js";
 import type { Size } from "./basic.js";
 
 export type Option = { value: string; label: string };
@@ -26,6 +27,9 @@ export type InputProps = Omit<ComponentPropsWithoutRef<"input">, "size"> & Field
   hidePasswordText?: string;
 };
 
+// Local date as yyyy-mm-dd (toISOString would give the UTC day).
+const today = () => new Date().toLocaleDateString("en-CA");
+
 export function Input({ label, error, size = "md", className, type, onBlur, onChange,
   invalidEmailText = "Enter a valid email address", showPasswordText = "Show password", hidePasswordText = "Hide password", ...props }: InputProps) {
   const id = useId();
@@ -36,7 +40,9 @@ export function Input({ label, error, size = "md", className, type, onBlur, onCh
   const message = error || (email && badEmail ? invalidEmailText : undefined);
   // Keyboard and autofill hints. They come before {...props}, so any of them can be overridden.
   const hints = email ? { inputMode: "email" as const, autoComplete: "email", autoCapitalize: "none", spellCheck: false }
-    : password ? { autoComplete: "current-password", autoCapitalize: "none", spellCheck: false } : {};
+    : password ? { autoComplete: "current-password", autoCapitalize: "none", spellCheck: false }
+    // Dates may not go back, except a date of birth (autoComplete="bday"), which may not go forward.
+    : type === "date" ? (props.autoComplete === "bday" ? { max: today() } : { min: today() }) : {};
   const input = (
     <input {...hints} {...props} id={props.id ?? `${id}i`} type={password && shown ? "text" : type} {...aria(message, id)}
       onBlur={(e) => { setBadEmail(!e.target.validity.valid && e.target.validity.typeMismatch); onBlur?.(e); }}
@@ -178,7 +184,10 @@ export function Combobox({ label, options, value, onChange, emptyText = "No resu
   const [active, setActive] = useState(0);
   const selected = options.find((o) => o.value === (value ?? inner));
   const open = query !== null;
-  const found = options.filter((o) => o.label.toLowerCase().includes((query ?? "").toLowerCase()));
+  const pop = usePresence(open);
+  const typed = useRef(""); // keeps the list unchanged while it fades out
+  if (query !== null) typed.current = query;
+  const found = options.filter((o) => o.label.toLowerCase().includes(typed.current.toLowerCase()));
   const pick = (o: Option) => { setInner(o.value); onChange?.(o.value); setQuery(null); };
   return (
     <div className="lu-combo" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null)}>
@@ -202,8 +211,8 @@ export function Combobox({ label, options, value, onChange, emptyText = "No resu
             }
           }} />
       </label>
-      {open && (
-        <ul className="lu-glass lu-pop" role="listbox" id={id} aria-label={label}>
+      {pop.shown && (
+        <ul className={cx("lu-glass lu-pop", pop.leaving)} onAnimationEnd={pop.done} role="listbox" id={id} aria-label={label}>
           {found.map((o, i) => (
             <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o.value === selected?.value}
               className={cx(i === active && "lu-active")} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(o)}>

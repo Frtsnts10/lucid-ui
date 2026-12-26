@@ -77,7 +77,7 @@ const { chromium } = require("playwright");
   assert.match(await card("ConfirmDialog").innerText(), /Deleted/);
 
   await card("Sheet").getByRole("button", { name: "Drawer" }).click();
-  assert.ok(await page.getByRole("dialog").isVisible());
+  assert.ok(await page.locator("dialog[open]").isVisible());
   await page.keyboard.press("Escape");
 
   await card("Menu").getByRole("button", { name: "Actions" }).click();
@@ -125,7 +125,38 @@ const { chromium } = require("playwright");
 
   await card("DatePicker").getByRole("button", { name: /Due date/ }).click();
   await card("DatePicker").locator('button[tabindex="0"]').click();
-  assert.equal(await card("DatePicker").locator(".lu-calendar").count(), 0, "picker closes");
+  await card("DatePicker").locator(".lu-calendar").waitFor({ state: "detached" });
+
+  // past days are blocked, except for a date of birth
+  const pick = (name) => card("DatePicker").getByRole("button", { name }).click();
+  await pick(/Due date/);
+  const cal = card("DatePicker").locator(".lu-calendar");
+  const blocked = () => cal.locator('button[aria-disabled="true"]').count();
+  assert.equal(await blocked(), new Date().getDate() - 1, "past days blocked");
+  assert.ok(await cal.locator("header button").first().isDisabled(), "no previous month");
+  await pick(/Due date/);
+  await cal.waitFor({ state: "detached" });
+  await pick(/Birth date/);
+  await cal.getByLabel("Year", { exact: true }).selectOption("1995");
+  await cal.getByLabel("Month", { exact: true }).selectOption("0");
+  assert.equal(await blocked(), 0);
+  await cal.locator('button[tabindex="0"]').click();
+  assert.match(await card("DatePicker").innerText(), /1995/);
+
+  const fold = card("Accordion").locator(".lu-item > button").first();
+  const panel = card("Accordion").locator('.lu-item [role="region"]').first();
+  await fold.click();
+  await panel.waitFor();
+  await fold.click();
+  await panel.waitFor({ state: "hidden" });
+
+  for (const name of ["BottomBar", "Sidebar"]) {
+    const mark = card(name).locator("nav > i");
+    const before = await mark.evaluate((e) => getComputedStyle(e).transform);
+    await card(name).locator("nav button").nth(1).click();
+    await page.waitForTimeout(500);
+    assert.notEqual(await mark.evaluate((e) => getComputedStyle(e).transform), before, `${name} highlight moves`);
+  }
 
   await card("Pagination").getByRole("button", { name: "12" }).click();
   assert.ok(await card("Pagination").getByRole("button", { name: "Next" }).isDisabled());
@@ -146,8 +177,8 @@ const { chromium } = require("playwright");
   await noOverflow("theme");
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 3);
+  assert.match(await page.locator("main").innerText(), /0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 4);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

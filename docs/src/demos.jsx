@@ -279,9 +279,14 @@ export function CalendarDemo() {
   return <Card><Calendar /></Card>;
 }
 
-// @demo DatePicker | Data|Data | Input tanggal dengan kalender.|Date field with a calendar.
+// @demo DatePicker | Data|Data | Kalender tanpa tanggal lampau, kecuali tanggal lahir.|Calendar field; no past dates except a date of birth.
 export function DatePickerDemo() {
-  return <Card><DatePicker label="Due date" /></Card>;
+  return (
+    <Card>
+      <DatePicker label="Due date" />
+      <DatePicker label="Birth date" birthDate />
+    </Card>
+  );
 }
 
 // @demo Table | Data|Data | Klik judul kolom untuk mengurutkan.|Click a column header to sort.

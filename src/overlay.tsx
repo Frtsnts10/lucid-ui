@@ -1,5 +1,5 @@
 "use client";
-import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type AnimationEvent, type ReactElement, type ReactNode } from "react";
 import { cx, Icon } from "./utils.js";
 import { Button, IconButton } from "./basic.js";
 
@@ -23,6 +23,17 @@ export function useDismiss(open: boolean, close: () => void) {
     };
   }, [open, close]);
   return ref;
+}
+
+/** Keeps a popup mounted while its closing animation runs. */
+export function usePresence(open: boolean) {
+  const [mounted, setMounted] = useState(open);
+  if (open && !mounted) setMounted(true);
+  return {
+    shown: open || mounted,
+    leaving: !open && mounted ? "lu-out" : undefined,
+    done: (e: AnimationEvent) => { if (!open && e.target === e.currentTarget) setMounted(false); },
+  };
 }
 
 type DialogProps = { open: boolean; onClose: () => void; title: string; children?: ReactNode };
@@ -68,11 +79,12 @@ export function Menu({ label, items }: { label: ReactNode; items: { label: strin
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
+  const pop = usePresence(open);
   return (
     <div ref={ref} className="lu-menu">
       <Button aria-expanded={open} onClick={() => setOpen(!open)}>{label}</Button>
-      {open && (
-        <div className="lu-glass lu-pop lu-menu-list">
+      {pop.shown && (
+        <div className={cx("lu-glass lu-pop lu-menu-list", pop.leaving)} onAnimationEnd={pop.done}>
           {items.map((item) => (
             <button type="button" key={item.label} className={cx(item.danger && "lu-danger-text")}
               onClick={() => { close(); item.onSelect(); }}>
@@ -101,9 +113,10 @@ export type Toast = { title: string; tone?: "neutral" | "success" | "warning" | 
 const ToastContext = createContext<((t: Toast) => void) | null>(null);
 
 export function ToastProvider({ children, closeLabel = "Close" }: { children: ReactNode; closeLabel?: string }) {
-  const [list, setList] = useState<(Toast & { id: number })[]>([]);
+  const [list, setList] = useState<(Toast & { id: number; out?: boolean })[]>([]);
   const next = useRef(0);
-  const remove = useCallback((id: number) => setList((l) => l.filter((t) => t.id !== id)), []);
+  const remove = useCallback((id: number) => setList((l) => l.map((t) => (t.id === id ? { ...t, out: true } : t))), []);
+  const drop = (id: number) => setList((l) => l.filter((t) => t.id !== id));
   const show = useCallback((t: Toast) => {
     const id = ++next.current;
     setList((l) => [...l, { ...t, id }]);
@@ -114,7 +127,8 @@ export function ToastProvider({ children, closeLabel = "Close" }: { children: Re
       {children}
       <div className="lu-toasts" aria-live="polite">
         {list.map((t) => (
-          <div key={t.id} className={cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`)}>
+          <div key={t.id} className={cx("lu-glass lu-toast", `lu-tone-${t.tone ?? "neutral"}`, t.out && "lu-out")}
+            onAnimationEnd={(e) => t.out && e.target === e.currentTarget && drop(t.id)}>
             <span>{t.title}</span>
             <IconButton variant="ghost" size="sm" label={closeLabel} onClick={() => remove(t.id)}><Icon name="x" size={14} /></IconButton>
           </div>

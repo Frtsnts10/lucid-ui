@@ -1,11 +1,14 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { cx, Icon } from "./utils.js";
+import { usePresence } from "./overlay.js";
 function Field({ label, error, size = "md", id, className, children }) {
     return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("lu-glass lu-field", `lu-${size}`, !!error && "lu-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "lu-error", id: id, children: error })] }));
 }
 const aria = (error, id) => ({ "aria-invalid": !!error || undefined, "aria-describedby": error ? id : undefined });
+// Local date as yyyy-mm-dd (toISOString would give the UTC day).
+const today = () => new Date().toLocaleDateString("en-CA");
 export function Input({ label, error, size = "md", className, type, onBlur, onChange, invalidEmailText = "Enter a valid email address", showPasswordText = "Show password", hidePasswordText = "Hide password", ...props }) {
     const id = useId();
     const [badEmail, setBadEmail] = useState(false);
@@ -15,7 +18,9 @@ export function Input({ label, error, size = "md", className, type, onBlur, onCh
     const message = error || (email && badEmail ? invalidEmailText : undefined);
     // Keyboard and autofill hints. They come before {...props}, so any of them can be overridden.
     const hints = email ? { inputMode: "email", autoComplete: "email", autoCapitalize: "none", spellCheck: false }
-        : password ? { autoComplete: "current-password", autoCapitalize: "none", spellCheck: false } : {};
+        : password ? { autoComplete: "current-password", autoCapitalize: "none", spellCheck: false }
+            // Dates may not go back, except a date of birth (autoComplete="bday"), which may not go forward.
+            : type === "date" ? (props.autoComplete === "bday" ? { max: today() } : { min: today() }) : {};
     const input = (_jsx("input", { ...hints, ...props, id: props.id ?? `${id}i`, type: password && shown ? "text" : type, ...aria(message, id), onBlur: (e) => { setBadEmail(!e.target.validity.valid && e.target.validity.typeMismatch); onBlur?.(e); }, onChange: (e) => { if (badEmail && !e.target.validity.typeMismatch)
             setBadEmail(false); onChange?.(e); } }));
     if (!password)
@@ -70,7 +75,11 @@ export function Combobox({ label, options, value, onChange, emptyText = "No resu
     const [active, setActive] = useState(0);
     const selected = options.find((o) => o.value === (value ?? inner));
     const open = query !== null;
-    const found = options.filter((o) => o.label.toLowerCase().includes((query ?? "").toLowerCase()));
+    const pop = usePresence(open);
+    const typed = useRef(""); // keeps the list unchanged while it fades out
+    if (query !== null)
+        typed.current = query;
+    const found = options.filter((o) => o.label.toLowerCase().includes(typed.current.toLowerCase()));
     const pick = (o) => { setInner(o.value); onChange?.(o.value); setQuery(null); };
     return (_jsxs("div", { className: "lu-combo", onBlur: (e) => !e.currentTarget.contains(e.relatedTarget) && setQuery(null), children: [_jsxs("label", { className: "lu-glass lu-field lu-md", children: [_jsx("span", { children: label }), _jsx("input", { role: "combobox", "aria-expanded": open, "aria-controls": id, "aria-autocomplete": "list", autoComplete: "off", "aria-activedescendant": open && found[active] ? `${id}-${active}` : undefined, value: query ?? selected?.label ?? "", onClick: () => { if (!open) {
                             setQuery("");
@@ -93,7 +102,7 @@ export function Combobox({ label, options, value, onChange, emptyText = "No resu
                                 if (found[active])
                                     pick(found[active]);
                             }
-                        } })] }), open && (_jsxs("ul", { className: "lu-glass lu-pop", role: "listbox", id: id, "aria-label": label, children: [found.map((o, i) => (_jsx("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === selected?.value, className: cx(i === active && "lu-active"), onPointerDown: (e) => e.preventDefault(), onClick: () => pick(o), children: o.label }, o.value))), !found.length && _jsx("li", { className: "lu-none", children: emptyText })] }))] }));
+                        } })] }), pop.shown && (_jsxs("ul", { className: cx("lu-glass lu-pop", pop.leaving), onAnimationEnd: pop.done, role: "listbox", id: id, "aria-label": label, children: [found.map((o, i) => (_jsx("li", { id: `${id}-${i}`, role: "option", "aria-selected": o.value === selected?.value, className: cx(i === active && "lu-active"), onPointerDown: (e) => e.preventDefault(), onClick: () => pick(o), children: o.label }, o.value))), !found.length && _jsx("li", { className: "lu-none", children: emptyText })] }))] }));
 }
 function accepted(file, accept) {
     if (!accept)
