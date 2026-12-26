@@ -67,13 +67,31 @@ main > .lu-card > * + * { margin-top: 12px; }
 .pv-side { position: sticky; top: 96px; }
 .pv-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .pv-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; align-items: stretch; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
 .pv h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.pv h2.pv-title { margin: 8px 0 0; font-size: 16px; }
+.pv-split { display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 12px; }
+.pv-split.pv-even { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.pv-grow > :last-child { flex: 1; }
+.pv-split > .pv-grow { display: flex; flex-direction: column; }
+.pv-split .lu-calendar { display: block; margin: 0 auto; padding-inline: 0; }
+.pv-rings { display: flex; justify-content: space-around; margin-bottom: 16px; }
+.pv-rings figure { display: grid; justify-items: center; gap: 6px; margin: 0; font-size: 13px; }
+.pv-center { display: grid; justify-items: center; align-content: center; gap: 8px; }
 .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.pv-row > .lu-datepicker { min-width: 220px; }
+.pv-options { gap: 32px; }
+.pv-end { justify-content: flex-end; }
+.pv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pv-tools > .lu-datepicker { flex: 1; min-width: 220px; }
+.pv-tools .lu-button { min-height: calc(62px * var(--lucid-space, 1)); }
+.pv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; }
+.pv-wide { grid-column: 1 / -1; }
+.pv-pager { display: flex; justify-content: center; }
 .pv-fill { flex: 1; min-width: 140px; }
 .pv-slide { display: grid; justify-items: center; gap: 8px; padding: 28px; }
-.pv-icons { display: flex; flex-wrap: wrap; gap: 4px; }
+.pv-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; justify-items: center; }
+@media (max-width: 860px) { .pv-split, .pv-split.pv-even, .pv-form { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 500px) { .pv-tools > .lu-datepicker { flex-basis: 100%; } .pv-tools > :not(.lu-datepicker) { flex: 1; } .pv-tools > :not(.lu-datepicker):not(.lu-button) { display: grid; } }
 .pv-bottom { display: none; position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 40; }
 @media (max-width: 720px) { .pv-body { grid-template-columns: minmax(0, 1fr); } .pv-side { display: none; } .pv-bottom { display: block; } }
 /* Motion: transform and opacity only, so it stays smooth. */

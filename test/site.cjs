@@ -301,6 +301,26 @@ const { chromium } = require("playwright");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow on preview ${item} at ${width}`);
     }
   }
+  // nothing on the dashboard spills out of its card
+  for (const width of [320, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Home" }).click();
+    const spill = await page.locator(".pv .lu-calendar").evaluate((c) => c.getBoundingClientRect().right - c.closest(".lu-card").getBoundingClientRect().right);
+    assert.ok(spill <= 0, `calendar spills by ${spill} at ${width}`);
+  }
+  for (const width of [390, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Orders" }).click();
+    for (const name of [/Filter/, /Actions/]) {
+      const button = page.locator(".pv-tools").getByRole("button", { name });
+      await button.click({ trial: true }); // visible and not covered
+      assert.ok((await button.boundingBox()).height <= 70, `toolbar button stretched at ${width}`);
+    }
+  }
+  await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Products" }).click();
+  const heights = await page.locator(".pv-form .lu-field:not(textarea):not(:has(textarea))").evaluateAll((l) => [...new Set(l.map((e) => e.offsetHeight))]);
+  assert.equal(heights.length, 1, `form fields differ in height: ${heights}`);
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Settings" }).click();
   assert.ok(await page.locator(".pv-icons button").count() >= 70);
   await page.locator(".pv-icons").getByRole("button", { name: "star", exact: true }).click();
@@ -319,8 +339,8 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 10);
+  assert.match(await page.locator("main").innerText(), /0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 11);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);
