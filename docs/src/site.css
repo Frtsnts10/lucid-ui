@@ -58,6 +58,24 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .appear .lu-card:not(.lu-stat) > * + * { margin-top: 10px; }
 .copy-alert { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60; display: flex; justify-content: center; pointer-events: none; }
 .copy-alert .lu-alert { background: var(--lucid-pop); animation: enter .25s ease-out; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.theme-grid .lu-card { display: grid; gap: 12px; align-content: start; }
+main > .lu-card { margin-top: 16px; }
+main > .lu-card > * + * { margin-top: 12px; }
+.pv { display: grid; gap: 12px; }
+.pv-body { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; }
+.pv-side { position: sticky; top: 96px; }
+.pv-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.pv-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; align-items: stretch; }
+.pv h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pv-row > .lu-datepicker { min-width: 220px; }
+.pv-fill { flex: 1; min-width: 140px; }
+.pv-slide { display: grid; justify-items: center; gap: 8px; padding: 28px; }
+.pv-icons { display: flex; flex-wrap: wrap; gap: 4px; }
+.pv-bottom { display: none; position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 40; }
+@media (max-width: 720px) { .pv-body { grid-template-columns: minmax(0, 1fr); } .pv-side { display: none; } .pv-bottom { display: block; } }
 /* Motion: transform and opacity only, so it stays smooth. */
 .page { animation: enter .35s cubic-bezier(.2, .8, .2, 1) backwards; }
 .home .page { flex: 1; display: flex; flex-direction: column; }

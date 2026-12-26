@@ -94,6 +94,17 @@ Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes 
 
 `Avatar` and `AvatarGroup` also take `shape="circle" | "square"`.
 
+### Theme
+
+```ts
+import { makeTheme, ThemeToggle, themeScript } from "lucid-ui";
+
+const css = makeTheme({ color: "#ffae93", shape: "round", density: "compact", font: "Georgia, serif", blur: 20 });
+// Render it once: <style>{css}</style>
+```
+
+Light and dark accents are worked out from one color so text on them stays readable. `<ThemeToggle />` switches light, dark and system and remembers the choice; put `themeScript` in a `<script>` in `<head>` to avoid a flash on load.
+
 ### Icons
 
 The pack's own icons, drawn on a 24px grid. They follow the text colour.

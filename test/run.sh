@@ -11,7 +11,8 @@ cp "$root/test/page.jsx" "$app/app/page.jsx"
 cp "$root/docs/src/demos.jsx" "$app/app/demos.jsx"
 cat > "$app/app/layout.jsx" <<'JS'
 import "lucid-ui/styles.css";
-export default function L({ children }) { return <html lang="en"><body>{children}</body></html>; }
+import { makeTheme, themeScript } from "lucid-ui";
+export default function L({ children }) { return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /><style>{makeTheme({ color: "#ffae93" })}</style></head><body>{children}</body></html>; }
 JS
 cd "$app"
 echo '{"name":"t","private":true}' > package.json

@@ -15,7 +15,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url);
   assert.equal(await bg(), "rgb(16, 17, 26)", "follows device dark mode");
-  await role("button", "◐ Mode").click();
+  await role("button", "Mode: System").click();
   assert.equal(await bg(), "rgb(247, 248, 252)");
   await noOverflow("home");
   assert.ok(await page.locator(".brand img").evaluate((i) => i.complete && i.naturalWidth > 0), "header logo loads");
@@ -266,9 +266,48 @@ const { chromium } = require("playwright");
   assert.equal(await page.evaluate(() => document.documentElement.dataset.lucidBlur), "off");
   await noOverflow("theme");
 
+  // theme: the choice applies site-wide, survives reload, and keeps readable text
+  const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--lucid-accent").trim());
+  await role("tab", "Sharp").click().catch(() => page.getByText("Sharp", { exact: true }).click());
+  await page.reload();
+  assert.equal(await accentNow(), "#ffae93");
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--lucid-round").trim()), "0.35");
+  await page.getByRole("button", { name: "Reset" }).click();
+
+  // accent text stays readable for any input colour, in both modes
+  const { accents, contrast, makeTheme } = await import(path.join(__dirname, "../dist/make-theme.js"));
+  for (let i = 0; i < 4096; i += 7) {
+    const color = "#" + [...i.toString(16).padStart(3, "0")].map((c) => c + c).join("");
+    for (const mode of ["light", "dark"]) {
+      const a = accents(color, color, mode);
+      assert.ok(contrast(a.on, a.accent) >= 4.5, `text on ${color} ${mode}`);
+    }
+  }
+  assert.equal(makeTheme({ color: "red;}body{", font: "x}</style>" }).includes("body{"), false);
+  assert.equal(makeTheme({ font: "x}</style>" }).includes("<"), false);
+
+  // example page: uses every component and every icon, on each menu
+  const source = require("node:fs").readFileSync(path.join(__dirname, "../docs/src/preview.jsx"), "utf8");
+  const lib = require("node:fs").readdirSync(path.join(__dirname, "../src")).map((f) => require("node:fs").readFileSync(path.join(__dirname, "../src", f), "utf8")).join("");
+  const names = [...lib.matchAll(/^export (?:function|const) ([A-Z][a-z]\w*)\b(?=\(| = \()/gm)].map((m) => m[1]).filter((n) => n !== "ToastProvider");
+  assert.ok(names.length >= 50, `components found: ${names.length}`);
+  assert.deepEqual(names.filter((n) => !new RegExp(`<${n}\\b`).test(source)), [], "components missing from the example page");
+  for (const width of [1100, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(url + "#/preview");
+    const menu = page.getByRole("navigation", { name: "Menu" });
+    for (const item of ["Orders", "Products", "Customers", "Settings", "Home"]) {
+      await menu.getByRole("button", { name: item }).click();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow on preview ${item} at ${width}`);
+    }
+  }
+  await page.getByRole("navigation", { name: "Menu" }).getByRole("button", { name: "Settings" }).click();
+  assert.ok(await page.locator(".pv-icons button").count() >= 70);
+  await page.locator(".pv-icons").getByRole("button", { name: "star", exact: true }).click();
+
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 9);
+  assert.match(await page.locator("main").innerText(), /0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 10);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);
