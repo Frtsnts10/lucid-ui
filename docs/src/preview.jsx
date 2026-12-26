@@ -215,7 +215,7 @@ export function Preview({ t }) {
       <h1>{t("Contoh halaman", "Example page")}</h1>
       <p>{t("Aplikasi toko contoh yang memakai semua komponen dan icon. Ikut tema yang kamu atur.", "A sample shop app using every component and icon. It follows your theme.")}</p>
       <div className="pv">
-        <Navbar brand={<><Icon name={shopIcon} /> Toko Lumen</>}>
+        <Navbar brand={<><Icon name={shopIcon} size={22} variant="duotone" /> Toko Lumen</>}>
           <ThemeToggle variant="button" size="sm" />
           <IconButton size="sm" variant="ghost" label={t("Notifikasi", "Notifications")}><Icon name="bell" /></IconButton>
           <Avatar name="Filo Toko" size="sm" />

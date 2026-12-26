@@ -313,6 +313,8 @@ ul.lu-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .lu-datatable > .lu-pages { justify-content: center; }
 .lu-table .lu-check { min-height: 32px; }
 .lu-table :is(th, td):has(> .lu-check) { width: 1%; }
+.lu-duo { fill: var(--lucid-duo, var(--lucid-accent)); stroke: none; opacity: var(--lucid-duo-opacity, .25); }
+.lu-primary .lu-duo { fill: currentColor; }
 .lu-navbar > strong { display: flex; align-items: center; gap: 8px; }
 .lu-table tbody tr.lu-picked { background: rgb(128 128 128 / .2); }
 
@@ -513,3 +515,6 @@ pre { clear: both; overflow: auto; margin: 0; padding: 12px; border-radius: 14px
 .release { margin-bottom: 14px; }
 .release h2 { margin: 0; }
 footer { padding: 48px 0 16px; text-align: center; font-size: 13px; color: var(--lucid-muted); }
+
+.size-pick + .size-pick { margin-top: 0; }
+.icon-grid { margin-top: 16px; }

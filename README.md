@@ -114,9 +114,10 @@ The pack's own icons, drawn on a 24px grid. They follow the text colour.
 ```tsx
 <Icon name="home" size={24} />
 <Icon name="alert" label="Warning" />
+<Icon name="home" size={32} variant="duotone" />
 ```
 
-`iconNames` lists them all; the website's Icons page lets you search and copy them.
+`variant="duotone"` adds a tinted glass layer in the accent color (best from 24px). `iconNames` lists them all; the website's Icons page lets you search and copy them.
 
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 

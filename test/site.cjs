@@ -256,6 +256,10 @@ const { chromium } = require("playwright");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
   await page.locator(".copy-alert .lu-alert").waitFor({ state: "detached" });
+  await page.getByText("Duotone glass", { exact: true }).click();
+  assert.equal(await page.locator(".icon-grid .lu-duo").count(), await tiles.count(), "every icon has a duotone layer");
+  await tiles.filter({ hasText: "moon" }).click();
+  assert.match(await page.locator(".copy-alert .lu-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);
   await role("searchbox", "Search icons").fill("trash");
   assert.equal(await tiles.count(), 1);
 
@@ -339,8 +343,8 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 11);
+  assert.match(await page.locator("main").innerText(), /0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 12);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);
