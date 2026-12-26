@@ -269,7 +269,7 @@ const { chromium } = require("playwright");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
   await page.locator(".copy-alert .vl-alert").waitFor({ state: "detached" });
-  await page.getByText("Duotone glass", { exact: true }).click();
+  await page.getByText("Duotone", { exact: true }).click();
   const tops = await page.locator(".icon-picks .vl-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
   assert.ok(tops[1].top - tops[0].bottom >= 12 && tops[2].top - tops[1].bottom >= 12 && tops[3].top - tops[2].bottom >= 20, "icon pickers and grid have breathing room");
   {
@@ -281,6 +281,14 @@ const { chromium } = require("playwright");
   assert.equal(await page.locator(".icon-grid .vl-duo").count(), await tiles.count(), "every icon has a duotone layer");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);
+  for (const [label, strokes] of [["Doodle", 1], ["Sketch", 2], ["Marker", 1]]) {
+    await page.locator(".icon-picks label").filter({ hasText: label }).click();
+    const drawn = await page.locator(".icon-grid svg").evaluateAll((l) => l.map((e) => [...e.querySelectorAll("path")].map((q) => q.getAttribute("d"))));
+    assert.ok(drawn.every((ds) => (label === "Marker" ? ds.length >= strokes : ds.length === strokes) && ds.every((d) => d && !/NaN|Infinity/.test(d))), `every icon draws as ${label}`);
+    // the shaken line stays on the outline it came from
+    const stray = await page.locator(".icon-grid svg").evaluateAll((l) => l.filter((e) => { const b = e.querySelector("path:last-child").getBBox(); return b.x < 0 || b.y < 0 || b.x + b.width > 24 || b.y + b.height > 24; }).map((e) => e.parentElement.textContent));
+    assert.deepEqual(stray, [], `${label} icons stay inside their box`);
+  }
   await role("searchbox", "Search icons").fill("trash");
   assert.equal(await tiles.count(), 1);
 
@@ -406,8 +414,8 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto(url + "#/changelog");
-  assert.match(await page.locator("main").innerText(), /0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 15);
+  assert.match(await page.locator("main").innerText(), /0\.13\.0[\s\S]*0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
+  assert.equal(await page.locator(".release").count(), 16);
   await noOverflow("changelog");
 
   { // 0.12 components

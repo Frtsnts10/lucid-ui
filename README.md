@@ -145,7 +145,7 @@ The pack's own icons, drawn on a 24px grid. They follow the text colour.
 <Icon name="home" weight="bold" />
 ```
 
-`weight` is `regular` (default), `medium`, `bold` or `heavy`. `variant="duotone"` adds a tinted glass layer in the accent color (best from 24px). `iconNames` lists them all; the website's Icons page lets you search and copy them.
+`weight` is `regular` (default), `medium`, `bold` or `heavy`. `variant="duotone"` adds a tinted glass layer in the accent color (best from 24px). `variant="doodle"` (a shaky hand line), `"sketch"` (two pencil lines) and `"marker"` (a line over a loose peach fill) draw any icon by hand; the last two read best from 24px. `--velune-marker` sets the marker color. `iconNames` lists them all; the website's Icons page lets you search and copy them.
 
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 

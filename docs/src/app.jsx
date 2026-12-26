@@ -77,7 +77,7 @@ function Icons({ t }) {
   const [px, setPx] = useState("24");
   const [variant, setVariant] = useState("outline");
   const [weight, setWeight] = useState("regular");
-  const code = (n) => `<Icon name="${n}"${variant === "duotone" ? ' variant="duotone"' : ""}${weight === "regular" ? "" : ` weight="${weight}"`} />`;
+  const code = (n) => `<Icon name="${n}"${variant === "outline" ? "" : ` variant="${variant}"`}${weight === "regular" ? "" : ` weight="${weight}"`} />`;
   const found = iconNames.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
   const copy = (n) => navigator.clipboard.writeText(code(n)).then(() => setCopied({ text: code(n), ok: true }), () => setCopied({ text: code(n), ok: false }));
   return (
@@ -87,7 +87,7 @@ function Icons({ t }) {
       <Search label={t("Cari icon", "Search icons")} value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="icon-picks">
         <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
-        <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[{ value: "outline", label: "Outline" }, { value: "duotone", label: "Duotone glass" }]} />
+        <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[["outline", "Outline"], ["duotone", "Duotone"], ["doodle", "Doodle"], ["sketch", "Sketch"], ["marker", "Marker"]].map(([value, label]) => ({ value, label }))} />
         <Tabs label={t("Tebal", "Weight")} value={weight} onChange={setWeight} items={[["regular", "Regular"], ["medium", "Medium"], ["bold", "Bold"], ["heavy", "Heavy"]].map(([value, label]) => ({ value, label }))} />
       </div>
       {/* fixed, so it shows wherever you are in the grid */}
