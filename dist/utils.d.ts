@@ -79,9 +79,17 @@ export type IconName = keyof typeof paths;
 /** Every icon in the pack, for pickers and docs. */
 export declare const iconNames: IconName[];
 /** Decorative by default. Give a `label` when the icon carries meaning on its own. */
-export declare function Icon({ name, size, strokeWidth, label, variant }: {
+export declare const iconWeights: {
+    regular: number;
+    medium: number;
+    bold: number;
+    heavy: number;
+};
+export type IconWeight = keyof typeof iconWeights;
+export declare function Icon({ name, size, weight, strokeWidth, label, variant }: {
     name: IconName;
     size?: number;
+    weight?: IconWeight; /** Exact line width; wins over `weight`. */
     strokeWidth?: number;
     label?: string;
     variant?: "outline" | "duotone";

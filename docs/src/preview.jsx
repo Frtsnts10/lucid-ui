@@ -6,12 +6,15 @@ import {
   Input, List, Menu, Modal, MultiSelect, Navbar, OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar,
   Skeleton, Slider, Spinner, StatCard, Stepper, Steps, Table, Tabs, Textarea, ThemeToggle, TimePicker, Toggle, Tooltip, Upload,
   iconNames, useToast,
+  BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
 } from "velune-ui";
 
 const PEOPLE = ["Nadia Rahman", "Arlo Okafor", "Imani Moreau", "Budi Santoso", "Sari Dewi", "Dian Putri"];
 const ORDERS = PEOPLE.map((name, i) => ({ id: `#${1042 - i}`, name, status: i % 3 === 1 ? "Pending" : "Paid", total: [125000, 48000, 310000, 76000, 92000, 154000][i] }));
 const rupiah = (n) => `Rp ${n.toLocaleString("id-ID")}`;
 const opts = (list) => list.map((v) => ({ value: v, label: v }));
+
+const series = (rows) => rows.map(([label, value]) => ({ label, value }));
 
 function Dashboard({ t }) {
   const [range, setRange] = useState("week");
@@ -27,6 +30,19 @@ function Dashboard({ t }) {
         <StatCard label={t("Pelanggan", "Customers")} value="1.204" change={12} icon="users" />
       </div>
       <Alert tone="warning" title={t("3 produk hampir habis", "3 products are running low")} />
+      <Card className="pv-stack">
+        <h3><Icon name="chart" /> {t("Penjualan", "Sales")}</h3>
+        <LineChart label={t("Penjualan per bulan", "Sales per month")} data={series([["Jan", 40], ["Feb", 55], ["Mar", 48], ["Apr", 72], ["May", 90]])} />
+        <Divider label={t("Minggu ini", "This week")} />
+        <div className="pv-split pv-even">
+          <BarChart label={t("Pesanan per hari", "Orders per day")} data={series([["Mon", 12], ["Tue", 19], ["Wed", 8], ["Thu", 24], ["Fri", 30]])} />
+          <DonutChart label={t("Cara bayar", "Payments")} data={series([["QRIS", 52], ["Cash", 28], ["Card", 20]])} />
+        </div>
+      </Card>
+      <Card className="pv-stack">
+        <h3><Icon name="lock" /> {t("Saldo toko", "Shop balance")}</h3>
+        <Veil showLabel={t("Tampilkan", "Show")} hideLabel={t("Tutup", "Hide")}><h2>Rp 48.250.000</h2><small>BCA 8820 1145 903</small></Veil>
+      </Card>
       <Carousel label="Promo" slides={[[t("Promo akhir tahun", "Year-end sale"), "star"], [t("Gratis ongkir", "Free delivery"), "send"]].map(([text, icon]) => (
         <Card key={text} className="pv-slide"><Icon name={icon} size={32} /><strong>{text}</strong></Card>
       ))} />
@@ -98,9 +114,23 @@ function Orders({ t }) {
       </Sheet>
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} danger title={t("Hapus semua draf?", "Delete all drafts?")}
         confirmLabel={t("Hapus", "Delete")} cancelLabel={t("Batal", "Cancel")} onConfirm={() => toast({ title: t("Draf dihapus", "Drafts deleted") })} />
+      <div className="pv-split pv-even">
+        <Card className="pv-stack">
+          <h3><Icon name="clock" /> {t("Riwayat", "History")}</h3>
+          <Timeline items={[{ title: t("Dipesan", "Ordered"), time: "09:12", icon: "cart", tone: "success" }, { title: t("Dikemas", "Packed"), time: "10:40", icon: "check", tone: "success" }, { title: t("Diantar", "On the way"), time: "11:05", icon: "send" }]} />
+        </Card>
+        <Card className="pv-stack">
+          <Popover label={t("Info kurir", "Courier info")}><strong>Budi</strong><br />B 1234 VL</Popover>
+          <ContextMenu items={[{ label: t("Cetak", "Print"), onSelect: () => toast({ title: t("Dicetak", "Printed"), tone: "success" }) }]}>
+            <Card variant="outline">{t("Klik kanan di sini", "Right click here")}</Card>
+          </ContextMenu>
+        </Card>
+      </div>
     </>
   );
 }
+
+const art = (from, to, alt) => ({ alt, src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><linearGradient id="g" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient><rect width="640" height="480" fill="url(#g)"/></svg>`)}` });
 
 function Products({ t }) {
   const toast = useToast();
@@ -135,6 +165,11 @@ function Products({ t }) {
           <Toggle label={t("Tampilkan di toko", "Show in shop")} defaultChecked />
           <Checkbox label={t("Kena pajak", "Taxable")} />
         </div>
+        <div className="pv-wide"><TagInput label={t("Kata kunci", "Keywords")} placeholder={t("Ketik lalu Enter", "Type, then Enter")} defaultValue={["arabika"]} /></div>
+        <ColorPicker label={t("Warna label", "Label color")} />
+        <div>{t("Nilai pembeli", "Buyer rating")}<br /><Rating label={t("Nilai pembeli", "Buyer rating")} value={4} readOnly /></div>
+        <div className="pv-wide"><UploadList files={[{ name: "menu.pdf", progress: 100 }, { name: "poster.png", progress: 60 }]} /></div>
+        <div className="pv-wide"><Lightbox images={[art("#ffcf8a", "#ff9a8b", "Latte"), art("#9ad7e6", "#8a6fd1", "Cold brew"), art("#3fd0bd", "#c9c2ff", "Matcha")]} /></div>
         <div className="pv-row pv-wide pv-end">
           <Button type="reset" variant="ghost">Reset</Button>
           <Button type="submit" variant="primary" loading={saving}>{t("Simpan", "Save")}</Button>
@@ -163,6 +198,18 @@ function Customers({ t }) {
       ) : (
         <EmptyState title={t("Tidak ada pelanggan", "No customers")} action={<Button onClick={() => setQuery("")}>Reset</Button>} />
       )}
+      <div className="pv-split pv-even">
+        <Card className="pv-stack">
+          <h3><Icon name="chat" /> {t("Obrolan", "Chat")}</h3>
+          <ChatBubble author="Nadia" time="09:12">{t("Pesanan saya sudah siap?", "Is my order ready?")}</ChatBubble>
+          <ChatBubble side="out" time="09:13">{t("Sedang diantar!", "On its way!")}</ChatBubble>
+          <PhoneInput label="WhatsApp" />
+        </Card>
+        <Card className="pv-stack">
+          <h3><Icon name="folder" /> {t("Dokumen", "Documents")}</h3>
+          <Tree label={t("Dokumen", "Documents")} nodes={[{ id: "inv", label: "Invoice", children: [{ id: "a", label: "1042.pdf" }, { id: "b", label: "1041.pdf" }] }, { id: "c", label: "harga.xlsx" }]} />
+        </Card>
+      </div>
     </>
   );
 }
@@ -205,6 +252,7 @@ const PAGES = { home: Dashboard, orders: Orders, products: Products, customers: 
 export function Preview({ t }) {
   const [page, setPage] = useState("home");
   const [shopIcon, setShopIcon] = useState("home");
+  const [commands, setCommands] = useState(false);
   const items = [["home", t("Beranda", "Home"), "home"], ["orders", t("Pesanan", "Orders"), "cart"], ["products", t("Produk", "Products"), "tag"],
     ["customers", t("Pelanggan", "Customers"), "users"], ["settings", t("Atur", "Settings"), "settings"]]
     .map(([value, label, icon]) => ({ value, label, icon: <Icon name={icon} /> }));
@@ -216,10 +264,14 @@ export function Preview({ t }) {
       <p>{t("Aplikasi toko contoh yang memakai semua komponen dan icon. Ikut tema yang kamu atur.", "A sample shop app using every component and icon. It follows your theme.")}</p>
       <div className="pv">
         <Navbar brand={<><Icon name={shopIcon} size={22} variant="duotone" /> Toko Lumen</>}>
+          <IconButton size="sm" variant="ghost" label={t("Perintah (Ctrl+K)", "Commands (Ctrl+K)")} onClick={() => setCommands(true)}><Icon name="search" /></IconButton>
           <ThemeToggle variant="button" size="sm" />
           <IconButton size="sm" variant="ghost" label={t("Notifikasi", "Notifications")}><Icon name="bell" /></IconButton>
           <Avatar name="Filo Toko" size="sm" />
         </Navbar>
+        <CommandPalette open={commands} onOpen={() => setCommands(true)} onClose={() => setCommands(false)} label={t("Perintah", "Commands")} placeholder={t("Ketik perintah", "Type a command")}
+          items={items.map((i) => ({ label: `${t("Buka", "Open")} ${i.label}`, onSelect: () => setPage(i.value) }))} />
+        <div className="pv-row"><Kbd>Ctrl K</Kbd><small>{t("untuk perintah cepat", "for quick commands")}</small></div>
         <div className="pv-body">
           <div className="pv-side"><Sidebar label="Menu" items={items} value={page} onChange={setPage} /></div>
           <div className="pv-main">

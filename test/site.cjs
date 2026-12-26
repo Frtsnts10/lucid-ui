@@ -48,12 +48,12 @@ const { chromium } = require("playwright");
   const card = (name) => page.locator("#" + name);
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 48, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 66, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 48);
+  assert.equal(await page.locator(".appear").count(), 66);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -258,7 +258,7 @@ const { chromium } = require("playwright");
   await page.locator(".copy-alert .vl-alert").waitFor({ state: "detached" });
   await page.getByText("Duotone glass", { exact: true }).click();
   const tops = await page.locator(".size-pick .vl-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
-  assert.ok(tops[1].top - tops[0].bottom >= 12 && tops[2].top - tops[1].bottom >= 20, "icon pickers and grid have breathing room");
+  assert.ok(tops[1].top - tops[0].bottom >= 12 && tops[2].top - tops[1].bottom >= 12 && tops[3].top - tops[2].bottom >= 20, "icon pickers and grid have breathing room");
   assert.equal(await page.locator(".icon-grid .vl-duo").count(), await tiles.count(), "every icon has a duotone layer");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /<Icon name="moon" variant="duotone" \/>/);
@@ -296,6 +296,31 @@ const { chromium } = require("playwright");
   }
   assert.equal(makeTheme({ color: "red;}body{", font: "x}</style>" }).includes("body{"), false);
   assert.equal(makeTheme({ font: "x}</style>" }).includes("<"), false);
+
+  // new in 0.11: the veil hides until asked, the palette opens with Ctrl+K, weights change the line width
+  await page.goto(url + "#/components");
+  const veil = page.locator("#Veil");
+  await veil.scrollIntoViewIfNeeded();
+  const hidden = veil.locator(".vl-veil-stage > div").first();
+  assert.equal(await hidden.getAttribute("aria-hidden"), "true");
+  const blurOf = () => hidden.evaluate((el) => getComputedStyle(el).filter);
+  assert.match(await blurOf(), /blur/, "veiled content is blurred itself");
+  assert.equal(await veil.locator(".vl-veil-lens").count(), 0);
+  await veil.locator(".vl-veil-stage > i").hover();
+  await veil.locator(".vl-veil-lens").waitFor();
+  await veil.getByRole("button", { name: "Show" }).click();
+  assert.equal(await hidden.getAttribute("aria-hidden"), "false");
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("#Veil .vl-veil-stage > div")).filter === "none");
+  const palette = page.locator("#CommandPalette");
+  await palette.scrollIntoViewIfNeeded();
+  await palette.locator(".appear").waitFor();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Type a command" }).fill("sett");
+  await page.keyboard.press("Enter");
+  await page.locator(".vl-toasts").getByText("Settings").waitFor();
+  await page.goto(url + "#/icons");
+  await page.locator(".size-pick label").filter({ hasText: "Bold" }).click();
+  assert.equal(await page.locator(".icon-grid svg").first().getAttribute("stroke-width"), "2.5");
 
   // example page: uses every component and every icon, on each menu
   const source = require("node:fs").readFileSync(path.join(__dirname, "../docs/src/preview.jsx"), "utf8");
@@ -351,7 +376,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 13);
+  assert.equal(await page.locator(".release").count(), 14);
   await noOverflow("changelog");
 
   assert.deepEqual(errors, []);

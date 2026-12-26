@@ -77,7 +77,8 @@ function Icons({ t }) {
   }, [copied]);
   const [px, setPx] = useState("24");
   const [variant, setVariant] = useState("outline");
-  const code = (n) => `<Icon name="${n}"${variant === "duotone" ? ' variant="duotone"' : ""} />`;
+  const [weight, setWeight] = useState("regular");
+  const code = (n) => `<Icon name="${n}"${variant === "duotone" ? ' variant="duotone"' : ""}${weight === "regular" ? "" : ` weight="${weight}"`} />`;
   const found = iconNames.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
   const copy = (n) => navigator.clipboard.writeText(code(n)).then(() => setCopied({ text: code(n), ok: true }), () => setCopied({ text: code(n), ok: false }));
   return (
@@ -91,6 +92,9 @@ function Icons({ t }) {
       <div className="size-pick">
         <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[{ value: "outline", label: "Outline" }, { value: "duotone", label: "Duotone glass" }]} />
       </div>
+      <div className="size-pick">
+        <Tabs label={t("Tebal", "Weight")} value={weight} onChange={setWeight} items={[["regular", "Regular"], ["medium", "Medium"], ["bold", "Bold"], ["heavy", "Heavy"]].map(([value, label]) => ({ value, label }))} />
+      </div>
       {/* fixed, so it shows wherever you are in the grid */}
       <div className="copy-alert" aria-live="polite">
         {copied && (
@@ -102,7 +106,7 @@ function Icons({ t }) {
       <div className="icon-grid">
         {found.map((n) => (
           <button type="button" key={n} className="vl-glass" onClick={() => copy(n)}>
-            <Icon name={n} size={+px} variant={variant} /><small>{n}</small>
+            <Icon name={n} size={+px} variant={variant} weight={weight} /><small>{n}</small>
           </button>
         ))}
       </div>

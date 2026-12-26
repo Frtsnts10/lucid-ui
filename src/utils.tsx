@@ -129,8 +129,11 @@ export type IconName = keyof typeof paths;
 export const iconNames = Object.keys(paths) as IconName[];
 
 /** Decorative by default. Give a `label` when the icon carries meaning on its own. */
-export function Icon({ name, size = 18, strokeWidth = 2, label, variant = "outline" }:
-  { name: IconName; size?: number; strokeWidth?: number; label?: string; variant?: "outline" | "duotone" }) {
+export const iconWeights = { regular: 2, medium: 2.25, bold: 2.5, heavy: 2.75 };
+export type IconWeight = keyof typeof iconWeights;
+
+export function Icon({ name, size = 18, weight = "regular", strokeWidth = iconWeights[weight], label, variant = "outline" }:
+  { name: IconName; size?: number; weight?: IconWeight; /** Exact line width; wins over `weight`. */ strokeWidth?: number; label?: string; variant?: "outline" | "duotone" }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
       strokeLinecap="round" strokeLinejoin="round" overflow="visible" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">

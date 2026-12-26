@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.11.0",
+    "date": "2026-12-26",
+    "added": [
+      ["Veil, component khas Velune: isi sensitif di balik kaca buram dengan lensa bulan untuk mengintip", "Veil, Velune's signature component: sensitive content behind frosted glass with a moon lens to peek"],
+      ["17 component baru: Popover, ContextMenu, CommandPalette, Divider, Kbd, Rating, TagInput, ColorPicker, PhoneInput, Timeline, Tree, BarChart, LineChart, DonutChart, Lightbox, ChatBubble, UploadList", "17 new components: Popover, ContextMenu, CommandPalette, Divider, Kbd, Rating, TagInput, ColorPicker, PhoneInput, Timeline, Tree, BarChart, LineChart, DonutChart, Lightbox, ChatBubble, UploadList"],
+      ["Pilihan tebal icon: regular, medium, bold, heavy", "Icon weights: regular, medium, bold, heavy"]
+    ]
+  },
+  {
     "version": "0.10.0",
     "date": "2026-12-26",
     "updated": [

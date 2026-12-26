@@ -6,7 +6,8 @@
 
 <p align="center"><a href="https://velune-ui.vercel.app">Website</a> · <a href="https://velune-ui.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-- 40+ components with frosted glass blur
+- 60+ components with frosted glass blur
+- `Veil`, a Velune original: sensitive content behind frosted glass, peeked at through a moving "moon" lens
 - Light and dark follow the device setting
 - Theme each project: color, corners, density, font and blur
 - Works with React 18 or later
@@ -69,13 +70,13 @@ export default function Page() {
 | Group | Components |
 |---|---|
 | Buttons | `Button` (`variant`: glass, primary, danger, ghost; `size`: sm, md, lg; `loading`), `IconButton` (`label` required) |
-| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect` |
-| Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip` |
-| Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress` |
+| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect`, `Rating`, `TagInput`, `ColorPicker`, `PhoneInput` |
+| Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip`, `Popover`, `ContextMenu`, `CommandPalette` |
+| Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress`, `UploadList` |
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
 | Theme | `ThemeToggle`, `useThemeMode`, `makeTheme`, `themeScript` |
-| Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List` |
-| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon` |
+| Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List`, `Timeline`, `Tree`, `BarChart`, `LineChart`, `DonutChart` |
+| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil` |
 
 Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
 
@@ -93,8 +94,20 @@ Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes 
 | `Steps` | `numbers`, `dots` |
 | `Table` | `lined`, `striped` |
 | `Countdown` | `boxes`, `plain` |
+| `LineChart` | `area`, `line` |
+| `Divider` | `solid`, `dashed` |
 
 `Avatar` and `AvatarGroup` also take `shape="circle" | "square"`.
+
+### Veil
+
+```tsx
+<Veil>
+  <h2>Rp 48.250.000</h2>
+</Veil>
+```
+
+Drag over it to peek, or press Show. It guards against someone looking over your shoulder; the content is still in the page, so it is not a security control.
 
 ### Theme
 
@@ -115,9 +128,10 @@ The pack's own icons, drawn on a 24px grid. They follow the text colour.
 <Icon name="home" size={24} />
 <Icon name="alert" label="Warning" />
 <Icon name="home" size={32} variant="duotone" />
+<Icon name="home" weight="bold" />
 ```
 
-`variant="duotone"` adds a tinted glass layer in the accent color (best from 24px). `iconNames` lists them all; the website's Icons page lets you search and copy them.
+`weight` is `regular` (default), `medium`, `bold` or `heavy`. `variant="duotone"` adds a tinted glass layer in the accent color (best from 24px). `iconNames` lists them all; the website's Icons page lets you search and copy them.
 
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 
