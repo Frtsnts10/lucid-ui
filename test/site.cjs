@@ -284,10 +284,10 @@ const { chromium } = require("playwright");
   assert.equal(cards.length, 4);
   for (const [a, b] of [[cards[0], cards[1]], [cards[2], cards[3]]]) assert.deepEqual([Math.round(b.top - a.bottom), Math.round(b.left - a.left)], [16, 0], "theme cards stack with a gap");
   if (page.viewportSize().width >= 700) assert.ok(cards[2].left > cards[0].right && Math.round(cards[2].top) === Math.round(cards[0].top), "preview sits to the right");
-  // the sticky header stays readable even with blur turned down to nothing
-  const headerBg = await page.locator("header.top").evaluate((el) => getComputedStyle(el).backgroundColor);
-  const alpha = headerBg.includes("/") ? parseFloat(headerBg.split("/")[1]) : headerBg.startsWith("rgba") ? parseFloat(headerBg.split(",")[3]) : 1;
-  assert.ok(alpha >= 0.95, `header background too see-through: ${alpha}`);
+  // the sticky header is frosted glass with its own blur, whatever the theme's blur strength
+  const header = () => page.locator("header.top").evaluate((el) => getComputedStyle(el).backdropFilter);
+  const off = await page.evaluate(() => document.documentElement.dataset.veluneBlur === "off");
+  assert.match(await header(), off ? /^none$/ : /blur\(24px\)/);
 
   // theme: the choice applies site-wide, survives reload, and keeps readable text
   const accentNow = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--velune-accent").trim());
