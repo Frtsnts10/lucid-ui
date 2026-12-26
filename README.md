@@ -18,7 +18,7 @@ A Next.js (or React) project, and Node.js with npm.
 ## Install with a command
 
 ```bash
-npm install github:Frtsnts10/velune-ui
+npm install velune-ui
 ```
 
 ## Install from a ZIP

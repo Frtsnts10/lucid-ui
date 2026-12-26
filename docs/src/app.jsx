@@ -6,7 +6,7 @@ import { Preview } from "./preview.jsx";
 import releases from "../releases.json";
 
 const REPO = "https://github.com/Frtsnts10/velune-ui";
-const INSTALL = "npm install github:Frtsnts10/velune-ui";
+const INSTALL = "npm install velune-ui";
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
@@ -61,7 +61,7 @@ function Home({ t }) {
           <a className="vl-glass vl-button vl-primary vl-md" href="#/components">{t("Lihat komponen", "See components")}</a>
           <a className="vl-glass vl-button vl-md" href={REPO} target="_blank" rel="noopener">GitHub ↗</a>
         </div>
-        <div className="vl-glass cmd"><span>npm i github:Frtsnts10/velune-ui</span><Copy text={INSTALL} t={t} /></div>
+        <div className="vl-glass cmd"><span>npm i velune-ui</span><Copy text={INSTALL} t={t} /></div>
       </section>
     </>
   );
