@@ -59,12 +59,12 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 74, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 85, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 74);
+  assert.equal(await page.locator(".appear").count(), 85);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -85,6 +85,7 @@ const { chromium } = require("playwright");
 
   await card("ConfirmDialog").getByRole("button", { name: "Delete file" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+  await card("ConfirmDialog").getByText("Deleted", { exact: true }).waitFor();
   assert.match(await card("ConfirmDialog").innerText(), /Deleted/);
 
   await card("Sheet").getByRole("button", { name: "Drawer" }).click();
@@ -315,6 +316,91 @@ const { chromium } = require("playwright");
   assert.equal(await accentNow(), "#ffae93");
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--velune-round").trim()), "0.35");
   await page.getByRole("button", { name: "Reset" }).click();
+
+  { // 0.13: toasts over dialogs, dialog slots, new form and site pieces, locked theme areas
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto(url + "#/components");
+    await page.reload();
+    const card = (name) => page.locator(`#${name}`);
+    const open = async (name) => { await card(name).scrollIntoViewIfNeeded(); await card(name).locator(".appear").waitFor(); return card(name); };
+
+    const toast = await open("Toast");
+    const modal = await open("Modal");
+    await modal.getByRole("button", { name: "Open modal" }).click();
+    const dialog = page.locator("dialog[open]");
+    const done = dialog.getByRole("button", { name: "Done" });
+    await dialog.locator(".vl-dialog-content").evaluate((d) => (d.scrollTop = d.scrollHeight));
+    assert.ok((await done.boundingBox()).y < 740, "footer stays on screen");
+    await toast.getByRole("button", { name: "Show toast" }).evaluate((b) => b.click());
+    const note = dialog.locator(".vl-toast");
+    await note.waitFor();
+    await note.getByRole("button", { name: "Close" }).click(); // a real click: fails if the dialog covers it
+    await note.waitFor({ state: "detached" });
+    assert.equal(await dialog.count(), 1, "closing a toast keeps the dialog");
+    await done.click();
+    await page.locator(".vl-toasts").evaluate((e) => !e.closest("dialog"));
+
+    const confirm = await open("ConfirmDialog");
+    await confirm.getByRole("button", { name: "Delete file" }).click();
+    const yes = dialog.getByRole("button", { name: "Delete", exact: true });
+    await yes.click();
+    assert.equal(await dialog.getByRole("button", { name: "Cancel" }).isDisabled(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.count(), 1, "stays open while working");
+    await dialog.waitFor({ state: "detached" }).catch(() => {});
+    await confirm.getByText("Deleted", { exact: true }).waitFor();
+
+    const area = await open("Textarea");
+    await area.getByRole("textbox").fill("abc");
+    assert.equal(await area.locator(".vl-count").innerText(), "3/140");
+
+    const chips = await open("FilterChips");
+    await chips.getByRole("button", { name: "App 4" }).click();
+    assert.equal(await chips.getByRole("group", { name: "Category" }).locator('[aria-pressed="true"]').innerText().then((t) => t.startsWith("App")), true);
+    await chips.getByRole("button", { name: "Sale" }).click();
+    assert.equal(await chips.getByRole("group", { name: "Tags" }).locator('[aria-pressed="true"]').count(), 2);
+
+    const sort = await open("SortableList");
+    await sort.getByRole("button", { name: "Move down: Landing page" }).click();
+    assert.deepEqual(await sort.locator("li strong").allInnerTexts(), ["Online shop", "Landing page"]);
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Move up: Landing page", "focus follows the item");
+
+    for (const [name, button] of [["AppSidebar", "Menu"], ["SiteNavbar", "Menu"]]) {
+      const demo = await open(name);
+      await demo.getByRole("button", { name: button, exact: true }).click();
+      await dialog.locator("a[href]").first().click();
+      await page.locator("dialog[open]").waitFor({ state: "detached" }).catch(() => {});
+      assert.equal(await dialog.count(), 0, `${name} drawer closes after a choice`);
+    }
+
+    const cta = await open("CtaBanner");
+    const shade = await cta.locator(".vl-cta h2").evaluate((e) => getComputedStyle(e).color);
+    assert.equal(shade, "rgb(245, 246, 252)", "a dark area stays dark in light mode");
+    assert.ok(await (await open("LinkButton")).locator("a.vl-button[href]").count() === 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, "no sideways scroll on a phone");
+
+    // makeTheme: surfaces per mode, a dark accent of its own, and locked areas
+    const { makeTheme } = await import(path.join(__dirname, "../dist/make-theme.js"));
+    assert.match(makeTheme({ font: "var(--font-sans, Inter), sans-serif" }), /--velune-font: var\(--font-sans, Inter\), sans-serif;/);
+    assert.equal(makeTheme({ font: "x(" }), "");
+    assert.equal(makeTheme({ bg: "red;}body{", glass: "url(x)" }), "");
+    const css = makeTheme({ color: "#aa0000", bg: "#fff0f0", glass: "rgb(255 0 0 / .2)", dark: { color: "#88ff88", bg: "#001100" } });
+    const read = () => page.evaluate(() => {
+      const area = document.body.appendChild(document.createElement("div"));
+      const of = (el) => ["bg", "accent"].map((k) => getComputedStyle(el).getPropertyValue(`--velune-${k}`).trim()).join(" ");
+      const out = [of(document.documentElement)];
+      for (const t of ["light", "dark"]) { area.dataset.theme = t; out.push(of(area)); }
+      area.remove();
+      return out;
+    });
+    await page.addStyleTag({ content: css });
+    await page.evaluate(() => delete document.documentElement.dataset.theme); // follow the device
+    assert.deepEqual(await read(), ["#fff0f0 #aa0000", "#fff0f0 #aa0000", "#001100 #88ff88"]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    assert.deepEqual(await read(), ["#001100 #88ff88", "#fff0f0 #aa0000", "#001100 #88ff88"]);
+    await page.reload();
+  }
 
   // accent text stays readable for any input colour, in both modes
   const { accents, contrast, makeTheme } = await import(path.join(__dirname, "../dist/make-theme.js"));

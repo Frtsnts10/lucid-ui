@@ -1,5 +1,6 @@
 "use client";
-import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type AnimationEvent, type ReactElement, type ReactNode } from "react";
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type AnimationEvent, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cx, Icon, zoom, type Size } from "./utils.js";
 import { Button, IconButton } from "./basic.js";
 
@@ -43,12 +44,25 @@ type DialogBase = {
   /** Keep the dialog within the screen and scroll its content. */
   scrollable?: boolean;
   hideClose?: boolean; closeLabel?: string;
+  /** Stays at the top while the content scrolls (under `title`, when both are given). */
+  header?: ReactNode;
+  /** Stays at the bottom while the content scrolls, for buttons. */
+  footer?: ReactNode;
+  /** false: content touches the edges, for pictures and lists. */
+  padded?: boolean;
+  className?: string;
 };
 /** A dialog needs a name: a visible `title`, or `ariaLabel` when it brings its own header. */
 type DialogProps = DialogBase & ({ title: string; ariaLabel?: string } | { title?: undefined; ariaLabel: string });
 
-export function Modal({ open, onClose, title, ariaLabel, children, size = "md", maxWidth, scrollable, hideClose, closeLabel = "Close", className = "vl-modal" }:
-  DialogProps & { className?: string }) {
+// Open dialogs, newest last. Toasts move into the newest, or the dialog would cover them and make them unclickable.
+let openDialogs: HTMLElement[] = [];
+const watchers = new Set<() => void>();
+const setOpenDialogs = (next: HTMLElement[]) => { openDialogs = next; watchers.forEach((w) => w()); };
+const watchDialogs = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
+
+function Dialog({ kind, open, onClose, title, ariaLabel, children, size = "md", maxWidth, scrollable, hideClose, closeLabel = "Close", header, footer, padded = true, className, locked }:
+  DialogProps & { kind: string; /** Cannot be closed by the user for now. */ locked?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -56,37 +70,66 @@ export function Modal({ open, onClose, title, ariaLabel, children, size = "md", 
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+    if (!open) return;
+    setOpenDialogs([...openDialogs, d]);
+    return () => setOpenDialogs(openDialogs.filter((x) => x !== d));
   }, [open]);
   const cap = typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
+  const slots = !!(header || footer);
+  const heading = title && <h2 id={id}>{title}</h2>;
   return (
-    <dialog ref={ref} className={cx("vl-glass", className, `vl-width-${size}`, scrollable && "vl-scrollable", !hideClose && "vl-has-close", !title && "vl-untitled")}
+    <dialog ref={ref} className={cx("vl-glass", kind, `vl-width-${size}`, scrollable && "vl-scrollable", !hideClose && "vl-has-close", !title && !header && "vl-untitled", !padded && "vl-flush", slots && "vl-slotted", className)}
       style={cap ? { width: `min(92vw, ${cap})` } : undefined}
-      aria-label={ariaLabel} aria-labelledby={!ariaLabel && title ? id : undefined} onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}>
-      <div>
-        {title && <h2 id={id}>{title}</h2>}
-        {children}
+      aria-label={ariaLabel} aria-labelledby={!ariaLabel && title ? id : undefined}
+      onCancel={(e) => locked && e.preventDefault()}
+      // a browser may close it despite onCancel, so put it back
+      onClose={(e) => { if (locked && open) e.currentTarget.showModal(); else onClose(); }}
+      onClick={(e) => e.target === ref.current && !locked && onClose()}>
+      <div className="vl-dialog-body">
+        {slots ? (
+          <>
+            {(title || header) && <div className="vl-dialog-head">{heading}{header}</div>}
+            <div className="vl-dialog-content">{children}</div>
+            {footer && <div className="vl-dialog-foot">{footer}</div>}
+          </>
+        ) : <>{heading}{children}</>}
       </div>
       {/* last in the DOM, so opening focuses the content first */}
-      {!hideClose && <IconButton className="vl-close" variant="ghost" size="sm" label={closeLabel} onClick={onClose}><Icon name="x" size={16} /></IconButton>}
+      {!hideClose && <IconButton className="vl-close" variant="ghost" size="sm" label={closeLabel} disabled={locked} onClick={onClose}><Icon name="x" size={16} /></IconButton>}
     </dialog>
   );
 }
 
-export function Sheet({ side = "bottom", ...props }: DialogProps & { side?: "bottom" | "left" | "right" }) {
-  return <Modal {...props} className={`vl-sheet vl-sheet-${side}`} />;
+export function Modal(props: DialogProps) {
+  return <Dialog {...props} kind="vl-modal" />;
 }
 
-export function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
-  Omit<DialogBase, "children" | "hideClose"> & { title: string; onConfirm: () => void; description?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) {
+export function Sheet({ side = "bottom", ...props }: DialogProps & { side?: "bottom" | "left" | "right" }) {
+  return <Dialog {...props} kind={`vl-sheet vl-sheet-${side}`} />;
+}
+
+export function ConfirmDialog({ size, open, onClose, onConfirm, onError, loading, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }:
+  { size?: Size; open: boolean; onClose: () => void; title: string; description?: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean;
+    /** Return a promise to show a spinner until it settles; the dialog stays open if it rejects. */
+    onConfirm: () => unknown; onError?: (error: unknown) => void; loading?: boolean }) {
+  const [pending, setPending] = useState(false);
+  const busy = pending || !!loading;
+  const fail = (error: unknown) => (onError ? onError(error) : console.error(error));
+  const confirm = () => {
+    let result: unknown;
+    try { result = onConfirm(); } catch (error) { return fail(error); }
+    if (typeof (result as PromiseLike<unknown>)?.then !== "function") return onClose();
+    setPending(true);
+    (result as PromiseLike<unknown>).then(() => { setPending(false); onClose(); }, (error) => { setPending(false); fail(error); });
+  };
   return (
-    <Modal open={open} onClose={onClose} title={title} size={size} hideClose>
+    <Dialog kind="vl-modal" open={open} onClose={onClose} title={title} size={size} hideClose locked={busy}>
       {description && <p>{description}</p>}
       <div className="vl-actions">
-        <Button onClick={onClose}>{cancelLabel}</Button>
-        <Button variant={danger ? "danger" : "primary"} onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</Button>
+        <Button disabled={busy} onClick={onClose}>{cancelLabel}</Button>
+        <Button variant={danger ? "danger" : "primary"} loading={busy} onClick={confirm}>{confirmLabel}</Button>
       </div>
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -139,10 +182,17 @@ export function ToastProvider({ children, closeLabel = "Close", size }: { childr
     const after = t.closable === false ? t.duration || 3000 : t.duration ?? 4000;
     if (after) setTimeout(() => remove(id), after);
   }, [remove]);
-  return (
-    <ToastContext.Provider value={show}>
-      {children}
-      <div className={cx("vl-toasts", zoom(size))} aria-live="polite">
+  const host = useSyncExternalStore(watchDialogs, () => openDialogs[openDialogs.length - 1] ?? null, () => null);
+  const box = useRef<HTMLDivElement>(null);
+  // The top layer is the only thing above a modal dialog; showing again puts the toasts on top of it.
+  useEffect(() => {
+    const el = box.current;
+    if (!el?.showPopover) return;
+    if (el.matches(":popover-open")) el.hidePopover();
+    el.showPopover();
+  }, [host, list.length]);
+  const toasts = (
+      <div ref={box} popover="manual" className={cx("vl-toasts", zoom(size))} aria-live="polite">
         {list.map((t) => (
           <div key={t.id} className={cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out")}
             onAnimationEnd={(e) => t.out && e.target === e.currentTarget && drop(t.id)}>
@@ -151,6 +201,11 @@ export function ToastProvider({ children, closeLabel = "Close", size }: { childr
           </div>
         ))}
       </div>
+  );
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      {host ? createPortal(toasts, host) : toasts}
     </ToastContext.Provider>
   );
 }

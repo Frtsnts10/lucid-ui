@@ -18,7 +18,9 @@ export type InputProps = Omit<ComponentPropsWithoutRef<"input">, "size"> & Field
     hidePasswordText?: string;
 };
 export declare function Input({ label, error, size, className, type, onBlur, onChange, invalidEmailText, showPasswordText, hidePasswordText, ...props }: InputProps): import("react").JSX.Element;
-export declare function Textarea({ label, error, size, className, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps): import("react").JSX.Element;
+export declare function Textarea({ label, error, size, className, showCount, onChange, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps & {
+    showCount?: boolean;
+}): import("react").JSX.Element;
 /**
  * Velune's own dropdown. A hidden native <select> still holds the value, so `value`, `onChange(event)`,
  * `name`, `required` and form reset behave as with the platform control.
@@ -88,7 +90,7 @@ export declare function Combobox({ size, label, options, value, onChange, emptyT
     emptyText?: string;
 }): import("react").JSX.Element;
 /** Checks type and size for convenience only. Validate again on the server. */
-export declare function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject }: {
+export declare function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject, disabled, loading, actions }: {
     size?: Size;
     label: string;
     hint?: string;
@@ -97,6 +99,9 @@ export declare function Upload({ size, label, hint, accept, multiple, maxSize, o
     maxSize?: number;
     onFiles: (f: File[]) => void;
     onReject?: (f: File[]) => void;
+    disabled?: boolean;
+    loading?: boolean; /** Extra buttons under the drop area. */
+    actions?: ReactNode;
 }): import("react").JSX.Element;
 export declare function CurrencyInput({ label, value, defaultValue, onChange, prefix, locale, name, error, size, className, ...props }: Omit<ComponentPropsWithoutRef<"input">, "size" | "type" | "value" | "defaultValue" | "onChange" | "prefix"> & FieldProps & {
     value?: number | null;

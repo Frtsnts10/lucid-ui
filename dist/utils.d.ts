@@ -279,6 +279,8 @@ declare const paths: {
     alignRight: string;
     listOrdered: string;
     quote: string;
+    github: string;
+    gitBranch: string;
 };
 export type IconName = keyof typeof paths;
 /** Every icon in the pack, for pickers and docs. */

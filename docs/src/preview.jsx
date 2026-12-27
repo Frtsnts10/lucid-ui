@@ -8,6 +8,7 @@ import {
   iconNames, useToast,
   BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
   FeatureListInput, FormSection, ImageField, Logo, MetaBadge, Reveal, SectionHeader, StatusToggleRow,
+  AppSidebar, CtaBanner, FilterChips, Footer, IconLinkButton, LinkButton, ProductCard, ServiceCard, SiteNavbar, SortableList, TextLink, WorkCard,
 } from "velune-ui";
 
 const PEOPLE = ["Nadia Rahman", "Arlo Okafor", "Imani Moreau", "Budi Santoso", "Sari Dewi", "Dian Putri"];
@@ -223,8 +224,39 @@ function Customers({ t }) {
   );
 }
 
+// The demo's links stay on this page.
+const Stay = ({ onClick, ...props }) => <a {...props} onClick={(e) => { e.preventDefault(); onClick?.(e); }} />;
+
+/** How the shop's public website could look. */
+function Website({ t }) {
+  const [kind, setKind] = useState("all");
+  const [works, setWorks] = useState([{ id: "latte", title: "Latte" }, { id: "matcha", title: "Matcha" }]);
+  const links = [{ href: "#menu", label: "Menu", icon: <Icon name="coffee" /> }, { href: "#about", label: t("Tentang", "About"), icon: <Icon name="info" /> }];
+  return (
+    <>
+      <h2 className="pv-title">{t("Website toko", "Shop website")}</h2>
+      <SiteNavbar logo={<Logo size="sm" src="logo.svg" text="Toko Lumen" />} links={links} current="#menu" linkAs={Stay}
+        menuLabel={t("Menu toko", "Shop menu")} closeLabel={t("Tutup", "Close")} cta={<LinkButton size="sm" variant="primary" href="#/preview">{t("Pesan", "Order")}</LinkButton>} />
+      <FilterChips label={t("Jenis", "Kind")} value={kind} onChange={setKind}
+        options={[{ value: "all", label: t("Semua", "All"), count: 2 }, { value: "drink", label: t("Minuman", "Drinks"), count: 2 }]} />
+      <div className="pv-split pv-even">
+        <ProductCard image={<img {...art("#ffcf8a", "#ff9a8b", "Latte")} />} badge={<Badge tone="success">{t("Baru", "New")}</Badge>} title="Latte"
+          price="Rp 25.000" originalPrice="Rp 32.000" actions={<Button variant="primary">{t("Pesan", "Order")}</Button>} />
+        <ServiceCard icon={<Icon name="truck" size={24} />} title={t("Antar ke rumah", "Home delivery")} features={[t("Cepat", "Fast"), t("Hangat", "Warm")]}
+          action={<IconLinkButton href="#/preview" label={t("Beranda", "Home")}><Icon name="arrowRight" /></IconLinkButton>} />
+      </div>
+      <WorkCard href="#/preview" image={<img {...art("#9ad7e6", "#8a6fd1", "")} />} category={t("Cerita", "Story")} title={t("Dari kebun ke cangkir", "From farm to cup")} />
+      <SortableList label={t("Urutan menu", "Menu order")} items={works} onChange={setWorks} upLabel={t("Naikkan", "Move up")} downLabel={t("Turunkan", "Move down")} />
+      <AppSidebar menuLabel={t("Menu admin", "Admin menu")} label={t("Menu admin", "Admin menu")} groups={[{ label: "Toko", items: links }]} current="#menu" linkAs={Stay} closeLabel={t("Tutup", "Close")} />
+      <CtaBanner title={t("Mampir hari ini", "Visit today")} actions={<><Button variant="primary">{t("Pesan", "Order")}</Button><Button>{t("Lihat menu", "See menu")}</Button></>} />
+      <Footer logo={<Logo size="sm" src="logo.svg" text="Toko Lumen" />} links={links} linkAs={Stay} copyright="© 2026 Toko Lumen" />
+    </>
+  );
+}
+
 function Settings({ t, shopIcon, setShopIcon }) {
   return (
+    <>
     <div className="pv-split pv-even">
       <Card className="pv-stack">
         <h3><Icon name="settings" /> {t("Akun", "Account")}</h3>
@@ -235,7 +267,7 @@ function Settings({ t, shopIcon, setShopIcon }) {
         <DatePicker label={t("Tanggal lahir", "Date of birth")} birthDate />
         <div><small>{t("Kode verifikasi", "Verification code")}</small><br /><OtpInput label={t("Kode verifikasi", "Verification code")} /></div>
         <ThemeToggle label="Mode" labels={{ light: t("Terang", "Light"), dark: t("Gelap", "Dark"), system: t("Sistem", "System") }} />
-        <a href="#/theme">{t("Atur warna dan bentuk di halaman Tema", "Change colors and shape on the Theme page")}</a>
+        <TextLink href="#/theme">{t("Atur warna dan bentuk di halaman Tema", "Change colors and shape on the Theme page")}</TextLink>
       </Card>
       <div className="pv-stack">
       <Card className="pv-stack">
@@ -255,6 +287,8 @@ function Settings({ t, shopIcon, setShopIcon }) {
       ]} />
       </div>
     </div>
+    <Website t={t} />
+    </>
   );
 }
 

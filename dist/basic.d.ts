@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { type Size } from "./utils.js";
 export type Tone = "neutral" | "success" | "warning" | "danger";
 export declare function Spinner({ label, variant, size }: {
@@ -18,6 +18,22 @@ export declare function Button({ variant, size, loading, fullWidth, leftIcon, ri
 export declare function IconButton({ label, className, children, ...props }: ButtonProps & {
     label: string;
 }): import("react").JSX.Element;
+type LinkLook = Pick<ButtonProps, "variant" | "size" | "fullWidth" | "leftIcon" | "rightIcon">;
+/** `as` takes a router link such as Next.js `Link`; the other props are that component's own. */
+export type LinkButtonProps<C extends ElementType = "a"> = LinkLook & {
+    as?: C;
+} & Omit<ComponentPropsWithoutRef<C>, keyof LinkLook | "as">;
+/** Looks like a Button, is a link. */
+export declare function LinkButton<C extends ElementType = "a">({ as, variant, size, fullWidth, leftIcon, rightIcon, className, children, ...props }: LinkButtonProps<C>): import("react").JSX.Element;
+export declare function IconLinkButton<C extends ElementType = "a">({ label, className, ...props }: LinkButtonProps<C> & {
+    label: string;
+}): import("react").JSX.Element;
+/** A link inside a sentence. */
+export declare function TextLink<C extends ElementType = "a">({ as, leftIcon, rightIcon, className, children, ...props }: {
+    as?: C;
+    leftIcon?: ReactNode;
+    rightIcon?: ReactNode;
+} & Omit<ComponentPropsWithoutRef<C>, "as" | "leftIcon" | "rightIcon">): import("react").JSX.Element;
 /** Plain container, or a laid out card when given media, heading, description or footer.
  *  With href the whole card is one link, so keep buttons and other links out of it. */
 export declare function Card({ variant, size, layout, media, heading, description, footer, href, className, children, ...props }: ComponentPropsWithoutRef<"div"> & {
@@ -93,3 +109,4 @@ export declare function CircularProgress({ value, label, size, variant }: {
     size?: Size | number;
     variant?: "ring" | "gauge";
 }): import("react").JSX.Element;
+export {};

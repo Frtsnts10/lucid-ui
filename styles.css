@@ -1,5 +1,5 @@
 /* Velune UI. Override the --velune-* variables per project. */
-:root {
+:root, [data-theme="light"] {
   color-scheme: light;
   --velune-bg: #f7f8fc; --velune-text: #161827; --velune-muted: #454a60;
   --velune-accent: #22242c; --velune-accent-2: #3a3d48; --velune-on-accent: #fff; --velune-on-accent-2: var(--velune-on-accent); --velune-info: #0b57d0;
@@ -18,7 +18,7 @@
     --velune-pop: rgb(36 38 56 / .9);
   }
 }
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
   --velune-bg: #10111a; --velune-text: #f5f6fc; --velune-muted: #c3c7da;
   --velune-accent: #edeef3; --velune-accent-2: #cdd0da; --velune-on-accent: #14162a; --velune-info: #a8c7ff;
@@ -79,7 +79,7 @@
 .vl-tabs label { position: relative; cursor: pointer; }
 .vl-tabs label span { display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: var(--velune-pill, 99px); font: 600 13px var(--velune-font, system-ui, sans-serif); transition: color .25s; }
 .vl-modal { margin: auto; width: min(92vw, 420px); padding: 0; border-radius: calc(28px * var(--velune-round, 1)); background: var(--velune-pop); }
-.vl-modal > div { padding: 24px; }
+.vl-modal > .vl-dialog-body { padding: 24px; }
 .vl-modal h2 { margin: 0 0 12px; font-size: 18px; }
 .vl-modal::backdrop { background: rgb(10 11 20 / .35); }
 @keyframes vl-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
@@ -193,10 +193,10 @@ ul.vl-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .vl-tip [role="tooltip"] { position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 40; width: max-content; max-width: 220px; padding: 6px 10px; border-radius: calc(10px * var(--velune-round, 1)); font: 500 12px var(--velune-font, system-ui, sans-serif); color: var(--velune-bg); background: var(--velune-text); transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
 .vl-tip:hover [role="tooltip"], .vl-tip:focus-within [role="tooltip"] { visibility: visible; opacity: 1; }
 .vl-tip.vl-tip-off [role="tooltip"] { visibility: hidden; }
-.vl-toasts { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; z-index: 100; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
+.vl-toasts { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: auto; height: auto; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; z-index: 100; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
 .vl-toast { display: flex; align-items: center; gap: 8px; max-width: 360px; padding: 4px 6px 4px 18px; border-radius: var(--velune-pill, 99px); background: var(--velune-pop); border-left: 4px solid var(--velune-tone, var(--velune-accent)); pointer-events: auto; animation: vl-in .3s var(--velune-spring); }
 .vl-sheet { position: fixed; padding: 0; max-width: none; max-height: none; background: var(--velune-pop); }
-.vl-sheet > div { padding: 24px; }
+.vl-sheet > .vl-dialog-body { padding: 24px; }
 .vl-sheet h2 { margin: 0 0 12px; font-size: 18px; }
 .vl-sheet::backdrop { background: rgb(10 11 20 / .35); }
 .vl-sheet-bottom { inset: auto 0 0; margin: 0 auto; width: min(100%, 560px); max-height: 85dvh; border-radius: calc(28px * var(--velune-round, 1)) calc(28px * var(--velune-round, 1)) 0 0; }
@@ -524,11 +524,11 @@ ul.vl-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .vl-badge.vl-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .vl-modal > .vl-close, .vl-sheet > .vl-close { position: absolute; top: 12px; right: 12px; }
 .vl-has-close h2 { padding-right: 40px; }
-.vl-modal.vl-untitled.vl-has-close > div, .vl-sheet.vl-untitled.vl-has-close > div { padding-top: 56px; }
+.vl-modal.vl-untitled.vl-has-close > .vl-dialog-body, .vl-sheet.vl-untitled.vl-has-close > .vl-dialog-body { padding-top: 56px; }
 .vl-modal.vl-scrollable, .vl-sheet.vl-scrollable { max-height: 92dvh; overflow: hidden; }
-.vl-scrollable > div { max-height: 92dvh; overflow-y: auto; box-sizing: border-box; overscroll-behavior: contain; }
+.vl-scrollable > .vl-dialog-body { max-height: 92dvh; overflow-y: auto; box-sizing: border-box; overscroll-behavior: contain; }
 .vl-sheet-left.vl-scrollable, .vl-sheet-right.vl-scrollable { max-height: none; }
-.vl-sheet-left.vl-scrollable > div, .vl-sheet-right.vl-scrollable > div { height: 100%; max-height: 100%; }
+.vl-sheet-left.vl-scrollable > .vl-dialog-body, .vl-sheet-right.vl-scrollable > .vl-dialog-body { height: 100%; max-height: 100%; }
 html:has(dialog:is(.vl-modal, .vl-sheet)[open]) { overflow: hidden; }
 .vl-select li[aria-disabled] { opacity: .45; cursor: not-allowed; }
 .vl-select li.vl-group { min-height: 0; padding-block: 6px 2px; font-size: 11px; font-weight: 700; color: var(--velune-muted); cursor: default; background: none; }
@@ -588,3 +588,99 @@ html:has(dialog:is(.vl-modal, .vl-sheet)[open]) { overflow: hidden; }
   .vl-form-grid.vl-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vl-form-grid.vl-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* 0.13: locked areas, dialog slots, links and site blocks */
+[data-theme]:not(:root) { color: var(--velune-text); }
+.vl-section h2, .vl-modal h2, .vl-sheet h2, .vl-form-section h3, .vl-card-heading { font-weight: 700; }
+.vl-modal.vl-flush > .vl-dialog-body, .vl-sheet.vl-flush > .vl-dialog-body { padding: 0; }
+.vl-modal.vl-slotted, .vl-sheet.vl-slotted { overflow: hidden; }
+.vl-modal.vl-slotted > .vl-dialog-body, .vl-sheet.vl-slotted > .vl-dialog-body { display: flex; flex-direction: column; box-sizing: border-box; max-height: 92dvh; padding: 0; overflow: hidden; }
+.vl-sheet-bottom.vl-slotted > .vl-dialog-body { max-height: 85dvh; }
+.vl-sheet-left.vl-slotted > .vl-dialog-body, .vl-sheet-right.vl-slotted > .vl-dialog-body { height: 100%; max-height: 100%; }
+.vl-dialog-head { padding: 24px 24px 12px; }
+.vl-dialog-head h2 { margin: 0; }
+.vl-dialog-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 24px 24px; }
+.vl-slotted.vl-untitled .vl-dialog-content { padding-top: 24px; }
+.vl-flush .vl-dialog-content { padding: 0; }
+.vl-dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 24px max(20px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(128 128 128 / .2); }
+a.vl-button { text-decoration: none; box-sizing: border-box; }
+a.vl-button:not(.vl-primary, .vl-danger, .vl-accent) { color: var(--velune-text); }
+a.vl-button.vl-primary { color: var(--velune-on-accent); }
+.vl-link { display: inline; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color .2s; }
+.vl-link:hover { text-decoration-color: currentColor; }
+.vl-link:focus-visible { outline: 2px solid var(--velune-focus, var(--velune-accent)); outline-offset: 2px; border-radius: 4px; }
+.vl-link > svg { display: inline; vertical-align: -.15em; margin-inline: 4px; }
+.vl-count { display: block; text-align: right; font-size: 12px; color: var(--velune-muted); }
+.vl-upload.vl-off { opacity: .55; cursor: not-allowed; }
+.vl-upload-box { display: grid; gap: 8px; }
+.vl-upload-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.vl-form-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.vl-form-head h3 { margin: 0; }
+/* a two-picture logo inside a locked area */
+[data-theme="dark"] .vl-logo.vl-logo-two img.vl-logo-dark, [data-theme="light"] .vl-logo.vl-logo-two img.vl-logo-light { display: block; }
+[data-theme="dark"] .vl-logo.vl-logo-two img.vl-logo-light, [data-theme="light"] .vl-logo.vl-logo-two img.vl-logo-dark { display: none; }
+.vl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-filters button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--velune-pill, 99px); font: 600 13px var(--velune-font, system-ui, sans-serif); cursor: pointer; transition: transform .25s var(--velune-spring), background-color .2s, color .2s; }
+.vl-filters button:active { transform: scale(.94); }
+.vl-filters button[aria-pressed="true"] { color: var(--velune-on-accent); background: var(--velune-accent); }
+.vl-filters small { font-size: 11px; opacity: .7; }
+.vl-filters button:focus-visible { outline: 2px solid var(--velune-focus, var(--velune-accent)); outline-offset: 2px; }
+.vl-sortable { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--velune-text); font-family: var(--velune-font, system-ui, sans-serif); }
+.vl-sortable li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 12px; border-radius: calc(18px * var(--velune-round, 1)); }
+.vl-thumb { display: block; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: calc(12px * var(--velune-round, 1)); background: rgb(128 128 128 / .14); }
+.vl-thumb > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vl-sort-text { display: grid; gap: 2px; flex: 1; min-width: 0; font-size: 14px; }
+.vl-sort-text small { color: var(--velune-muted); }
+.vl-sort-actions, .vl-sort-move { display: flex; gap: 2px; }
+.vl-appsidebar ul, .vl-sitenav ul, .vl-footer ul, .vl-side-drawer ul { margin: 0; padding: 0; list-style: none; }
+.vl-appsidebar, .vl-side-drawer { font: 500 14px var(--velune-font, system-ui, sans-serif); }
+.vl-appsidebar aside { display: none; width: 240px; box-sizing: border-box; padding: 12px; border-radius: calc(24px * var(--velune-round, 1)); }
+.vl-appsidebar aside, .vl-side-drawer { flex-direction: column; gap: 16px; }
+.vl-side-drawer { display: flex; }
+.vl-appsidebar nav, .vl-side-drawer nav { display: grid; gap: 14px; }
+.vl-side-group { display: block; padding: 0 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--velune-muted); }
+.vl-appsidebar li a, .vl-side-drawer li a, .vl-sitenav li a, .vl-footer li a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: var(--velune-pill, 99px); color: var(--velune-text); text-decoration: none; transition: background-color .2s, color .2s; }
+.vl-appsidebar li a > span, .vl-side-drawer li a > span { flex: 1; }
+.vl-appsidebar li a:hover, .vl-side-drawer li a:hover, .vl-sitenav li a:hover, .vl-footer li a:hover { background: rgb(128 128 128 / .14); }
+.vl-appsidebar li a[aria-current], .vl-side-drawer li a[aria-current], .vl-sitenav li a[aria-current] { color: var(--velune-on-accent); background: var(--velune-accent); font-weight: 700; }
+.vl-appsidebar li a:focus-visible, .vl-side-drawer li a:focus-visible, .vl-sitenav li a:focus-visible, .vl-footer li a:focus-visible { outline: 2px solid var(--velune-focus, var(--velune-accent)); outline-offset: 2px; }
+.vl-sitenav { container-type: inline-size; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 10px 6px 20px; border-radius: calc(30px * var(--velune-round, 1)); font: 500 14px var(--velune-font, system-ui, sans-serif); }
+.vl-sitenav > nav { display: none; margin-left: auto; }
+.vl-sitenav > nav ul { display: flex; gap: 2px; }
+.vl-sitenav-cta { display: none; }
+.vl-sitenav-open.vl-button { margin-left: auto; }
+@media (min-width: 768px) {
+  .vl-appsidebar aside { display: flex; }
+  .vl-side-open.vl-button { display: none; }
+}
+/* the navbar goes by its own width, so it also works inside a narrow column */
+@container (min-width: 680px) {
+  .vl-sitenav-open.vl-button { display: none; }
+  .vl-sitenav > nav, .vl-sitenav-cta { display: block; }
+}
+.vl-footer { display: grid; justify-items: center; gap: 16px; padding: 32px 16px; text-align: center; color: var(--velune-text); font: 500 14px var(--velune-font, system-ui, sans-serif); }
+.vl-footer > div { display: grid; justify-items: center; gap: 8px; }
+.vl-footer p { margin: 0; max-width: 48ch; color: var(--velune-muted); }
+.vl-footer ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.vl-footer small { color: var(--velune-muted); }
+.vl-shop .vl-card-media, .vl-work .vl-card-media { aspect-ratio: 16 / 10; }
+.vl-shop-badge { order: -1; align-self: flex-start; }
+.vl-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 18px; }
+.vl-price del { font-size: 14px; color: var(--velune-muted); }
+.vl-service { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--velune-text); font-family: var(--velune-font, system-ui, sans-serif); }
+.vl-service h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.vl-service p { margin: 0; font-size: 14px; color: var(--velune-muted); }
+.vl-service ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.vl-service li { display: flex; gap: 8px; align-items: center; }
+.vl-service-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: calc(16px * var(--velune-round, 1)); background: color-mix(in srgb, var(--velune-accent) 14%, transparent); }
+.vl-work .vl-eyebrow { order: -1; }
+.vl-work-link { position: relative; transition: transform .3s var(--velune-spring); }
+.vl-work-link:hover { transform: translateY(-4px); }
+.vl-work-link .vl-card-heading a { color: inherit; text-decoration: none; }
+.vl-work-link .vl-card-heading a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.vl-work-link:has(a:focus-visible) { outline: 2px solid var(--velune-focus, var(--velune-accent)); outline-offset: 2px; }
+.vl-cta { display: grid; justify-items: center; gap: 12px; padding: clamp(28px, 6vw, 56px) 20px; border-radius: calc(30px * var(--velune-round, 1)); text-align: center; background: linear-gradient(135deg, #1b1d2e, #10111a); font-family: var(--velune-font, system-ui, sans-serif); }
+.vl-cta h2 { margin: 0; font-size: clamp(22px, 4vw, 32px); font-weight: 700; letter-spacing: -.02em; }
+.vl-cta p { margin: 0; max-width: 52ch; color: var(--velune-muted); }
+.vl-cta > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .vl-filters button, .vl-work-link { transition: none; } .vl-work-link:hover { transform: none; } }

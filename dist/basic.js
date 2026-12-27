@@ -11,6 +11,19 @@ export function Button({ variant = "glass", size = "md", loading, fullWidth, lef
 export function IconButton({ label, className, children, ...props }) {
     return _jsx(Button, { ...props, "aria-label": label, title: label, className: cx("vl-icon", className), children: children });
 }
+/** Looks like a Button, is a link. */
+export function LinkButton({ as, variant = "glass", size = "md", fullWidth, leftIcon, rightIcon, className, children, ...props }) {
+    const Tag = as ?? "a";
+    return (_jsxs(Tag, { ...props, className: cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, fullWidth && "vl-full", className), children: [leftIcon, children, rightIcon] }));
+}
+export function IconLinkButton({ label, className, ...props }) {
+    return _jsx(LinkButton, { ...props, "aria-label": label, title: label, className: cx("vl-icon", className) });
+}
+/** A link inside a sentence. */
+export function TextLink({ as, leftIcon, rightIcon, className, children, ...props }) {
+    const Tag = as ?? "a";
+    return _jsxs(Tag, { ...props, className: cx("vl-link", className), children: [leftIcon, children, rightIcon] });
+}
 /** Plain container, or a laid out card when given media, heading, description or footer.
  *  With href the whole card is one link, so keep buttons and other links out of it. */
 export function Card({ variant = "glass", size = "md", layout = "vertical", media, heading, description, footer, href, className, children, ...props }) {

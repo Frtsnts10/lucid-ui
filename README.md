@@ -82,14 +82,14 @@ Light and dark follow the device setting. There is nothing to wire up.
 
 | Group | Components |
 |---|---|
-| Buttons | `Button` (`variant`: glass, primary, danger, ghost, outline, accent; `fullWidth`, `leftIcon`, `rightIcon`; `size`: sm, md, lg; `loading`), `IconButton` (`label` required) |
+| Buttons | `Button` (`variant`: glass, primary, danger, ghost, outline, accent; `fullWidth`, `leftIcon`, `rightIcon`; `size`: sm, md, lg; `loading`), `IconButton` (`label` required), `LinkButton`, `IconLinkButton` |
 | Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect`, `Rating`, `TagInput`, `ColorPicker`, `PhoneInput`, `FeatureListInput`, `ImageField`, `StatusToggleRow`, `FormSection` |
 | Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip`, `Popover`, `ContextMenu`, `CommandPalette` |
 | Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress`, `UploadList` |
 | Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
 | Theme | `ThemeToggle`, `useThemeMode`, `makeTheme`, `themeScript` |
 | Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List`, `Timeline`, `Tree`, `BarChart`, `LineChart`, `DonutChart` |
-| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil`, `SectionHeader`, `Reveal`, `Logo`, `MetaBadge` |
+| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil`, `SectionHeader`, `Reveal`, `Logo`, `MetaBadge`, `ProductCard`, `ServiceCard`, `WorkCard`, `CtaBanner`, `Footer` |
 
 Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
 
@@ -133,6 +133,25 @@ const css = makeTheme({ color: "#ffae93", shape: "round", density: "compact", fo
 ```
 
 Light and dark accents are worked out from one color so text on them stays readable. `<ThemeToggle />` switches light, dark and system and remembers the choice; put `themeScript` in a `<script>` in `<head>` to avoid a flash on load.
+
+### Links, lists and site blocks
+
+```jsx
+import Link from "next/link";
+
+<LinkButton as={Link} href="/order" variant="primary">Order</LinkButton>
+<TextLink as={Link} href="/terms">terms</TextLink>
+<FilterChips label="Category" options={[{ value: "web", label: "Website", count: 8 }]} />
+<SortableList label="Works" items={works} onChange={setWorks} />
+<SiteNavbar logo={<Logo src="/logo.svg" text="Studio" />} links={links} current={pathname} linkAs={Link} />
+<AppSidebar label="Admin" groups={[{ label: "Content", items: links }]} current={pathname} linkAs={Link} />
+```
+
+`Modal` and `Sheet` take `header` and `footer` (they stay put while the content scrolls), `padded={false}` and `className`. `ConfirmDialog` shows a spinner while `onConfirm`'s promise runs and stays open if it rejects. `Textarea` has `showCount`; `Upload` and `ImageField` have `disabled`, `loading` and `actions`; `FormSection` has `action`.
+
+### Theme options and locked areas
+
+`makeTheme` also takes `bg`, `glass`, `pop`, a `font` with `var(--name)`, and `dark: { color, color2, bg, glass, pop }`. Put `data-theme="dark"` or `data-theme="light"` on any element to keep that area in one mode.
 
 ### Icons
 

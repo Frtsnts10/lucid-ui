@@ -19,6 +19,13 @@ type DialogBase = {
     scrollable?: boolean;
     hideClose?: boolean;
     closeLabel?: string;
+    /** Stays at the top while the content scrolls (under `title`, when both are given). */
+    header?: ReactNode;
+    /** Stays at the bottom while the content scrolls, for buttons. */
+    footer?: ReactNode;
+    /** false: content touches the edges, for pictures and lists. */
+    padded?: boolean;
+    className?: string;
 };
 /** A dialog needs a name: a visible `title`, or `ariaLabel` when it brings its own header. */
 type DialogProps = DialogBase & ({
@@ -28,19 +35,23 @@ type DialogProps = DialogBase & ({
     title?: undefined;
     ariaLabel: string;
 });
-export declare function Modal({ open, onClose, title, ariaLabel, children, size, maxWidth, scrollable, hideClose, closeLabel, className }: DialogProps & {
-    className?: string;
-}): import("react").JSX.Element;
+export declare function Modal(props: DialogProps): import("react").JSX.Element;
 export declare function Sheet({ side, ...props }: DialogProps & {
     side?: "bottom" | "left" | "right";
 }): import("react").JSX.Element;
-export declare function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel, cancelLabel, danger }: Omit<DialogBase, "children" | "hideClose"> & {
+export declare function ConfirmDialog({ size, open, onClose, onConfirm, onError, loading, title, description, confirmLabel, cancelLabel, danger }: {
+    size?: Size;
+    open: boolean;
+    onClose: () => void;
     title: string;
-    onConfirm: () => void;
     description?: string;
     confirmLabel?: string;
     cancelLabel?: string;
     danger?: boolean;
+    /** Return a promise to show a spinner until it settles; the dialog stays open if it rejects. */
+    onConfirm: () => unknown;
+    onError?: (error: unknown) => void;
+    loading?: boolean;
 }): import("react").JSX.Element;
 export declare function Menu({ label, items, size }: {
     size?: Size;

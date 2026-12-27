@@ -62,7 +62,7 @@ export type Column<T> = {
     render?: (row: T) => ReactNode;
 };
 export declare function compare(a: unknown, b: unknown): number;
-export declare function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText, size, variant, searchable, searchLabel, pageSize, selectable, selected, onSelect, selectLabel, selectAllLabel, actions, actionsLabel, onRowClick, rowClassName, loading, empty }: {
+export declare function Table<T extends object>({ columns, rows, rowKey, caption, emptyText, size, variant, searchable, searchLabel, pageSize, selectable, selected, onSelect, selectLabel, selectAllLabel, actions, actionsLabel, onRowClick, rowClassName, loading, empty }: {
     size?: Size;
     variant?: "lined" | "striped";
     searchable?: boolean;

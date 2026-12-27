@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useState, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { cx, Icon, zoom, type Size } from "./utils.js";
 
 export type Tone = "neutral" | "success" | "warning" | "danger";
@@ -34,6 +34,31 @@ export function Button({ variant = "glass", size = "md", loading, fullWidth, lef
 
 export function IconButton({ label, className, children, ...props }: ButtonProps & { label: string }) {
   return <Button {...props} aria-label={label} title={label} className={cx("vl-icon", className)}>{children}</Button>;
+}
+
+type LinkLook = Pick<ButtonProps, "variant" | "size" | "fullWidth" | "leftIcon" | "rightIcon">;
+/** `as` takes a router link such as Next.js `Link`; the other props are that component's own. */
+export type LinkButtonProps<C extends ElementType = "a"> = LinkLook & { as?: C } & Omit<ComponentPropsWithoutRef<C>, keyof LinkLook | "as">;
+
+/** Looks like a Button, is a link. */
+export function LinkButton<C extends ElementType = "a">({ as, variant = "glass", size = "md", fullWidth, leftIcon, rightIcon, className, children, ...props }: LinkButtonProps<C>) {
+  const Tag: ElementType = as ?? "a";
+  return (
+    <Tag {...props} className={cx("vl-button", variant !== "ghost" && "vl-glass", `vl-${variant}`, `vl-${size}`, fullWidth && "vl-full", className as string | undefined)}>
+      {leftIcon}{children as ReactNode}{rightIcon}
+    </Tag>
+  );
+}
+
+export function IconLinkButton<C extends ElementType = "a">({ label, className, ...props }: LinkButtonProps<C> & { label: string }) {
+  return <LinkButton {...(props as LinkButtonProps)} aria-label={label} title={label} className={cx("vl-icon", className as string | undefined)} />;
+}
+
+/** A link inside a sentence. */
+export function TextLink<C extends ElementType = "a">({ as, leftIcon, rightIcon, className, children, ...props }:
+  { as?: C; leftIcon?: ReactNode; rightIcon?: ReactNode } & Omit<ComponentPropsWithoutRef<C>, "as" | "leftIcon" | "rightIcon">) {
+  const Tag: ElementType = as ?? "a";
+  return <Tag {...props} className={cx("vl-link", className as string | undefined)}>{leftIcon}{children as ReactNode}{rightIcon}</Tag>;
 }
 
 /** Plain container, or a laid out card when given media, heading, description or footer.
