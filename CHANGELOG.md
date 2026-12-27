@@ -4,8 +4,15 @@
 
 ### Ditambah
 
+- Komponen baru: LinkButton, TextLink, FilterChips, SortableList, AppSidebar, SiteNavbar, Footer, ProductCard, ServiceCard, WorkCard, CtaBanner
+- makeTheme: warna latar, glass, pop, aksen mode gelap, font var(). data-theme bisa mengunci satu area
+- Modal/Sheet: header, footer, padded. ConfirmDialog: loading. Textarea: showCount. Upload: disabled, loading, actions. FormSection: action
 - 205 icon baru, total 276
 - 3 gaya gambar tangan untuk semua icon: doodle, sketch, dan marker
+
+### Diperbarui
+
+- Toast tampil di atas Modal dan Sheet; judul tetap tebal bersama Tailwind; Table menerima interface
 
 ## 0.12.0 - 2026-12-26
 

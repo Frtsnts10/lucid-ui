@@ -38,30 +38,37 @@ export function Logo({ src, darkSrc, text, alt = "Logo", variant, size = "md", c
 export function MetaBadge({ icon, children, tone, size }) {
     return _jsxs(Badge, { tone: tone, size: size, className: "vl-meta", children: [_jsx(Icon, { name: icon, size: 14 }), children] });
 }
-export function FeatureListInput({ label, value, defaultValue = [], onChange, placeholder, name, addLabel = "Add", removeLabel = "Remove", upLabel = "Move up", downLabel = "Move down", size }) {
-    const [inner, setInner] = useState(defaultValue);
-    const [text, setText] = useState("");
-    const items = value ?? inner;
-    const set = (next) => { setInner(next); onChange?.(next); };
+export const swapped = (list, i, by) => {
+    const next = [...list];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    return next;
+};
+/** After a move the focus follows the item, so it can be moved again from the keyboard. Rows are <li>, up then down. */
+export function useFollowMove() {
     const root = useRef(null);
-    const focus = useRef(null);
-    // After a move the focus follows the item, so it can be moved again from the keyboard.
+    const to = useRef(null);
     useEffect(() => {
-        if (!focus.current)
+        if (!to.current)
             return;
-        const { row, up } = focus.current;
-        focus.current = null;
-        const buttons = root.current?.querySelectorAll("li")[row]?.querySelectorAll("button");
+        const { row, up } = to.current;
+        to.current = null;
+        const buttons = root.current?.querySelectorAll("li")[row]?.querySelectorAll("button[data-move]");
         if (!buttons)
             return;
         const wanted = buttons[up ? 0 : 1];
         (wanted.disabled ? buttons[up ? 1 : 0] : wanted).focus();
     });
+    return { root, follow: (row, by) => { to.current = { row, up: by < 0 }; } };
+}
+export function FeatureListInput({ label, value, defaultValue = [], onChange, placeholder, name, addLabel = "Add", removeLabel = "Remove", upLabel = "Move up", downLabel = "Move down", size }) {
+    const [inner, setInner] = useState(defaultValue);
+    const [text, setText] = useState("");
+    const items = value ?? inner;
+    const set = (next) => { setInner(next); onChange?.(next); };
+    const { root, follow } = useFollowMove();
     const move = (i, by) => {
-        const next = [...items];
-        [next[i], next[i + by]] = [next[i + by], next[i]];
-        focus.current = { row: i + by, up: by < 0 };
-        set(next);
+        follow(i + by, by);
+        set(swapped(items, i, by));
     };
     const add = () => {
         if (!text.trim())
@@ -69,7 +76,7 @@ export function FeatureListInput({ label, value, defaultValue = [], onChange, pl
         set([...items, text.trim()]);
         setText("");
     };
-    return (_jsxs("fieldset", { ref: root, className: cx("vl-glass vl-features", zoom(size)), children: [_jsx("legend", { className: "vl-sr", children: label }), _jsx("span", { "aria-hidden": true, children: label }), _jsx("ol", { children: items.map((item, i) => (_jsxs("li", { children: [_jsx("input", { name: name, "aria-label": `${label} ${i + 1}`, value: item, onChange: (e) => set(items.map((x, n) => (n === i ? e.target.value : x))) }), _jsx(IconButton, { size: "sm", variant: "ghost", label: `${upLabel} ${i + 1}`, disabled: i === 0, onClick: () => move(i, -1), children: _jsx(Icon, { name: "up", size: 14 }) }), _jsx(IconButton, { size: "sm", variant: "ghost", label: `${downLabel} ${i + 1}`, disabled: i === items.length - 1, onClick: () => move(i, 1), children: _jsx(Icon, { name: "down", size: 14 }) }), _jsx(IconButton, { size: "sm", variant: "ghost", label: `${removeLabel} ${i + 1}`, onClick: () => set(items.filter((_, n) => n !== i)), children: _jsx(Icon, { name: "x", size: 14 }) })] }, i))) }), _jsxs("div", { className: "vl-feature-add", children: [_jsx("input", { "aria-label": `${addLabel}: ${label}`, placeholder: placeholder, value: text, onChange: (e) => setText(e.target.value), onKeyDown: (e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+    return (_jsxs("fieldset", { ref: root, className: cx("vl-glass vl-features", zoom(size)), children: [_jsx("legend", { className: "vl-sr", children: label }), _jsx("span", { "aria-hidden": true, children: label }), _jsx("ol", { children: items.map((item, i) => (_jsxs("li", { children: [_jsx("input", { name: name, "aria-label": `${label} ${i + 1}`, value: item, onChange: (e) => set(items.map((x, n) => (n === i ? e.target.value : x))) }), _jsx(IconButton, { "data-move": true, size: "sm", variant: "ghost", label: `${upLabel} ${i + 1}`, disabled: i === 0, onClick: () => move(i, -1), children: _jsx(Icon, { name: "up", size: 14 }) }), _jsx(IconButton, { "data-move": true, size: "sm", variant: "ghost", label: `${downLabel} ${i + 1}`, disabled: i === items.length - 1, onClick: () => move(i, 1), children: _jsx(Icon, { name: "down", size: 14 }) }), _jsx(IconButton, { size: "sm", variant: "ghost", label: `${removeLabel} ${i + 1}`, onClick: () => set(items.filter((_, n) => n !== i)), children: _jsx(Icon, { name: "x", size: 14 }) })] }, i))) }), _jsxs("div", { className: "vl-feature-add", children: [_jsx("input", { "aria-label": `${addLabel}: ${label}`, placeholder: placeholder, value: text, onChange: (e) => setText(e.target.value), onKeyDown: (e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                             e.preventDefault();
                             add();
                         } } }), _jsx(Button, { size: "sm", leftIcon: _jsx(Icon, { name: "plus", size: 14 }), onClick: add, children: addLabel })] })] }));
@@ -81,7 +88,8 @@ catch {
     return false;
 } };
 /** One picture: pick or drop a file, or paste a link. The checks here are for convenience; check again on the server. */
-export function ImageField({ label, value, defaultValue = null, onChange, maxSize = 2 * 1024 * 1024, urlInput, hint, changeLabel = "Replace", removeLabel = "Remove", urlLabel = "Image URL", useUrlLabel = "Use link", tooBigText = "That file is too large or is not an image", badUrlText = "Use an http or https link", size }) {
+export function ImageField({ label, value, defaultValue = null, onChange, maxSize = 2 * 1024 * 1024, urlInput, hint, changeLabel = "Replace", removeLabel = "Remove", urlLabel = "Image URL", useUrlLabel = "Use link", tooBigText = "That file is too large or is not an image", badUrlText = "Use an http or https link", size, disabled, loading, actions }) {
+    const off = disabled || loading;
     const [inner, setInner] = useState(defaultValue);
     const image = value === undefined ? inner : value;
     const [preview, setPreview] = useState();
@@ -102,17 +110,17 @@ export function ImageField({ label, value, defaultValue = null, onChange, maxSiz
         set(url.trim());
         setUrl("");
     };
-    return (_jsxs("div", { className: cx("vl-image", zoom(size)), role: "group", "aria-labelledby": id, children: [_jsx("span", { id: id, children: label }), preview && _jsx("img", { className: "vl-glass", src: preview, alt: label }), _jsx(Upload, { label: preview ? changeLabel : label, hint: hint, accept: "image/*", maxSize: maxSize, onFiles: ([file]) => set(file), onReject: () => setError(tooBigText) }), urlInput && (_jsxs("div", { className: "vl-image-url", children: [_jsx("input", { className: "vl-glass", type: "url", "aria-label": urlLabel, placeholder: urlLabel, value: url, onChange: (e) => setUrl(e.target.value), onKeyDown: (e) => { if (e.key === "Enter") {
+    return (_jsxs("div", { className: cx("vl-image", zoom(size)), role: "group", "aria-labelledby": id, children: [_jsx("span", { id: id, children: label }), preview && _jsx("img", { className: "vl-glass", src: preview, alt: label }), _jsx(Upload, { label: preview ? changeLabel : label, hint: hint, accept: "image/*", maxSize: maxSize, disabled: disabled, loading: loading, onFiles: ([file]) => set(file), onReject: () => setError(tooBigText) }), urlInput && (_jsxs("div", { className: "vl-image-url", children: [_jsx("input", { className: "vl-glass", type: "url", "aria-label": urlLabel, placeholder: urlLabel, disabled: off, value: url, onChange: (e) => setUrl(e.target.value), onKeyDown: (e) => { if (e.key === "Enter") {
                             e.preventDefault();
                             link();
-                        } } }), _jsx(Button, { size: "sm", onClick: link, children: useUrlLabel })] })), preview && _jsx(Button, { size: "sm", variant: "ghost", leftIcon: _jsx(Icon, { name: "trash", size: 14 }), onClick: () => set(null), children: removeLabel }), error && _jsx("p", { className: "vl-error", role: "alert", children: error })] }));
+                        } } }), _jsx(Button, { size: "sm", disabled: off, onClick: link, children: useUrlLabel })] })), (preview || actions) && (_jsxs("div", { className: "vl-upload-actions", children: [preview && _jsx(Button, { size: "sm", variant: "ghost", disabled: off, leftIcon: _jsx(Icon, { name: "trash", size: 14 }), onClick: () => set(null), children: removeLabel }), actions] })), error && _jsx("p", { className: "vl-error", role: "alert", children: error })] }));
 }
 /** A setting: title and explanation on the left, switch on the right. Clicking anywhere in the row flips it. */
 export function StatusToggleRow({ title, description, size, className, ...props }) {
     const id = useId();
     return (_jsxs("label", { className: cx("vl-glass vl-toggle vl-status", zoom(size), className), children: [_jsxs("span", { children: [_jsx("strong", { id: `${id}t`, children: title }), description && _jsx("small", { id: `${id}d`, children: description })] }), _jsx("input", { ...props, type: "checkbox", role: "switch", "aria-labelledby": `${id}t`, "aria-describedby": description ? `${id}d` : undefined }), _jsx("i", { "aria-hidden": true })] }));
 }
-export function FormSection({ number, title, description, columns = 1, size, className, children }) {
+export function FormSection({ number, title, description, action, columns = 1, size, className, children }) {
     const id = useId();
-    return (_jsxs(Card, { size: size, className: cx("vl-form-section", className), role: "group", "aria-labelledby": id, children: [_jsxs("h3", { id: id, children: [number !== undefined && `${number}. `, title] }), description && _jsx("p", { children: description }), _jsx("div", { className: `vl-form-grid vl-cols-${columns}`, children: children })] }));
+    return (_jsxs(Card, { size: size, className: cx("vl-form-section", className), role: "group", "aria-labelledby": id, children: [_jsxs("div", { className: "vl-form-head", children: [_jsxs("h3", { id: id, children: [number !== undefined && `${number}. `, title] }), action] }), description && _jsx("p", { children: description }), _jsx("div", { className: `vl-form-grid vl-cols-${columns}`, children: children })] }));
 }

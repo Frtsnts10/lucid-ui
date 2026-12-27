@@ -6,6 +6,7 @@ import {
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
   BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
   FeatureListInput, FormSection, ImageField, Logo, MetaBadge, Reveal, SectionHeader, StatusToggleRow,
+  AppSidebar, CtaBanner, FilterChips, Footer, IconLinkButton, LinkButton, ProductCard, ServiceCard, SiteNavbar, SortableList, TextLink, WorkCard,
 } from "velune-ui";
 
 // @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
@@ -50,7 +51,7 @@ export function InputDemo() {
 
 // @demo Textarea | Form|Forms | Teks panjang.|Multi-line text.
 export function TextareaDemo() {
-  return <Textarea label="Notes" />;
+  return <Textarea label="Notes" maxLength={140} showCount />;
 }
 
 // @demo Search | Form|Forms | Kolom pencarian.|Search field.
@@ -181,8 +182,9 @@ export function ModalDemo() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open modal</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Publish?">
-        <Button variant="primary" onClick={() => setOpen(false)}>Done</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Publish?"
+        footer={<Button variant="primary" onClick={() => setOpen(false)}>Done</Button>}>
+        {Array.from({ length: 12 }, (_, i) => <p key={i}>Change {i + 1}. The buttons below stay in place.</p>)}
       </Modal>
     </>
   );
@@ -195,7 +197,7 @@ export function ConfirmDialogDemo() {
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>Delete file</Button>
-      <ConfirmDialog danger open={open} onClose={() => setOpen(false)} onConfirm={() => setResult("Deleted")}
+      <ConfirmDialog danger open={open} onClose={() => setOpen(false)} onConfirm={async () => { await new Promise((done) => setTimeout(done, 900)); setResult("Deleted"); }}
         title="Delete file?" description="This cannot be undone." confirmLabel="Delete" />
       <span>{result}</span>
     </>
@@ -698,9 +700,95 @@ export function StatusToggleRowDemo() {
 // @demo FormSection | Form|Forms | Kartu bagian form bernomor.|A numbered form section.
 export function FormSectionDemo() {
   return (
-    <FormSection number={1} title="Basics" columns={2} size="sm">
+    <FormSection number={1} title="Basics" columns={2} size="sm" action={<Button size="sm" variant="ghost">Help</Button>}>
       <Input label="Name" />
       <Input label="Slug" />
     </FormSection>
   );
+}
+
+// @demo LinkButton | Tombol|Buttons | Tampil seperti tombol, bekerja sebagai link. Pakai as={Link} di Next.js.|Looks like a button, works as a link. Pass as={Link} in Next.js.
+export function LinkButtonDemo() {
+  return (
+    <div className="demo-row">
+      <LinkButton href="#/components" variant="primary">Open</LinkButton>
+      <LinkButton href="https://github.com/Frtsnts10/velune-ui" target="_blank" rel="noreferrer" rightIcon={<Icon name="external" />}>GitHub</LinkButton>
+      <IconLinkButton href="#/components" label="Home"><Icon name="home" /></IconLinkButton>
+    </div>
+  );
+}
+
+// @demo TextLink | Navigasi|Navigation | Link di dalam kalimat, ikon opsional.|A link inside a sentence, with an optional icon.
+export function TextLinkDemo() {
+  return <p>Read the <TextLink href="#/components">docs</TextLink> or see the <TextLink href="https://github.com/Frtsnts10/velune-ui" target="_blank" rel="noreferrer" rightIcon={<Icon name="external" size={14} />}>source</TextLink>.</p>;
+}
+
+// @demo FilterChips | Form|Forms | Saring dengan sekali klik, satu atau banyak.|Filter with one click, one or several.
+export function FilterChipsDemo() {
+  return (
+    <>
+      <FilterChips label="Category" defaultValue="all" options={[{ value: "all", label: "All", count: 12 }, { value: "web", label: "Website", count: 8 }, { value: "app", label: "App", count: 4 }]} />
+      <FilterChips label="Tags" multiple defaultValue={["new"]} options={[{ value: "new", label: "New" }, { value: "sale", label: "Sale" }]} />
+    </>
+  );
+}
+
+// @demo SortableList | Data|Data | Daftar yang bisa diurutkan.|A list you can reorder.
+export function SortableListDemo() {
+  const [items, setItems] = useState([
+    { id: 1, title: "Landing page", description: "Published" },
+    { id: 2, title: "Online shop", description: "Draft" },
+  ]);
+  return <SortableList label="Works" onChange={setItems}
+    items={items.map((x) => ({ ...x, thumbnail: <img src="logo.svg" alt="" />, actions: <IconButton size="sm" variant="ghost" label={`Edit ${x.title}`}><Icon name="edit" size={16} /></IconButton> }))} />;
+}
+
+// @demo AppSidebar | Navigasi|Navigation | Menu admin; di HP jadi drawer.|Admin menu, a drawer on phones.
+export function AppSidebarDemo() {
+  const [current, setCurrent] = useState("/home");
+  // In Next.js: linkAs={Link} current={usePathname()}
+  const [Stay] = useState(() => ({ href, onClick, ...props }) =>
+    <a href={href} {...props} onClick={(e) => { e.preventDefault(); setCurrent(href); onClick?.(e); }} />);
+  return <AppSidebar label="Admin" current={current} linkAs={Stay} header={<strong>Studio</strong>} footer={<small>v1.0</small>} groups={[
+    { label: "Content", items: [{ href: "/home", label: "Dashboard", icon: <Icon name="home" /> }, { href: "/works", label: "Works", icon: <Icon name="briefcase" />, badge: <Badge>3</Badge> }] },
+    { label: "Account", items: [{ href: "/settings", label: "Settings", icon: <Icon name="settings" /> }] },
+  ]} />;
+}
+
+// @demo SiteNavbar | Navigasi|Navigation | Bar atas website; menu jadi drawer saat sempit.|Website top bar; the menu becomes a drawer when narrow.
+export function SiteNavbarDemo() {
+  return <SiteNavbar logo={<Logo src="logo.svg" text="Studio" />} current="#/components"
+    links={[{ href: "#/components", label: "Work" }, { href: "#/icons", label: "Services" }]}
+    cta={<Button size="sm" variant="primary">Contact</Button>} />;
+}
+
+// @demo Footer | Tampilan|Display | Penutup halaman.|Page footer.
+export function FooterDemo() {
+  return <Footer logo={<Logo src="logo.svg" text="Studio" />} description="Websites made with care."
+    links={[{ href: "#/components", label: "Work" }, { href: "#/changelog", label: "News" }]} copyright="© 2026 Studio" />;
+}
+
+// @demo ProductCard | Tampilan|Display | Kartu produk dengan harga.|Product card with a price.
+export function ProductCardDemo() {
+  return <ProductCard image={<div style={{ background: "linear-gradient(135deg, #ffab91, #b8a4ff)" }} />} badge={<Badge tone="success">New</Badge>}
+    title="Template kit" description="Ready to use pages." price="Rp 250.000" originalPrice="Rp 400.000"
+    actions={<><Button variant="primary">Buy</Button><Button>Preview</Button></>} />;
+}
+
+// @demo ServiceCard | Tampilan|Display | Kartu layanan dengan daftar fitur.|Service card with a feature list.
+export function ServiceCardDemo() {
+  return <ServiceCard icon={<Icon name="code" size={24} />} title="Web development" description="From idea to launch."
+    features={["Fast", "Responsive", "Easy to update"]} action={<Button variant="primary">Start</Button>} />;
+}
+
+// @demo WorkCard | Tampilan|Display | Kartu karya, seluruhnya bisa diklik.|Work card, clickable as a whole.
+export function WorkCardDemo() {
+  return <WorkCard href="#/components" image={<div style={{ background: "linear-gradient(135deg, #8ec5fc, #3eecac)" }} />}
+    category="Website" title="Coffee shop" summary="Online menu and ordering." />;
+}
+
+// @demo CtaBanner | Tampilan|Display | Blok ajakan berlatar gelap.|Dark invitation block.
+export function CtaBannerDemo() {
+  return <CtaBanner title="Have a project?" description="Tell us about it."
+    actions={<><Button variant="primary">Contact us</Button><Button>See work</Button></>} />;
 }

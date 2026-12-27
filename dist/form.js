@@ -2,6 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Children, Fragment, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cx, Icon, zoom } from "./utils.js";
+import { Spinner } from "./basic.js";
 import { useDismiss, usePresence } from "./overlay.js";
 function Field({ label, error, size = "md", id, className, children }) {
     return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("vl-glass vl-field", `vl-${size}`, !!error && "vl-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "vl-error", id: id, children: error })] }));
@@ -28,9 +29,18 @@ export function Input({ label, error, size = "md", className, type, onBlur, onCh
     // A button may not sit inside a <label>, so the password field links its label by id instead.
     return (_jsxs("div", { className: className, children: [_jsxs("div", { className: cx("vl-glass vl-field vl-password", `vl-${size}`, !!message && "vl-invalid"), children: [_jsx("label", { htmlFor: props.id ?? `${id}i`, children: _jsx("span", { children: label }) }), input, _jsx("button", { type: "button", disabled: props.disabled, "aria-label": shown ? hidePasswordText : showPasswordText, onClick: () => setShown(!shown), children: _jsx(Icon, { name: shown ? "eyeOff" : "eye", size: 20 }) })] }), message && _jsx("p", { className: "vl-error", id: id, children: message })] }));
 }
-export function Textarea({ label, error, size, className, ...props }) {
+export function Textarea({ label, error, size, className, showCount, onChange, ...props }) {
     const id = useId();
-    return _jsx(Field, { label, error, size, id, className, children: _jsx("textarea", { rows: 3, ...props, ...aria(error, id) }) });
+    const [typed, setTyped] = useState(String(props.defaultValue ?? "").length);
+    const count = props.value === undefined ? typed : String(props.value).length;
+    const ref = useRef(null);
+    useEffect(() => {
+        const form = ref.current?.form;
+        const reset = () => setTimeout(() => setTyped(ref.current?.value.length ?? 0));
+        form?.addEventListener("reset", reset);
+        return () => form?.removeEventListener("reset", reset);
+    }, []);
+    return (_jsxs(Field, { label, error, size, id, className, children: [_jsx("textarea", { ref: ref, rows: 3, ...props, ...aria(error, id), onChange: (e) => { setTyped(e.target.value.length); onChange?.(e); } }), showCount && _jsxs("small", { className: "vl-count", children: [count, props.maxLength !== undefined && `/${props.maxLength}`] })] }));
 }
 const textOf = (node) => Children.toArray(node).join("");
 /** Reads <option>, <optgroup> and fragments, so a native select's children can be moved over as they are. */
@@ -228,9 +238,12 @@ function accepted(file, accept) {
         : a.endsWith("/*") ? file.type.startsWith(a.slice(0, -1)) : file.type === a);
 }
 /** Checks type and size for convenience only. Validate again on the server. */
-export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject }) {
+export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject, disabled, loading, actions }) {
+    const off = disabled || loading;
     const [over, setOver] = useState(false);
     const take = (list) => {
+        if (off)
+            return;
         const all = Array.from(list ?? []).slice(0, multiple ? undefined : 1);
         const ok = all.filter((f) => accepted(f, accept) && (!maxSize || f.size <= maxSize));
         if (ok.length)
@@ -238,7 +251,8 @@ export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, 
         if (ok.length < all.length)
             onReject?.(all.filter((f) => !ok.includes(f)));
     };
-    return (_jsxs("label", { className: cx("vl-glass vl-upload", over && "vl-over", zoom(size)), onDragOver: (e) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }, children: [_jsx("input", { type: "file", accept, multiple, onChange: (e) => { take(e.target.files); e.target.value = ""; } }), _jsx(Icon, { name: "upload", size: 24 }), _jsx("strong", { children: label }), hint && _jsx("small", { children: hint })] }));
+    const drop = (_jsxs("label", { "aria-busy": loading || undefined, className: cx("vl-glass vl-upload", over && !off && "vl-over", off && "vl-off", zoom(size)), onDragOver: (e) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false), onDrop: (e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }, children: [_jsx("input", { type: "file", accept, multiple, disabled: off, onChange: (e) => { take(e.target.files); e.target.value = ""; } }), loading ? _jsx(Spinner, {}) : _jsx(Icon, { name: "upload", size: 24 }), _jsx("strong", { children: label }), hint && _jsx("small", { children: hint })] }));
+    return actions ? _jsxs("div", { className: "vl-upload-box", children: [drop, _jsx("div", { className: "vl-upload-actions", children: actions })] }) : drop;
 }
 // shortcut: whole, non-negative amounts only (Rupiah has no cents in daily use); add decimals when a currency needs them.
 export function CurrencyInput({ label, value, defaultValue = null, onChange, prefix = "Rp", locale = "id-ID", name, error, size, className, ...props }) {

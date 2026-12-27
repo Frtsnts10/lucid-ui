@@ -1,6 +1,7 @@
 "use client";
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { cx, Icon, zoom } from "./utils.js";
 import { Button, IconButton } from "./basic.js";
 /** Closes a popup on outside click or Escape. */
@@ -39,7 +40,12 @@ export function usePresence(open) {
             setMounted(false); },
     };
 }
-export function Modal({ open, onClose, title, ariaLabel, children, size = "md", maxWidth, scrollable, hideClose, closeLabel = "Close", className = "vl-modal" }) {
+// Open dialogs, newest last. Toasts move into the newest, or the dialog would cover them and make them unclickable.
+let openDialogs = [];
+const watchers = new Set();
+const setOpenDialogs = (next) => { openDialogs = next; watchers.forEach((w) => w()); };
+const watchDialogs = (w) => { watchers.add(w); return () => { watchers.delete(w); }; };
+function Dialog({ kind, open, onClose, title, ariaLabel, children, size = "md", maxWidth, scrollable, hideClose, closeLabel = "Close", header, footer, padded = true, className, locked }) {
     const ref = useRef(null);
     const id = useId();
     useEffect(() => {
@@ -50,15 +56,45 @@ export function Modal({ open, onClose, title, ariaLabel, children, size = "md", 
             d.showModal();
         if (!open && d.open)
             d.close();
+        if (!open)
+            return;
+        setOpenDialogs([...openDialogs, d]);
+        return () => setOpenDialogs(openDialogs.filter((x) => x !== d));
     }, [open]);
     const cap = typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
-    return (_jsxs("dialog", { ref: ref, className: cx("vl-glass", className, `vl-width-${size}`, scrollable && "vl-scrollable", !hideClose && "vl-has-close", !title && "vl-untitled"), style: cap ? { width: `min(92vw, ${cap})` } : undefined, "aria-label": ariaLabel, "aria-labelledby": !ariaLabel && title ? id : undefined, onClose: onClose, onClick: (e) => e.target === ref.current && onClose(), children: [_jsxs("div", { children: [title && _jsx("h2", { id: id, children: title }), children] }), !hideClose && _jsx(IconButton, { className: "vl-close", variant: "ghost", size: "sm", label: closeLabel, onClick: onClose, children: _jsx(Icon, { name: "x", size: 16 }) })] }));
+    const slots = !!(header || footer);
+    const heading = title && _jsx("h2", { id: id, children: title });
+    return (_jsxs("dialog", { ref: ref, className: cx("vl-glass", kind, `vl-width-${size}`, scrollable && "vl-scrollable", !hideClose && "vl-has-close", !title && !header && "vl-untitled", !padded && "vl-flush", slots && "vl-slotted", className), style: cap ? { width: `min(92vw, ${cap})` } : undefined, "aria-label": ariaLabel, "aria-labelledby": !ariaLabel && title ? id : undefined, onCancel: (e) => locked && e.preventDefault(), 
+        // a browser may close it despite onCancel, so put it back
+        onClose: (e) => { if (locked && open)
+            e.currentTarget.showModal();
+        else
+            onClose(); }, onClick: (e) => e.target === ref.current && !locked && onClose(), children: [_jsx("div", { className: "vl-dialog-body", children: slots ? (_jsxs(_Fragment, { children: [(title || header) && _jsxs("div", { className: "vl-dialog-head", children: [heading, header] }), _jsx("div", { className: "vl-dialog-content", children: children }), footer && _jsx("div", { className: "vl-dialog-foot", children: footer })] })) : _jsxs(_Fragment, { children: [heading, children] }) }), !hideClose && _jsx(IconButton, { className: "vl-close", variant: "ghost", size: "sm", label: closeLabel, disabled: locked, onClick: onClose, children: _jsx(Icon, { name: "x", size: 16 }) })] }));
+}
+export function Modal(props) {
+    return _jsx(Dialog, { ...props, kind: "vl-modal" });
 }
 export function Sheet({ side = "bottom", ...props }) {
-    return _jsx(Modal, { ...props, className: `vl-sheet vl-sheet-${side}` });
+    return _jsx(Dialog, { ...props, kind: `vl-sheet vl-sheet-${side}` });
 }
-export function ConfirmDialog({ size, open, onClose, onConfirm, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }) {
-    return (_jsxs(Modal, { open: open, onClose: onClose, title: title, size: size, hideClose: true, children: [description && _jsx("p", { children: description }), _jsxs("div", { className: "vl-actions", children: [_jsx(Button, { onClick: onClose, children: cancelLabel }), _jsx(Button, { variant: danger ? "danger" : "primary", onClick: () => { onConfirm(); onClose(); }, children: confirmLabel })] })] }));
+export function ConfirmDialog({ size, open, onClose, onConfirm, onError, loading, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger }) {
+    const [pending, setPending] = useState(false);
+    const busy = pending || !!loading;
+    const fail = (error) => (onError ? onError(error) : console.error(error));
+    const confirm = () => {
+        let result;
+        try {
+            result = onConfirm();
+        }
+        catch (error) {
+            return fail(error);
+        }
+        if (typeof result?.then !== "function")
+            return onClose();
+        setPending(true);
+        result.then(() => { setPending(false); onClose(); }, (error) => { setPending(false); fail(error); });
+    };
+    return (_jsxs(Dialog, { kind: "vl-modal", open: open, onClose: onClose, title: title, size: size, hideClose: true, locked: busy, children: [description && _jsx("p", { children: description }), _jsxs("div", { className: "vl-actions", children: [_jsx(Button, { disabled: busy, onClick: onClose, children: cancelLabel }), _jsx(Button, { variant: danger ? "danger" : "primary", loading: busy, onClick: confirm, children: confirmLabel })] })] }));
 }
 export function Menu({ label, items, size }) {
     const [open, setOpen] = useState(false);
@@ -87,7 +123,19 @@ export function ToastProvider({ children, closeLabel = "Close", size }) {
         if (after)
             setTimeout(() => remove(id), after);
     }, [remove]);
-    return (_jsxs(ToastContext.Provider, { value: show, children: [children, _jsx("div", { className: cx("vl-toasts", zoom(size)), "aria-live": "polite", children: list.map((t) => (_jsxs("div", { className: cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out"), onAnimationEnd: (e) => t.out && e.target === e.currentTarget && drop(t.id), children: [_jsx("span", { children: t.title }), t.closable !== false && _jsx(IconButton, { variant: "ghost", size: "sm", label: closeLabel, onClick: () => remove(t.id), children: _jsx(Icon, { name: "x", size: 14 }) })] }, t.id))) })] }));
+    const host = useSyncExternalStore(watchDialogs, () => openDialogs[openDialogs.length - 1] ?? null, () => null);
+    const box = useRef(null);
+    // The top layer is the only thing above a modal dialog; showing again puts the toasts on top of it.
+    useEffect(() => {
+        const el = box.current;
+        if (!el?.showPopover)
+            return;
+        if (el.matches(":popover-open"))
+            el.hidePopover();
+        el.showPopover();
+    }, [host, list.length]);
+    const toasts = (_jsx("div", { ref: box, popover: "manual", className: cx("vl-toasts", zoom(size)), "aria-live": "polite", children: list.map((t) => (_jsxs("div", { className: cx("vl-glass vl-toast", `vl-tone-${t.tone ?? "neutral"}`, t.out && "vl-out"), onAnimationEnd: (e) => t.out && e.target === e.currentTarget && drop(t.id), children: [_jsx("span", { children: t.title }), t.closable !== false && _jsx(IconButton, { variant: "ghost", size: "sm", label: closeLabel, onClick: () => remove(t.id), children: _jsx(Icon, { name: "x", size: 14 }) })] }, t.id))) }));
+    return (_jsxs(ToastContext.Provider, { value: show, children: [children, host ? createPortal(toasts, host) : toasts] }));
 }
 export function useToast() {
     const show = useContext(ToastContext);

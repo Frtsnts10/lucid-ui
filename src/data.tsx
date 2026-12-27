@@ -196,7 +196,7 @@ export function compare(a: unknown, b: unknown) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 }
 
-export function Table<T extends Record<string, unknown>>({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined",
+export function Table<T extends object>({ columns, rows, rowKey, caption, emptyText = "No data", size, variant = "lined",
   searchable, searchLabel = "Search", pageSize, selectable, selected, onSelect, selectLabel = "Select row", selectAllLabel = "Select all",
   actions, actionsLabel = "Actions", onRowClick, rowClassName, loading, empty }:
   { size?: Size; variant?: "lined" | "striped"; searchable?: boolean; searchLabel?: string; pageSize?: number;

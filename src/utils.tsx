@@ -275,6 +275,9 @@ const paths = {
   alignRight: "M4 6h16M10 10h10M4 14h16M10 18h10",
   listOrdered: "M10 6h10M10 12h10M10 18h10M4 4h1v4M4 11h2v1l-2 2h2M4 16h2v4H4M5 18h1",
   quote: "M5 11h5v6H4v-5c0-3 1-5 4-6M14 11h5v6h-6v-5c0-3 1-5 4-6",
+  // our own glyph: a repository in a circle, not GitHub's mark
+  github: "M12 3a9 9 0 100 18 9 9 0 000-18zM9 7a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM9 14a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM15 8a1.500 1.500 0 100 3 1.500 1.500 0 000-3zM9 10v4M15 11c0 2.500-6 1.500-6 3",
+  gitBranch: "M6 3a2 2 0 100 4 2 2 0 000-4zM6 17a2 2 0 100 4 2 2 0 000-4zM18 5a2 2 0 100 4 2 2 0 000-4zM6 7v10M18 9c0 5-12 3-12 8",
 };
 // The tinted "glass" layer behind a duotone icon; line-only icons get a soft disc.
 const disc = "M12 4a8 8 0 110 16 8 8 0 010-16z";
@@ -477,6 +480,8 @@ const backs: Partial<Record<keyof typeof paths, string>> = {
   pill: "M13.500 4a4.600 4.600 0 016.500 6.500L15.500 15 9 8.500z",
   contrast: "M12 3a9 9 0 010 18z",
   palette: "M12 3a9 9 0 100 18 9 9 0 000 -18z",
+  github: "M12 3a9 9 0 110 18 9 9 0 010-18z",
+  gitBranch: "M6 3a2 2 0 110 4 2 2 0 010-4zM6 17a2 2 0 110 4 2 2 0 010-4zM18 5a2 2 0 110 4 2 2 0 010-4z",
 };
 export type IconName = keyof typeof paths;
 /** Every icon in the pack, for pickers and docs. */

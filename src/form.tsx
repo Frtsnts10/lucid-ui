@@ -1,6 +1,7 @@
 "use client";
 import { Children, Fragment, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx, Icon, zoom, type Size } from "./utils.js";
+import { Spinner } from "./basic.js";
 import { useDismiss, usePresence } from "./overlay.js";
 
 export type Option = { value: string; label: string; disabled?: boolean; group?: string };
@@ -63,9 +64,24 @@ export function Input({ label, error, size = "md", className, type, onBlur, onCh
   );
 }
 
-export function Textarea({ label, error, size, className, ...props }: ComponentPropsWithoutRef<"textarea"> & FieldProps) {
+export function Textarea({ label, error, size, className, showCount, onChange, ...props }:
+  ComponentPropsWithoutRef<"textarea"> & FieldProps & { /** "7/140" under the text; set `maxLength` for the limit. */ showCount?: boolean }) {
   const id = useId();
-  return <Field {...{ label, error, size, id, className }}><textarea rows={3} {...props} {...aria(error, id)} /></Field>;
+  const [typed, setTyped] = useState(String(props.defaultValue ?? "").length);
+  const count = props.value === undefined ? typed : String(props.value).length;
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const form = ref.current?.form;
+    const reset = () => setTimeout(() => setTyped(ref.current?.value.length ?? 0));
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, []);
+  return (
+    <Field {...{ label, error, size, id, className }}>
+      <textarea ref={ref} rows={3} {...props} {...aria(error, id)} onChange={(e) => { setTyped(e.target.value.length); onChange?.(e); }} />
+      {showCount && <small className="vl-count">{count}{props.maxLength !== undefined && `/${props.maxLength}`}</small>}
+    </Field>
+  );
 }
 
 const textOf = (node: ReactNode) => Children.toArray(node).join("");
@@ -344,25 +360,29 @@ function accepted(file: File, accept?: string) {
 }
 
 /** Checks type and size for convenience only. Validate again on the server. */
-export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject }:
-  { size?: Size; label: string; hint?: string; accept?: string; multiple?: boolean; maxSize?: number; onFiles: (f: File[]) => void; onReject?: (f: File[]) => void }) {
+export function Upload({ size, label, hint, accept, multiple, maxSize, onFiles, onReject, disabled, loading, actions }:
+  { size?: Size; label: string; hint?: string; accept?: string; multiple?: boolean; maxSize?: number; onFiles: (f: File[]) => void; onReject?: (f: File[]) => void;
+    disabled?: boolean; loading?: boolean; /** Extra buttons under the drop area. */ actions?: ReactNode }) {
+  const off = disabled || loading;
   const [over, setOver] = useState(false);
   const take = (list: FileList | null) => {
+    if (off) return;
     const all = Array.from(list ?? []).slice(0, multiple ? undefined : 1);
     const ok = all.filter((f) => accepted(f, accept) && (!maxSize || f.size <= maxSize));
     if (ok.length) onFiles(ok);
     if (ok.length < all.length) onReject?.(all.filter((f) => !ok.includes(f)));
   };
-  return (
-    <label className={cx("vl-glass vl-upload", over && "vl-over", zoom(size))}
+  const drop = (
+    <label aria-busy={loading || undefined} className={cx("vl-glass vl-upload", over && !off && "vl-over", off && "vl-off", zoom(size))}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}>
-      <input type="file" {...{ accept, multiple }} onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
-      <Icon name="upload" size={24} />
+      <input type="file" {...{ accept, multiple }} disabled={off} onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
+      {loading ? <Spinner /> : <Icon name="upload" size={24} />}
       <strong>{label}</strong>
       {hint && <small>{hint}</small>}
     </label>
   );
+  return actions ? <div className="vl-upload-box">{drop}<div className="vl-upload-actions">{actions}</div></div> : drop;
 }
 
 // shortcut: whole, non-negative amounts only (Rupiah has no cents in daily use); add decimals when a currency needs them.

@@ -10,6 +10,10 @@ export type ThemeOptions = {
   font?: string;
   /** Glass blur in px (16 by default). */
   blur?: number;
+  /** Page background, glass panels and popups in light mode: #hex, rgb(), hsl(), oklch() or var(--name). */
+  bg?: string; glass?: string; pop?: string;
+  /** The same for dark mode, and an accent of its own there. Without `color`, dark mode uses the light one. */
+  dark?: { color?: string; color2?: string; bg?: string; glass?: string; pop?: string };
 };
 
 const WHITE = "#ffffff", DARK = "#14162a";
@@ -47,28 +51,51 @@ export function accents(color: string, color2 = color, mode: "light" | "dark" = 
 }
 
 const hex = /^#[0-9a-f]{6}$/i;
+const paint = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl|oklch)a?\([\d\s.,%\/+-]+\)|var\(--[\w-]+\))$/i;
+/** A font list, where var(--name) is the only use of brackets: a stray one would swallow the CSS after it. */
+const fontList = (font?: string) => {
+  const clean = font?.replace(/[^\w ,'"()-]/g, "") ?? "";
+  let rest = clean, before;
+  do { before = rest; rest = rest.replace(/var\(\s*--[\w-]+\s*(,[^()]*)?\)/g, ""); } while (rest !== before);
+  return /[()]/.test(rest) ? "" : clean;
+};
 const shapes = { sharp: [0.35, "8px"], soft: [1, "99px"], round: [1.35, "99px"] } as const;
 const spaces = { compact: 0.82, normal: 1, cozy: 1.18 };
 
 /** CSS for a project theme. Put the result in a stylesheet or a <style> tag after velune-ui/styles.css. */
-export function makeTheme({ color, color2, shape, density, font, blur }: ThemeOptions) {
+export function makeTheme({ color, color2, shape, density, font, blur, bg, glass, pop, dark: night = {} }: ThemeOptions) {
   // Values end up inside CSS, so only well-formed ones get through.
-  const second = color2 && hex.test(color2) ? color2 : undefined;
   const vars = (mode: "light" | "dark") => {
-    if (!color || !hex.test(color)) return [];
-    const a = accents(color, second, mode);
+    const own = mode === "dark" && night.color && hex.test(night.color) ? night.color : undefined;
+    const main = own ?? (color && hex.test(color) ? color : undefined);
+    if (!main) return [];
+    const second = own ? night.color2 : color2;
+    const a = accents(main, second && hex.test(second) ? second : undefined, mode);
     return [`--velune-duo-opacity: ${mode === "dark" ? 0.75 : 0.55};`, `--velune-accent: ${a.accent};`, `--velune-accent-2: ${a.accent2};`, `--velune-on-accent: ${a.on};`, `--velune-on-accent-2: ${contrast(WHITE, a.accent2) >= contrast(DARK, a.accent2) ? WHITE : DARK};`, `--velune-focus: ${a.focus};`];
   };
+  const surfaces = (from: { bg?: string; pop?: string }) => (["bg", "pop"] as const)
+    .flatMap((k) => (from[k] && paint.test(from[k]) ? [`--velune-${k}: ${from[k]};`] : []));
   const rule = (selector: string, lines: string[]) => (lines.length ? `${selector} {\n  ${lines.join("\n  ")}\n}\n` : "");
+  const media = (scheme: "light" | "dark", css: string) => (css ? `@media (prefers-color-scheme: ${scheme}) {\n${css}}\n` : "");
   const base = vars("light");
   if (shape && shape !== "soft") base.push(`--velune-round: ${shapes[shape][0]};`, `--velune-pill: ${shapes[shape][1]};`);
   if (density && density !== "normal") base.push(`--velune-space: ${spaces[density]};`);
-  const family = font?.replace(/[^\w ,'"-]/g, "");
+  const family = fontList(font);
   if (family) base.push(`--velune-font: ${family};`);
-  const dark = vars("dark");
-  return rule(":root:root", base)
-    + (dark.length ? `@media (prefers-color-scheme: dark) {\n${rule(':root:root:not([data-theme="light"])', dark)}}\n` : "")
-    + rule(':root:root[data-theme="dark"]', dark)
+  // Surfaces belong to one mode, so a light background never leaks into dark. `[data-theme]` areas get them too.
+  const mode = (name: "light" | "dark", colors: string[], from: { bg?: string; glass?: string; pop?: string }) => {
+    const other = name === "light" ? "dark" : "light";
+    const root = `:root:root:not([data-theme="${other}"])`, fixed = `:root:root[data-theme="${name}"], :root [data-theme="${name}"]`;
+    const flat = surfaces(from);
+    const see = from.glass && paint.test(from.glass) ? [`--velune-glass: ${from.glass};`] : [];
+    // without blur the glass is the solid background, whatever the theme says
+    const blurred = (selector: string) => selector.split(", ").map((x) => `${x}:not([data-velune-blur="off"])`).join(", ");
+    return media(name, rule(root, [...(name === "dark" ? colors : []), ...flat]) + rule(blurred(root), see))
+      + rule(fixed, [...colors, ...flat]) + rule(blurred(fixed), see);
+  };
+  return rule(':root:root, :root [data-theme="light"]', base)
+    + mode("light", [], { bg, glass, pop })
+    + mode("dark", vars("dark"), night)
     + (blur !== undefined && blur !== 16 ? rule(':root:root:not([data-velune-blur="off"])', [`--velune-blur: blur(${Number(blur) || 0}px) saturate(1.6);`]) : "");
 }
 

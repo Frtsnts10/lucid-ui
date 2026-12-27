@@ -6,5 +6,6 @@ export * from "./nav.js";
 export * from "./data.js";
 export * from "./extra.js";
 export * from "./sections.js";
+export * from "./site.js";
 export * from "./theme.js";
 export * from "./make-theme.js";
