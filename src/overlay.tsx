@@ -187,7 +187,8 @@ export function ToastProvider({ children, closeLabel = "Close", size }: { childr
   // The top layer is the only thing above a modal dialog; showing again puts the toasts on top of it.
   useEffect(() => {
     const el = box.current;
-    if (!el?.showPopover) return;
+    // showPopover throws on a removed element: the dialog can unmount in the same commit that adds a toast
+    if (!el?.isConnected || !el.showPopover) return;
     if (el.matches(":popover-open")) el.hidePopover();
     el.showPopover();
   }, [host, list.length]);
