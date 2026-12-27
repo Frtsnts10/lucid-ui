@@ -341,6 +341,18 @@ const { chromium } = require("playwright");
     await done.click();
     await page.locator(".vl-toasts").evaluate((e) => !e.closest("dialog"));
 
+    // a toast added while its dialog is already gone from the page must not throw
+    await modal.getByRole("button", { name: "Open modal" }).click();
+    const thrown = [];
+    const note2 = (e) => thrown.push(e.message);
+    page.on("pageerror", note2);
+    await dialog.evaluate((d) => d.remove());
+    await toast.getByRole("button", { name: "Show toast" }).evaluate((b) => b.click());
+    await page.waitForTimeout(200);
+    page.off("pageerror", note2);
+    assert.deepEqual(thrown, []);
+    await page.reload();
+
     const confirm = await open("ConfirmDialog");
     await confirm.getByRole("button", { name: "Delete file" }).click();
     const yes = dialog.getByRole("button", { name: "Delete", exact: true });
