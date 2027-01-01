@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle, IconButton, useDismiss } from "velune-ui";
 import * as demos from "./demos.jsx";
@@ -263,7 +263,29 @@ function App() {
   useEffect(() => { if (blur) delete root.dataset.veluneBlur; else root.dataset.veluneBlur = "off"; }, [blur]);
   useEffect(() => { store.set("theme-options", JSON.stringify(theme)); }, [theme]);
 
-  const Page = { "#/components": Components, "#/install": Install, "#/icons": Icons, "#/preview": Preview, "#/theme": Theme, "#/changelog": Changelog }[route] ?? Home;
+  // the next page comes in after a short loading state; no wait for people who turned motion off
+  const [shown, setShown] = useState(route);
+  useEffect(() => {
+    if (shown === route) return;
+    const timer = setTimeout(() => setShown(route), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400);
+    return () => clearTimeout(timer);
+  }, [route, shown]);
+  // the menu highlight slides to the current link, whatever its width or row
+  const navRef = useRef(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current, mark = nav.firstChild;
+    const put = () => {
+      const a = nav.querySelector("[aria-current]");
+      mark.style.opacity = a ? 1 : 0;
+      if (a) Object.assign(mark.style, { width: `${a.offsetWidth}px`, height: `${a.offsetHeight}px`, transform: `translate(${a.offsetLeft}px, ${a.offsetTop}px)` });
+    };
+    put();
+    const watch = new ResizeObserver(put);
+    watch.observe(nav);
+    return () => watch.disconnect();
+  }, [route, lang]);
+
+  const Page = { "#/components": Components, "#/install": Install, "#/icons": Icons, "#/preview": Preview, "#/theme": Theme, "#/changelog": Changelog }[shown] ?? Home;
 
   return (
     <ToastProvider>
@@ -273,6 +295,7 @@ function App() {
         <header className="vl-glass top">
           <a className="brand" href="#/"><img src="logo.svg" alt="" width="28" height="28" />Velune UI</a>
           <span className="langs" role="group" aria-label="Language">
+            <i aria-hidden style={{ transform: `translateX(${lang === "en" ? 100 : 0}%)` }} />
             {["id", "en"].map((l) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
           </span>
           <div className="menu-wrap" ref={menuRef}>
@@ -281,7 +304,8 @@ function App() {
             </IconButton>
             <div className="menu-panel" data-open={menu || undefined}>
               <div>
-                <nav>
+                <nav ref={navRef}>
+                  <i aria-hidden />
                   {[["#/components", t("Komponen", "Components")], ["#/icons", t("Icon", "Icons")], ["#/preview", t("Contoh", "Example")], ["#/theme", t("Tema", "Theme")], ["#/install", t("Pasang", "Install")], ["#/changelog", "Changelog"]]
                     .map(([href, label]) => <a key={href} href={href} onClick={() => setMenu(false)} aria-current={route === href ? "page" : undefined}>{label}</a>)}
                 </nav>
@@ -291,7 +315,12 @@ function App() {
           </div>
           <span className="mode-button"><ThemeToggle variant="button" size="sm" label="Mode" /></span>
         </header>
-        <div className="page" key={route}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>
+        {shown !== route ? (
+          <div className="page page-loading" role="status" aria-label={t("Memuat", "Loading")}>
+            <div className="route-bar" />
+            <Skeleton height={42} /><div className="grid">{[0, 1, 2].map((i) => <Skeleton key={i} height={180} />)}</div>
+          </div>
+        ) : <div className="page" key={shown}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>}
         <footer>Velune UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
       </main>
     </ToastProvider>

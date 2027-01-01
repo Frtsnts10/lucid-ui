@@ -10,6 +10,7 @@
 ### Diperbarui
 
 - Semua icon, termasuk yang di dalam komponen, kini tampil dengan kepingan kaca; pakai touch="none" untuk yang polos
+- Latar di belakang Modal, Sheet, ConfirmDialog, dan CommandPalette kini blur
 - Toast tidak lagi membuat halaman error saat dialognya hilang bersamaan
 
 ## 0.13.0 - 2026-12-26
