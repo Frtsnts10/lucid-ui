@@ -81,7 +81,7 @@
 .vl-modal { margin: auto; width: min(92vw, 420px); padding: 0; border-radius: calc(28px * var(--velune-round, 1)); background: var(--velune-pop); }
 .vl-modal > .vl-dialog-body { padding: 24px; }
 .vl-modal h2 { margin: 0 0 12px; font-size: 18px; }
-.vl-modal::backdrop { background: rgb(10 11 20 / .35); }
+.vl-modal::backdrop { background: rgb(10 11 20 / .35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 @keyframes vl-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 .vl-menu { position: relative; display: inline-block; }
 .vl-menu-list { min-width: 200px; }
@@ -198,7 +198,8 @@ ul.vl-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .vl-sheet { position: fixed; padding: 0; max-width: none; max-height: none; background: var(--velune-pop); }
 .vl-sheet > .vl-dialog-body { padding: 24px; }
 .vl-sheet h2 { margin: 0 0 12px; font-size: 18px; }
-.vl-sheet::backdrop { background: rgb(10 11 20 / .35); }
+.vl-sheet::backdrop { background: rgb(10 11 20 / .35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root[data-velune-blur="off"] :is(.vl-modal, .vl-sheet)::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .vl-sheet-bottom { inset: auto 0 0; margin: 0 auto; width: min(100%, 560px); max-height: 85dvh; border-radius: calc(28px * var(--velune-round, 1)) calc(28px * var(--velune-round, 1)) 0 0; }
 .vl-sheet-left, .vl-sheet-right { top: 0; bottom: 0; height: 100dvh; width: min(85vw, 340px); margin: 0; }
 .vl-sheet-left { left: 0; right: auto; border-radius: 0 calc(28px * var(--velune-round, 1)) calc(28px * var(--velune-round, 1)) 0; }
@@ -209,14 +210,14 @@ ul.vl-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .vl-sheet-bottom { transform: translateY(100%); }
 .vl-sheet-left { transform: translateX(-100%); }
 .vl-sheet-right { transform: translateX(100%); }
-.vl-modal::backdrop, .vl-sheet::backdrop { transition: background-color .3s, overlay .3s allow-discrete, display .3s allow-discrete; }
+.vl-modal::backdrop, .vl-sheet::backdrop { transition: background-color .3s, backdrop-filter .3s, -webkit-backdrop-filter .3s, overlay .3s allow-discrete, display .3s allow-discrete; }
 @starting-style {
   .vl-modal[open], .vl-sheet[open] { opacity: 0; }
   .vl-modal[open] { transform: translateY(12px) scale(.96); }
   .vl-sheet-bottom[open] { transform: translateY(100%); }
   .vl-sheet-left[open] { transform: translateX(-100%); }
   .vl-sheet-right[open] { transform: translateX(100%); }
-  .vl-modal[open]::backdrop, .vl-sheet[open]::backdrop { background: transparent; }
+  .vl-modal[open]::backdrop, .vl-sheet[open]::backdrop { background: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
 }
 
 /* Navigation */
@@ -705,12 +706,16 @@ html[data-theme="dark"] .bg i { opacity: .18; }
 /* wide screens: the wrappers vanish, so the links sit in the header bar itself */
 .menu-wrap, .menu-panel, .menu-panel > div { display: contents; }
 .menu-button, .menu-mode { display: none !important; }
-.top nav { order: -1; display: flex; gap: 14px; margin-right: 12px; font-size: 14px; }
-.top nav a { display: flex; align-items: center; min-height: 36px; text-decoration: none; }
-.top nav a[aria-current] { font-weight: 700; text-decoration: underline; }
-.langs { display: flex; padding: 3px; border-radius: 99px; background: rgb(128 128 128 / .14); }
-.langs button { min-width: 38px; min-height: 34px; border: 0; border-radius: 99px; background: none; color: inherit; font: 600 12px system-ui; cursor: pointer; }
-.langs button[aria-pressed="true"] { background: var(--velune-accent); color: var(--velune-on-accent); }
+/* menu and language are two tab groups with a sliding highlight */
+.top nav, .langs { position: relative; display: flex; padding: 3px; border-radius: 99px; background: rgb(128 128 128 / .14); }
+.top nav { order: -1; margin-right: 4px; font-size: 14px; }
+.top nav > i, .langs > i { position: absolute; top: 0; left: 0; border-radius: 99px; background: var(--velune-accent); transition: transform .35s var(--velune-spring), width .35s var(--velune-spring), opacity .2s; pointer-events: none; }
+.langs > i { top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); }
+.top nav a { position: relative; display: flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 99px; font-weight: 600; text-decoration: none; transition: color .25s; }
+.top nav a[aria-current] { color: var(--velune-on-accent); }
+.langs button { position: relative; min-width: 38px; min-height: 34px; border: 0; border-radius: 99px; background: none; color: inherit; font: 600 12px system-ui; cursor: pointer; transition: color .25s; }
+.langs button[aria-pressed="true"] { color: var(--velune-on-accent); }
+@media (min-width: 601px) and (max-width: 860px) { .top nav { font-size: 13px; } .top nav a { padding: 0 7px; } }
 h1 { font-size: 34px; letter-spacing: -.03em; }
 h2 { margin: 36px 0 14px; font-size: 22px; }
 h3 { margin: 0; font-size: 16px; }
@@ -733,7 +738,7 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
   .menu-panel { order: 1; width: 100%; display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s var(--velune-spring), visibility .3s; }
   .menu-panel[data-open] { grid-template-rows: 1fr; visibility: visible; }
   .menu-panel > div { display: block; min-height: 0; overflow: hidden; }
-  .top nav { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 0; margin: 6px 0 0; }
+  .top nav { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 2px; margin: 6px 0 0; border-radius: 22px; }
   .menu-mode { display: block !important; margin: 8px 8px 2px 0; }
 }
 /* Home hero grows with the screen; bounded by height too, so it never scrolls. */
@@ -814,6 +819,11 @@ main > .vl-card > * + * { margin-top: 12px; }
 .appear { display: flex; flex-direction: column; gap: 10px; animation: fade .3s ease-out backwards; }
 @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade { from { opacity: 0; } }
+/* only tiles on screen are painted */
+.icon-grid button { content-visibility: auto; contain-intrinsic-size: auto 84px; }
+.page-loading { display: grid; gap: 16px; padding-top: 24px; }
+.route-bar { position: fixed; top: 0; left: 0; z-index: 60; width: 100%; height: 3px; transform-origin: left; background: linear-gradient(90deg, #ffcf8a, #b9a0ff); animation: route .4s ease-out forwards; }
+@keyframes route { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .boot { display: grid; place-items: center; min-height: 100vh; }
 .boot .vl-spinner { width: 32px; height: 32px; border-width: 3px; }
 @media (prefers-reduced-motion: reduce) { .page, .appear, .home .hero > * { animation: none; } }

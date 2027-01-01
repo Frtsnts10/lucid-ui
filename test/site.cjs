@@ -6,6 +6,9 @@ const { chromium } = require("playwright");
   const browser = await chromium.launch();
   const url = "file://" + path.join(__dirname, "../docs/index.html");
   const page = await browser.newPage({ viewport: { width: 360, height: 740 }, colorScheme: "dark" });
+  // pages arrive after a short loading state, so wait it out after every navigation
+  const go = page.goto.bind(page);
+  page.goto = async (...args) => { const done = await go(...args); await page.waitForTimeout(500); return done; };
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -520,6 +523,14 @@ const { chromium } = require("playwright");
     }
     await role("button", "EN").click();
   }
+  // a loading state between pages, then the highlight sits on the current menu link
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.locator(".top nav a").filter({ hasText: "Theme" }).click();
+  await page.locator(".page-loading").waitFor();
+  await page.locator(".page-loading").waitFor({ state: "detached" });
+  await page.waitForTimeout(500);
+  const [mark, here] = await page.locator(".top nav > i, .top nav a[aria-current]").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
+  assert.ok(Math.abs(mark.left - here.left) < 2 && Math.abs(mark.width - here.width) < 2, "menu highlight is on the current page");
   await page.setViewportSize({ width: 360, height: 800 });
 
   await page.goto(url + "#/changelog");

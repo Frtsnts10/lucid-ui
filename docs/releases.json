@@ -8,6 +8,7 @@
     ],
     "updated": [
       ["Semua icon, termasuk yang di dalam komponen, kini tampil dengan kepingan kaca; pakai touch=\"none\" untuk yang polos", "Every icon, including those inside components, now has the glass shard; use touch=\"none\" for plain ones"],
+      ["Latar di belakang Modal, Sheet, ConfirmDialog, dan CommandPalette kini blur", "What is behind Modal, Sheet, ConfirmDialog and CommandPalette is now blurred"],
       ["Toast tidak lagi membuat halaman error saat dialognya hilang bersamaan", "Toasts no longer crash the page when their dialog is removed in the same update"]
     ]
   },
