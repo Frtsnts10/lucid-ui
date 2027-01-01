@@ -9,7 +9,7 @@
 
 ### Diperbarui
 
-- Semua icon 16px ke atas kini tampil dengan kepingan kaca; pakai touch="none" untuk yang polos
+- Semua icon, termasuk yang di dalam komponen, kini tampil dengan kepingan kaca; pakai touch="none" untuk yang polos
 - Toast tidak lagi membuat halaman error saat dialognya hilang bersamaan
 
 ## 0.13.0 - 2026-12-26

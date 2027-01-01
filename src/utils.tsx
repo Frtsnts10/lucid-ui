@@ -663,8 +663,8 @@ export type IconWeight = keyof typeof iconWeights;
 export type IconTouch = "glass" | "print" | "both" | "none";
 
 export function Icon({ name, size = 18, weight = "regular", strokeWidth = iconWeights[weight], label, variant = "outline",
-  // off by default where it would only smudge: tiny icons, and the variants that already carry a colour layer
-  touch = size >= 16 && variant !== "duotone" && variant !== "marker" ? "glass" : "none" }:
+  // off by default on the variants that already carry a colour layer
+  touch = variant !== "duotone" && variant !== "marker" ? "glass" : "none" }:
   { name: IconName; size?: number; weight?: IconWeight; /** Exact line width; wins over `weight`. */ strokeWidth?: number; label?: string; variant?: "outline" | "duotone" | "doodle" | "sketch" | "marker"; touch?: IconTouch }) {
   const d = paths[name];
   const shard = `vl-shard-${useId().replace(/:/g, "")}`;
