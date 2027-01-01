@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle, IconButton, useDismiss } from "velune-ui";
 import * as demos from "./demos.jsx";
 import { Preview } from "./preview.jsx";
+import { PageSkeleton } from "./skeletons.jsx";
 import releases from "../releases.json";
 
 const REPO = "https://github.com/Frtsnts10/velune-ui";
@@ -315,12 +316,9 @@ function App() {
           </div>
           <span className="mode-button"><ThemeToggle variant="button" size="sm" label="Mode" /></span>
         </header>
-        {shown !== route ? (
-          <div className="page page-loading" role="status" aria-label={t("Memuat", "Loading")}>
-            <div className="route-bar" />
-            <Skeleton height={42} /><div className="grid">{[0, 1, 2].map((i) => <Skeleton key={i} height={180} />)}</div>
-          </div>
-        ) : <div className="page" key={shown}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>}
+        {shown !== route
+          ? <PageSkeleton route={route} label={t("Memuat", "Loading")} />
+          : <div className="page" key={shown}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>}
         <footer>Velune UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
       </main>
     </ToastProvider>

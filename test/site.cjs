@@ -526,7 +526,17 @@ const { chromium } = require("playwright");
   // a loading state between pages, then the highlight sits on the current menu link
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.locator(".top nav a").filter({ hasText: "Theme" }).click();
-  await page.locator(".page-loading").waitFor();
+  await page.locator('.page-loading[data-shape="#/theme"] .theme-grid .vl-skeleton').first().waitFor();
+  await page.locator(".page-loading").waitFor({ state: "detached" });
+  // every page has its own placeholder, and none of them scrolls sideways
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const route of ["#/components", "#/icons", "#/preview", "#/theme", "#/install", "#/changelog", "#/"]) {
+    await page.evaluate((r) => { location.hash = r; }, route);
+    await page.locator(`.page-loading[data-shape="${route === "#/" ? "home" : route}"]`).waitFor();
+    await noOverflow(`loading ${route}`);
+    await page.locator(".page-loading").waitFor({ state: "detached" });
+  }
+  await page.evaluate(() => { location.hash = "#/theme"; });
   await page.locator(".page-loading").waitFor({ state: "detached" });
   await page.waitForTimeout(500);
   const [mark, here] = await page.locator(".top nav > i, .top nav a[aria-current]").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
