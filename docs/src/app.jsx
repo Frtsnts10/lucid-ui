@@ -15,7 +15,7 @@ const store = {
 function Copy({ text, t }) {
   const [state, setState] = useState("");
   const copy = () => navigator.clipboard.writeText(text)
-    .then(() => setState("✓"), () => setState(t("Gagal", "Failed")))
+    .then(() => setState(<Icon name="check" size={14} />), () => setState(t("Gagal", "Failed")))
     .finally(() => setTimeout(() => setState(""), 1500));
   return <Button size="sm" onClick={copy}>{state || t("Salin", "Copy")}</Button>;
 }
@@ -58,7 +58,7 @@ function Home({ t }) {
           "Glass components for your own apps. One package, light and dark, no extra UI libraries.")}</p>
         <div className="demo-row center">
           <a className="vl-glass vl-button vl-primary vl-md" href="#/components">{t("Lihat komponen", "See components")}</a>
-          <a className="vl-glass vl-button vl-md" href={REPO} target="_blank" rel="noopener">GitHub ↗</a>
+          <a className="vl-glass vl-button vl-md" href={REPO} target="_blank" rel="noopener">GitHub <Icon name="external" size={14} /></a>
         </div>
         <div className="vl-glass cmd"><span>npm i velune-ui</span><Copy text={INSTALL} t={t} /></div>
       </section>
@@ -122,7 +122,7 @@ function Install({ t }) {
           .map(([title, text]) => <Card key={title}><small>{title}</small><Code text={text} t={t} /></Card>)}
       </div>
       <p className="demo-row center">
-        <a className="vl-glass vl-button vl-primary vl-md" href={REPO} target="_blank" rel="noopener">{t("Buka repo GitHub", "Open GitHub repo")} ↗</a>
+        <a className="vl-glass vl-button vl-primary vl-md" href={REPO} target="_blank" rel="noopener">{t("Buka repo GitHub", "Open GitHub repo")} <Icon name="external" size={14} /></a>
         <a className="vl-glass vl-button vl-md" href={`${REPO}/archive/refs/heads/master.zip`}>Download ZIP</a>
       </p>
     </>
@@ -210,7 +210,7 @@ function Theme({ t, theme, setTheme, blur, setBlur }) {
           <div className="demo-row"><Button variant="primary">Publish</Button><Button>Cancel</Button><Badge tone="success">Active</Badge><Chip>Chip</Chip></div>
           <Input label="Email" type="email" placeholder="hi@velune.app" />
           <Progress label="Upload" value={64} />
-          <a className="vl-glass vl-button vl-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} →</a>
+          <a className="vl-glass vl-button vl-md" href="#/preview">{t("Lihat di halaman contoh", "See it on the example page")} <Icon name="arrowRight" size={14} /></a>
         </Card>
         <Card>
           <Code text={css} t={t} />

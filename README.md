@@ -166,7 +166,7 @@ The pack's own icons, drawn on a 24px grid. They follow the text colour.
 
 `weight` is `regular` (default), `medium`, `bold` or `heavy`. `variant="duotone"` adds a tinted glass layer in the accent color (best from 24px). `variant="doodle"` (a shaky hand line), `"sketch"` (two pencil lines) and `"marker"` (a line over a loose peach fill) draw any icon by hand; the last two read best from 24px. `--velune-marker` sets the marker color. `iconNames` lists them all; the website's Icons page lets you search and copy them.
 
-Icons carry the Velune touch. `touch="glass"` (a gradient glass shard, the default), `"print"` (an offset shadow), `"both"` or `"none"`. It is off by default below 16px and on `duotone` and `marker`. Colors: `--velune-shard-from`, `--velune-shard-to`, `--velune-touch`.
+Icons carry the Velune touch. `touch="glass"` (a gradient glass shard, the default), `"print"` (an offset shadow), `"both"` or `"none"`. It is off by default on `duotone` and `marker`. Colors: `--velune-shard-from`, `--velune-shard-to`, `--velune-touch`.
 
 Dates cannot be in the past by default. Use `<DatePicker birthDate />` (or `<Input type="date" autoComplete="bday" />`) for a date of birth, and pass `min` if you need earlier dates elsewhere.
 

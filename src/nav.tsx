@@ -73,7 +73,7 @@ export function Pagination({ size, page, count, onChange, label = "Pagination", 
   return (
     <nav className={cx("vl-pages", zoom(size))} aria-label={label}>
       <button type="button" aria-label={prevLabel} disabled={page <= 1} onClick={() => onChange(page - 1)}><Icon name="left" /></button>
-      {pageList(page, count).map((n, i) => n === null ? <span key={`gap${i}`}>…</span> : (
+      {pageList(page, count).map((n, i) => n === null ? <span key={`gap${i}`}><Icon name="more" size={14} /></span> : (
         <button type="button" key={n} className={cx(n === page && "vl-glass")} aria-current={n === page ? "page" : undefined} onClick={() => onChange(n)}>{n}</button>
       ))}
       <button type="button" aria-label={nextLabel} disabled={page >= count} onClick={() => onChange(page + 1)}><Icon name="right" /></button>

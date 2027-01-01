@@ -223,7 +223,7 @@ export function Checkbox({ size, label, className, ...props }: { size?: Size } &
   return (
     <label className={cx("vl-check", zoom(size), className)}>
       <input {...props} type="checkbox" />
-      <i aria-hidden><Icon name="check" size={14} /></i>
+      <i aria-hidden><Icon name="check" size={14} touch="none" /></i>
       <span>{label}</span>
     </label>
   );
@@ -485,7 +485,7 @@ export function MultiSelect({ label, options, value, defaultValue = [], onChange
           {found.map((o) => (
             <label className="vl-check" key={o.value}>
               <input type="checkbox" checked={current.includes(o.value)} onChange={() => toggle(o.value)} />
-              <i aria-hidden><Icon name="check" size={14} /></i>
+              <i aria-hidden><Icon name="check" size={14} touch="none" /></i>
               <span>{o.label}</span>
             </label>
           ))}

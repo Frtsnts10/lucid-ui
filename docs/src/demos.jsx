@@ -78,9 +78,9 @@ export function SelectDemo() {
 // @demo Combobox | Form|Forms | Pilihan yang bisa dicari.|Searchable select.
 export function ComboboxDemo() {
   return (
-    <Card>
+    <>
       <Combobox label="Fruit" options={["Apple", "Banana", "Mango", "Orange"].map((f) => ({ value: f, label: f }))} />
-    </Card>
+    </>
   );
 }
 
@@ -139,21 +139,21 @@ export function CurrencyInputDemo() {
 
 // @demo TimePicker | Form|Forms | Pilih jam dan menit.|Pick hours and minutes.
 export function TimePickerDemo() {
-  return <Card><TimePicker label="Start time" /></Card>;
+  return <TimePicker label="Start time" />;
 }
 
 // @demo MultiSelect | Form|Forms | Pilih lebih dari satu, bisa dicari.|Pick several, with search.
 export function MultiSelectDemo() {
   return (
-    <Card>
+    <>
       <MultiSelect label="Toppings" options={["Cheese", "Chocolate", "Matcha", "Peanut"].map((v) => ({ value: v, label: v }))} />
-    </Card>
+    </>
   );
 }
 
 // @demo DateRangePicker | Data|Data | Pilih tanggal mulai dan selesai.|Pick a start and an end date.
 export function DateRangePickerDemo() {
-  return <Card><DateRangePicker label="Stay" /></Card>;
+  return <DateRangePicker label="Stay" />;
 }
 
 // @demo StatCard | Data|Data | Angka ringkasan dengan naik turunnya.|A headline number with its change.
@@ -226,13 +226,13 @@ export function SheetDemo() {
 export function MenuDemo() {
   const [picked, setPicked] = useState("");
   return (
-    <Card>
+    <>
       <Menu label="Actions" items={[
         { label: "Rename", onSelect: () => setPicked("Rename") },
         { label: "Delete", danger: true, onSelect: () => setPicked("Delete") },
       ]} />
       <span> {picked}</span>
-    </Card>
+    </>
   );
 }
 
@@ -384,16 +384,16 @@ export function AccordionDemo() {
 
 // @demo Calendar | Data|Data | Pilih tanggal; panah keyboard didukung.|Pick a date; arrow keys work.
 export function CalendarDemo() {
-  return <Card><Calendar /></Card>;
+  return <Calendar />;
 }
 
 // @demo DatePicker | Data|Data | Kalender tanpa tanggal lampau, kecuali tanggal lahir.|Calendar field; no past dates except a date of birth.
 export function DatePickerDemo() {
   return (
-    <Card>
+    <>
       <DatePicker label="Due date" />
       <DatePicker label="Birth date" birthDate />
-    </Card>
+    </>
   );
 }
 
@@ -498,9 +498,9 @@ export function VeilDemo() {
 // @demo Popover | Overlay|Overlays | Panel kecil berisi apa saja.|A small panel with any content.
 export function PopoverDemo() {
   return (
-    <Card>
+    <>
       <Popover label="Details"><strong>Order #1042</strong><br />Paid with QRIS.</Popover>
-    </Card>
+    </>
   );
 }
 
