@@ -821,11 +821,16 @@ main > .vl-card > * + * { margin-top: 12px; }
 @keyframes fade { from { opacity: 0; } }
 /* only tiles on screen are painted */
 .icon-grid button { content-visibility: auto; contain-intrinsic-size: auto 84px; }
-.page-loading { display: grid; gap: 16px; padding-top: 24px; }
+.page-loading { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; padding-top: 24px; }
+.page-loading > .release { margin: 0; }
+.page-loading .vl-card { display: flex; flex-direction: column; gap: 10px; }
+.sk-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.sk-hero { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 6vh; }
+.sk-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+/* before the script runs */
+.boot-page { max-width: 1040px; margin: auto; padding: 16px; }
 .route-bar { position: fixed; top: 0; left: 0; z-index: 60; width: 100%; height: 3px; transform-origin: left; background: linear-gradient(90deg, #ffcf8a, #b9a0ff); animation: route .4s ease-out forwards; }
 @keyframes route { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.boot { display: grid; place-items: center; min-height: 100vh; }
-.boot .vl-spinner { width: 32px; height: 32px; border-width: 3px; }
 @media (prefers-reduced-motion: reduce) { .page, .appear, .home .hero > * { animation: none; } }
 .stage { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 60px; justify-content: center; padding-block: 8px; }
 small { color: var(--velune-muted); }
