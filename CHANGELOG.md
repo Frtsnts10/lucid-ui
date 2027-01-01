@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 - 2027-01-01
+
+### Diperbarui
+
+- Tinggi kontrol disamakan (36, 44, 52): Chip, FilterChips, Pagination, Tabs, Stepper, Carousel, dan Badge di samping tombol
+
 ## 0.14.0 - 2026-12-28
 
 ### Ditambah
