@@ -308,6 +308,9 @@ const { chromium } = require("playwright");
   assert.equal(await tiles.count(), 1);
 
   await page.goto(url + "#/theme");
+  // buttons, badge and chip in one row share one height
+  const rowHeights = await page.locator(".theme-col .demo-row").filter({ hasText: "Publish" }).locator("> *").evaluateAll((l) => l.map((e) => e.offsetHeight));
+  assert.deepEqual(rowHeights, [44, 44, 44, 44], "same height in one row");
   await role("button", "Peach").click();
   assert.match(await page.locator("pre").innerText(), /--velune-accent: #ffae93/);
   await page.getByText("Glass blur").click();
@@ -545,7 +548,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.13\.0[\s\S]*0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 17);
+  assert.equal(await page.locator(".release").count(), 18);
   await noOverflow("changelog");
 
   { // 0.12 components
