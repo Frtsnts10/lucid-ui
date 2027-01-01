@@ -328,6 +328,9 @@ ul.vl-pop { right: 0; max-height: 240px; overflow: auto; list-style: none; }
 .vl-table :is(th, td):has(> .vl-check) { width: 1%; }
 .vl-duo { fill: var(--velune-duo, var(--velune-accent)); stroke: none; opacity: var(--velune-duo-opacity, .25); }
 .vl-marker { fill: var(--velune-marker, #ffab91); stroke: none; opacity: .6; }
+.vl-shard { stroke: none; opacity: var(--velune-shard-opacity, .65); }
+.vl-print { stroke: var(--velune-touch, #ff9573); opacity: .75; }
+@media (forced-colors: active) { .vl-shard, .vl-print { display: none; } }
 .vl-primary .vl-duo { fill: currentColor; }
 .vl-navbar > strong { display: flex; align-items: center; gap: 8px; }
 .vl-table tbody tr.vl-picked { background: rgb(128 128 128 / .2); }
@@ -830,5 +833,5 @@ footer { padding: 48px 0 16px; text-align: center; font-size: 13px; color: var(-
 /* icon pickers: one row on wide screens, stacked on a phone */
 .icon-picks { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
 .icon-picks .vl-tabs { width: min(100%, 320px); }
-@media (min-width: 900px) { .icon-picks { grid-template-columns: 3fr 5fr 4fr; } .icon-picks .vl-tabs { width: 100%; } }
+@media (min-width: 900px) { .icon-picks { grid-template-columns: 3fr 6fr 5fr 5fr; column-gap: 8px; } .icon-picks .vl-tabs { width: 100%; } .icon-picks .vl-tabs span { padding-inline: 2px; } }
 .icon-grid { margin-top: 20px; }

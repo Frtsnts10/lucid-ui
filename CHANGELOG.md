@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0 - 2026-12-28
+
+### Ditambah
+
+- 96 icon baru, total 374: toko, file dan editor, makanan, perjalanan, kesehatan, akun, dev, cuaca
+- Sentuhan khas Velune di icon: glass (bawaan), print, both, atau none lewat prop touch
+
+### Diperbarui
+
+- Semua icon 16px ke atas kini tampil dengan kepingan kaca; pakai touch="none" untuk yang polos
+- Toast tidak lagi membuat halaman error saat dialognya hilang bersamaan
+
 ## 0.13.0 - 2026-12-26
 
 ### Ditambah

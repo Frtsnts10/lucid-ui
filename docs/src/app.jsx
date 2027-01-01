@@ -77,7 +77,8 @@ function Icons({ t }) {
   const [px, setPx] = useState("24");
   const [variant, setVariant] = useState("outline");
   const [weight, setWeight] = useState("regular");
-  const code = (n) => `<Icon name="${n}"${variant === "outline" ? "" : ` variant="${variant}"`}${weight === "regular" ? "" : ` weight="${weight}"`} />`;
+  const [touch, setTouch] = useState("glass");
+  const code = (n) => `<Icon name="${n}"${variant === "outline" ? "" : ` variant="${variant}"`}${weight === "regular" ? "" : ` weight="${weight}"`}${touch === "glass" ? "" : ` touch="${touch}"`} />`;
   const found = iconNames.filter((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
   const copy = (n) => navigator.clipboard.writeText(code(n)).then(() => setCopied({ text: code(n), ok: true }), () => setCopied({ text: code(n), ok: false }));
   return (
@@ -89,6 +90,7 @@ function Icons({ t }) {
         <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
         <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[["outline", "Outline"], ["duotone", "Duotone"], ["doodle", "Doodle"], ["sketch", "Sketch"], ["marker", "Marker"]].map(([value, label]) => ({ value, label }))} />
         <Tabs label={t("Tebal", "Weight")} value={weight} onChange={setWeight} items={[["regular", "Regular"], ["medium", "Medium"], ["bold", "Bold"], ["heavy", "Heavy"]].map(([value, label]) => ({ value, label }))} />
+        <Tabs label={t("Sentuhan", "Touch")} value={touch} onChange={setTouch} items={[["glass", t("Kaca", "Glass")], ["print", t("Cetak", "Print")], ["both", t("Gabungan", "Both")], ["none", t("Polos", "Plain")]].map(([value, label]) => ({ value, label }))} />
       </div>
       {/* fixed, so it shows wherever you are in the grid */}
       <div className="copy-alert" aria-live="polite">
@@ -101,7 +103,7 @@ function Icons({ t }) {
       <div className="icon-grid">
         {found.map((n) => (
           <button type="button" key={n} className="vl-glass" onClick={() => copy(n)}>
-            <Icon name={n} size={+px} variant={variant} weight={weight} /><small>{n}</small>
+            <Icon name={n} size={+px} variant={variant} weight={weight} touch={touch} /><small>{n}</small>
           </button>
         ))}
       </div>

@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.14.0",
+    "date": "2026-12-28",
+    "added": [
+      ["96 icon baru, total 374: toko, file dan editor, makanan, perjalanan, kesehatan, akun, dev, cuaca", "96 new icons, 374 in total: shop, files and editor, food, travel, health, account, dev, weather"],
+      ["Sentuhan khas Velune di icon: glass (bawaan), print, both, atau none lewat prop touch", "The Velune icon touch: glass (default), print, both or none with the touch prop"]
+    ],
+    "updated": [
+      ["Semua icon 16px ke atas kini tampil dengan kepingan kaca; pakai touch=\"none\" untuk yang polos", "Every icon from 16px up now has the glass shard; use touch=\"none\" for plain ones"],
+      ["Toast tidak lagi membuat halaman error saat dialognya hilang bersamaan", "Toasts no longer crash the page when their dialog is removed in the same update"]
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-26",
     "added": [
