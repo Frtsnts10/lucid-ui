@@ -273,14 +273,23 @@ const { chromium } = require("playwright");
   await tiles.filter({ hasText: "moon" }).click();
   assert.match(await page.locator(".copy-alert .vl-alert").innerText(), /Copied[\s\S]*<Icon name="moon" \/>/);
   await page.locator(".copy-alert .vl-alert").waitFor({ state: "detached" });
-  await page.getByText("Duotone", { exact: true }).click();
+  { // a phone gets dropdowns
+    assert.equal(await page.locator(".icon-picks .vl-tabs").first().isVisible(), false);
+    const style = page.locator(".icon-picks").getByRole("combobox", { name: "Style" });
+    await style.click();
+    await page.getByRole("option", { name: "Duotone" }).click();
+    assert.match(await style.innerText(), /Duotone/);
+    await noOverflow("icons with dropdowns");
+  }
+  // the rest drives the tabs, which show from tablet up
+  await page.setViewportSize({ width: 700, height: 740 });
   const tops = await page.locator(".icon-picks .vl-tabs, .icon-grid").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
   assert.ok(tops.slice(1, 4).every((b, i) => b.top - tops[i].bottom >= 12) && tops[4].top - tops[3].bottom >= 20, "icon pickers and grid have breathing room");
   {
     await page.setViewportSize({ width: 1100, height: 800 });
     const row = await page.locator(".icon-picks .vl-tabs").evaluateAll((l) => l.map((e) => e.getBoundingClientRect().toJSON()));
     assert.ok(row.every((b) => Math.abs(b.top - row[0].top) < 2) && row[1].left > row[0].right && row[2].left > row[1].right && row[3].left > row[2].right, "icon pickers share one row on a desktop");
-    await page.setViewportSize({ width: 360, height: 740 });
+    await page.setViewportSize({ width: 700, height: 740 });
   }
   assert.equal(await page.locator(".icon-grid .vl-duo").count(), await tiles.count(), "every icon has a duotone layer");
   await tiles.filter({ hasText: "moon" }).click();
@@ -307,6 +316,7 @@ const { chromium } = require("playwright");
   await role("searchbox", "Search icons").fill("trash");
   assert.equal(await tiles.count(), 1);
 
+  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(url + "#/components");
   { // the sun and moon switch shows what is on screen and flips it
     const card = page.locator("#ThemeToggle");
@@ -387,7 +397,7 @@ const { chromium } = require("playwright");
     await tabs.scrollIntoViewIfNeeded();
     await tabs.locator(".appear").waitFor();
     // an indicator shadow escaping the pill makes Safari draw a square behind it
-    assert.equal(await tabs.locator(".vl-tabs").evaluate((e) => getComputedStyle(e).overflow), "hidden");
+    assert.match(await tabs.locator(".vl-tabs > i").evaluate((e) => getComputedStyle(e).boxShadow), /0px 1px 2px/);
   }
   await page.goto(url + "#/theme");
   // buttons, badge and chip in one row share one height
@@ -547,8 +557,10 @@ const { chromium } = require("playwright");
   await page.keyboard.press("Enter");
   await page.locator(".vl-toasts").getByText("Settings").waitFor();
   await page.goto(url + "#/icons");
+  await page.setViewportSize({ width: 700, height: 740 });
   await page.locator(".icon-picks label").filter({ hasText: "Bold" }).click();
   assert.equal(await page.locator(".icon-grid svg").first().getAttribute("stroke-width"), "2.5");
+  await page.setViewportSize({ width: 360, height: 740 });
 
   // example page: uses every component and every icon, on each menu
   const source = require("node:fs").readFileSync(path.join(__dirname, "../docs/src/preview.jsx"), "utf8");

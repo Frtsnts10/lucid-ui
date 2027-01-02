@@ -1,5 +1,5 @@
 [
-  {"version": "0.16.1", "date": "2027-01-02", "updated": [["Tabs tidak lagi menampilkan kotak samar di belakang pil di Safari", "Tabs no longer show a faint square behind the pill in Safari"]]},
+  {"version": "0.16.1", "date": "2027-01-02", "updated": [["Tabs tidak lagi menampilkan kotak samar di belakang pil di Safari", "Tabs no longer show a faint square behind the pill in Safari"], ["Website: pilihan di halaman Icon jadi dropdown di HP", "Website: the Icons page pickers are dropdowns on a phone"]]},
   {"version": "0.16.0", "date": "2027-01-02", "added": [["ImagePositioner: geser dan zoom posisi foto", "ImagePositioner: drag and zoom to place a photo"], ["Pager: rentang data, baris per halaman, dan nomor halaman", "Pager: range, rows per page and page numbers"], ["CopyButton, DateTimePicker, NotificationBell, AnnouncementBar", "CopyButton, DateTimePicker, NotificationBell, AnnouncementBar"], ["HeroBanner dan autoPlay di Carousel, dengan tombol jeda", "HeroBanner and autoPlay on Carousel, with a pause button"], ["LogoLoader: logo sendiri sebagai loader beranimasi", "LogoLoader: your own logo as an animated loader"]]},
   {"version": "0.15.0", "date": "2027-01-02", "added": [["ThemeToggle variant=\"switch\": switch geser matahari dan bulan", "ThemeToggle variant=\"switch\": a sliding sun and moon"]]},
   {
