@@ -701,6 +701,14 @@ a.vl-button.vl-primary { color: var(--velune-on-accent); }
 .vl-tabs.vl-underline label span { min-height: 34px; }
 .vl-stepper { box-sizing: border-box; height: 44px; }
 .vl-carousel > .vl-prev, .vl-carousel > .vl-next { width: 44px; height: 44px; }
+
+.vl-theme-switch { position: relative; box-sizing: border-box; display: inline-grid; grid-template-columns: 1fr 1fr; flex: none; width: 82px; height: 44px; padding: 3px; border-radius: var(--velune-pill, 99px); color: var(--velune-text); cursor: pointer; }
+.vl-theme-switch > i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 38px; border-radius: var(--velune-pill, 99px); background: var(--velune-accent); transition: transform .35s var(--velune-spring); }
+.vl-theme-switch[aria-checked="true"] > i { transform: translateX(100%); }
+.vl-theme-switch > span { position: relative; display: grid; place-items: center; transition: color .25s; }
+.vl-theme-switch[aria-checked="false"] > span:first-of-type, .vl-theme-switch[aria-checked="true"] > span:last-of-type { color: var(--velune-on-accent); }
+.vl-theme-switch:focus-visible { outline: 2px solid var(--velune-focus, var(--velune-accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .vl-theme-switch > i { transition: none; } }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 body { margin: 0; background: var(--velune-bg); color: var(--velune-text); font: 15px/1.5 system-ui, sans-serif; }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 - 2027-01-02
+
+### Ditambah
+
+- ThemeToggle variant="switch": switch geser matahari dan bulan
+
 ## 0.14.1 - 2027-01-01
 
 ### Diperbarui

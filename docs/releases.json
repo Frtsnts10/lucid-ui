@@ -1,4 +1,5 @@
 [
+  {"version": "0.15.0", "date": "2027-01-02", "added": [["ThemeToggle variant=\"switch\": switch geser matahari dan bulan", "ThemeToggle variant=\"switch\": a sliding sun and moon"]]},
   {
     "version": "0.14.1",
     "date": "2027-01-01",
