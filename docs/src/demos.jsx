@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { motion, Presence, Stagger } from "velune-motion";
 import {
   Accordion, Alert, Avatar, AvatarGroup, Badge, BottomBar, Breadcrumb, Button, Calendar, Card, Carousel, Checkbox, Chip,
   CircularProgress, Combobox, ConfirmDialog, Countdown, CurrencyInput, DatePicker, DateRangePicker, List, MultiSelect, StatCard, TimePicker, EmptyState, Icon, IconButton, Input, Menu, Modal, Navbar,
@@ -883,5 +884,98 @@ export function LogoLoaderDemo() {
       <LogoLoader src="logo.svg" variant="ring" />
       <LogoLoader src="logo.svg" variant="bounce" />
     </div>
+  );
+}
+
+// @demo MotionEnter | Motion|Motion | velune-motion: masuk, keluar, dan berurutan dengan pegas.|velune-motion: enter, exit and stagger with springs.
+export function MotionEnterDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <div className="demo-row"><Button size="sm" onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"}</Button></div>
+      <Presence>
+        {open && (
+          <motion.div key="box" exit={{ opacity: 0, scale: 0.9 }} style={{ display: "grid", gap: 10 }}>
+            <Stagger each={0.08}>
+              {["Order received", "Being packed", "On the way"].map((text) => (
+                <motion.div key={text} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Alert title={text} /></motion.div>
+              ))}
+            </Stagger>
+          </motion.div>
+        )}
+      </Presence>
+    </>
+  );
+}
+
+// @demo MotionGesture | Motion|Motion | Hover, tekan, dan muncul saat terlihat.|Hover, press and appear when in view.
+export function MotionGestureDemo() {
+  return (
+    <>
+      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}><Card>Appears when you scroll to it</Card></motion.div>
+      <div className="demo-row">
+        <motion.button type="button" className="vl-glass vl-button vl-primary vl-md" whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.92 }}>Press me</motion.button>
+        <motion.button type="button" className="vl-glass vl-button vl-md" whileHover={{ rotate: -4, y: -4 }} transition={{ stiffness: 500, damping: 14 }}>Wiggle</motion.button>
+      </div>
+    </>
+  );
+}
+
+// @demo MotionDrag | Motion|Motion | Geser dengan jari, mouse, atau tombol panah.|Drag by finger, mouse or arrow keys.
+export function MotionDragDemo() {
+  const area = useRef(null);
+  return (
+    <div ref={area} style={{ height: 160, padding: 12, borderRadius: 20, background: "rgb(128 128 128 / .14)" }}>
+      <motion.div drag dragConstraints={area} aria-label="Draggable card" role="group" whileTap={{ scale: 1.08 }}
+        style={{ display: "grid", placeItems: "center", width: 88, height: 88, borderRadius: 22, background: "var(--velune-accent)", color: "var(--velune-on-accent)", cursor: "grab" }}>
+        Drag
+      </motion.div>
+    </div>
+  );
+}
+
+// @demo MotionSwipe | Motion|Motion | Geser ke samping untuk menghapus.|Swipe sideways to remove.
+export function MotionSwipeDemo() {
+  const all = ["Invoice 0041", "Invoice 0042", "Invoice 0043"];
+  const [items, setItems] = useState(all);
+  const remove = (item) => setItems((list) => list.filter((x) => x !== item));
+  return (
+    <>
+      <div style={{ display: "grid", gap: 10 }}>
+        <Presence>
+          {items.map((item) => (
+            <motion.div key={item} layout exit={{ opacity: 0, x: -200 }}>
+              <motion.div drag="x" dragSnapToOrigin dragMomentum={false} aria-label={item} role="group"
+                onDragEnd={({ x }) => { if (x < -80) remove(item); }}>
+                <Card size="sm"><div className="demo-row">{item}<Button size="sm" variant="ghost" onClick={() => remove(item)}>Delete</Button></div></Card>
+              </motion.div>
+            </motion.div>
+          ))}
+        </Presence>
+      </div>
+      <div className="demo-row"><Button size="sm" onClick={() => setItems(all)}>Restore</Button></div>
+    </>
+  );
+}
+
+// @demo MotionLayout | Motion|Motion | Posisi dan ukuran berubah dengan mulus.|Position and size change smoothly.
+export function MotionLayoutDemo() {
+  const [order, setOrder] = useState(["A", "B", "C", "D"]);
+  const [big, setBig] = useState(false);
+  return (
+    <>
+      <div className="demo-row">
+        <Button size="sm" onClick={() => setOrder([...order.slice(1), order[0]])}>Shuffle</Button>
+        <Button size="sm" onClick={() => setBig(!big)}>Resize</Button>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        {order.map((id) => (
+          <motion.div key={id} layout data-id={id}
+            style={{ display: "grid", placeItems: "center", width: big && id === "A" ? 132 : 56, height: 56, borderRadius: 16, background: "rgb(128 128 128 / .18)", fontWeight: 700 }}>
+            {id}
+          </motion.div>
+        ))}
+      </div>
+    </>
   );
 }

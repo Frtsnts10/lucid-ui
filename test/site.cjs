@@ -62,12 +62,12 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 94, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 99, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 94);
+  assert.equal(await page.locator(".appear").count(), 99);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -399,6 +399,73 @@ const { chromium } = require("playwright");
     // an indicator shadow escaping the pill makes Safari draw a square behind it
     assert.match(await tabs.locator(".vl-tabs > i").evaluate((e) => getComputedStyle(e).boxShadow), /0px 1px 2px/);
   }
+  await page.goto(url + "#/components");
+  { // velune-motion
+    const { spring } = await import("../motion/dist/spring.js");
+    const soft = spring(), stiff = spring({ stiffness: 900, damping: 60 });
+    assert.ok(soft.duration > stiff.duration && /^linear\(0, .*, 1\)$/.test(soft.easing), "spring to easing");
+    assert.ok(spring({ damping: 0 }).duration <= 4100, "a spring that never rests is cut off");
+
+    const open = async (id) => { const c = page.locator("#" + id); await c.scrollIntoViewIfNeeded(); await c.locator(".appear").waitFor(); return c; };
+    const enter = await open("MotionEnter");
+    await page.waitForTimeout(900);
+    assert.equal(await enter.locator(".vl-alert").first().evaluate((e) => getComputedStyle(e.parentElement).opacity), "1");
+    await enter.getByRole("button", { name: "Hide" }).click();
+    assert.equal(await enter.locator(".vl-alert").count(), 3, "still there while leaving");
+    await page.waitForFunction(() => !document.querySelector("#MotionEnter .vl-alert"));
+
+    const drag = await open("MotionDrag");
+    const dot = drag.getByRole("group", { name: "Draggable card" });
+    await dot.scrollIntoViewIfNeeded();
+    const at = () => dot.evaluate((e) => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return [Math.round(a.left - b.left), Math.round(a.top - b.top), Math.round(b.right - a.right)]; });
+    const home = await at();
+    await dot.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal((await at())[0], home[0] + 10, "arrow keys drag");
+    const box = await dot.boundingBox();
+    await page.mouse.move(box.x + 40, box.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 900, box.y + 40, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(1200);
+    assert.ok(Math.abs((await at())[2]) <= 1, "stops at the edge of its container");
+
+    const swipe = await open("MotionSwipe");
+    const row = swipe.getByRole("group", { name: "Invoice 0041" });
+    await row.scrollIntoViewIfNeeded();
+    const r = await row.boundingBox();
+    await page.mouse.move(r.x + r.width - 140, r.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width - 300, r.y + 8, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForFunction(() => document.querySelectorAll('#MotionSwipe [aria-label^="Invoice"]').length === 2);
+    await swipe.getByRole("button", { name: "Delete" }).first().click();
+    await page.waitForFunction(() => document.querySelectorAll('#MotionSwipe [aria-label^="Invoice"]').length === 1);
+
+    const layout = await open("MotionLayout");
+    const a = layout.locator('[data-id="A"]');
+    await a.scrollIntoViewIfNeeded();
+    await layout.getByRole("button", { name: "Shuffle" }).click();
+    assert.ok(await a.evaluate((e) => e.getAnimations().length), "moves instead of jumping");
+    await page.waitForTimeout(900);
+    assert.equal(await a.evaluate((e) => getComputedStyle(e).transform), "none");
+
+    const gesture = await open("MotionGesture");
+    const press = gesture.getByRole("button", { name: "Press me" });
+    await press.scrollIntoViewIfNeeded();
+    await press.hover();
+    await page.waitForFunction(() => [...document.querySelectorAll("#MotionGesture button")].some((b) => b.style.scale === "1.06"));
+    await page.mouse.move(0, 0);
+    await press.focus();
+    await page.keyboard.down("Space");
+    await page.waitForFunction(() => [...document.querySelectorAll("#MotionGesture button")].some((b) => b.style.scale === "0.92"));
+    await page.keyboard.up("Space");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await layout.getByRole("button", { name: "Shuffle" }).click();
+    assert.equal(await layout.locator("[data-id]").evaluateAll((l) => l.flatMap((e) => e.getAnimations()).filter((x) => x.effect.getTiming().duration > 0).length), 0, "reduced motion");
+    await page.emulateMedia({ reducedMotion: null });
+  }
   await page.goto(url + "#/theme");
   // buttons, badge and chip in one row share one height
   const rowHeights = await page.locator(".theme-col .demo-row").filter({ hasText: "Publish" }).locator("> *").evaluateAll((l) => l.map((e) => e.offsetHeight));
@@ -721,4 +788,4 @@ const { chromium } = require("playwright");
   assert.deepEqual(errors, []);
   console.log("SITE CHECKS PASSED");
   await browser.close();
-})().catch((e) => { console.error(e.message); process.exit(1); });
+})().catch((e) => { console.error(e.stack); process.exit(1); });

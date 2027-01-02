@@ -12,6 +12,10 @@
 - Theme each project: color, corners, density, font and blur
 - Works with React 18 or later
 
+## Motion
+
+Animation lives in its own package, [`velune-motion`](motion/README.md): springs, enter and exit, gestures, drag and layout animation.
+
 ## Requirements
 
 A Next.js (or React) project, and Node.js with npm.

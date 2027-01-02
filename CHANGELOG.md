@@ -2,6 +2,10 @@
 
 ## 0.16.1 - 2027-01-02
 
+### Ditambah
+
+- velune-motion 0.1.0, paket terpisah: pegas, animasi masuk dan keluar, gerakan, drag, dan layout animation
+
 ### Diperbarui
 
 - Tabs tidak lagi menampilkan kotak samar di belakang pil di Safari
