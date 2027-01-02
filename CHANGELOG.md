@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.16.1 - 2027-01-02
+## 0.17.0 - 2027-01-02
 
 ### Ditambah
 
+- 27 icon media sosial (Instagram, WhatsApp, LinkedIn, Threads, dan lainnya); icon github sekarang logo GitHub
 - velune-motion 0.1.0, paket terpisah: pegas, animasi masuk dan keluar, gerakan, drag, dan layout animation
 
 ### Diperbarui

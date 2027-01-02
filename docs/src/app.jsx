@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, ToastProvider, Toggle, IconButton, useDismiss } from "velune-ui";
+import { makeTheme, ThemeToggle, Slider, Select, Progress, Input, Chip, Alert, iconNames, Icon, Modal, Badge, Button, Card, EmptyState, Search, Skeleton, Tabs, socialIconNames, ToastProvider, Toggle, IconButton, useDismiss } from "velune-ui";
 import * as demos from "./demos.jsx";
 import { Preview } from "./preview.jsx";
 import { PageSkeleton } from "./skeletons.jsx";
@@ -115,7 +115,7 @@ function Icons({ t }) {
       <div className="icon-grid">
         {found.map((n) => (
           <button type="button" key={n} className="vl-glass" onClick={() => copy(n)}>
-            <Icon name={n} size={+px} variant={variant} weight={weight} touch={touch} /><small>{n}</small>
+            <Icon name={n} size={+px} variant={variant} weight={weight} touch={touch === "glass" && socialIconNames.includes(n) ? undefined : touch} /><small>{n}</small>
           </button>
         ))}
       </div>

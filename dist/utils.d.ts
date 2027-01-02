@@ -377,6 +377,32 @@ declare const paths: {
     cloudLightning: string;
     rainbow: string;
     pinOff: string;
+    instagram: string;
+    whatsapp: string;
+    linkedin: string;
+    threads: string;
+    facebook: string;
+    messenger: string;
+    xSocial: string;
+    tiktok: string;
+    youtube: string;
+    telegram: string;
+    discord: string;
+    snapchat: string;
+    pinterest: string;
+    reddit: string;
+    line: string;
+    wechat: string;
+    twitch: string;
+    gitlab: string;
+    dribbble: string;
+    behance: string;
+    medium: string;
+    spotify: string;
+    signalApp: string;
+    slack: string;
+    bluesky: string;
+    mastodon: string;
 };
 export type IconName = keyof typeof paths;
 /** Every icon in the pack, for pickers and docs. */
@@ -390,6 +416,8 @@ export declare const iconWeights: {
 };
 export type IconWeight = keyof typeof iconWeights;
 /** The Velune signature: a glass shard behind the icon, an offset print shadow, or both. */
+/** Brand marks: drawn without the Velune touch by default, so their shape stays recognisable. */
+export declare const socialIconNames: readonly ["instagram", "whatsapp", "linkedin", "threads", "facebook", "messenger", "xSocial", "tiktok", "youtube", "telegram", "discord", "snapchat", "pinterest", "reddit", "line", "wechat", "twitch", "gitlab", "dribbble", "behance", "medium", "spotify", "signalApp", "slack", "bluesky", "mastodon", "github"];
 export type IconTouch = "glass" | "print" | "both" | "none";
 export declare function Icon({ name, size, weight, strokeWidth, label, variant, touch }: {
     name: IconName;
