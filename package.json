@@ -34,7 +34,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && tsc -p motion",
     "site": "npm run build && node docs/build.mjs",
     "test": "npm run site && node test/site.cjs && bash test/run.sh"
   },

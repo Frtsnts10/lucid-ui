@@ -1,0 +1,15 @@
+{
+  "name": "velune-motion",
+  "version": "0.1.0",
+  "description": "Small animation library for React: springs, enter and exit, gestures, drag and layout animation",
+  "keywords": ["animation", "motion", "react", "nextjs", "spring", "drag", "gestures"],
+  "homepage": "https://velune-ui.vercel.app",
+  "repository": { "type": "git", "url": "git+https://github.com/Frtsnts10/velune-ui.git", "directory": "motion" },
+  "bugs": "https://github.com/Frtsnts10/velune-ui/issues",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "peerDependencies": { "react": ">=18" }
+}

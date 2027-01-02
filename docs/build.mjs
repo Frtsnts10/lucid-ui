@@ -4,18 +4,23 @@ import { build } from "esbuild";
 
 const at = (p) => new URL(p, import.meta.url);
 const source = readFileSync(at("./src/demos.jsx"), "utf8");
-const names = source.match(/import \{([^}]*)\} from "velune-ui"/)[1].split(",").map((n) => n.trim()).filter(Boolean);
+const imported = (from) => source.match(new RegExp(`import \\{([^}]*)\\} from "${from}"`))[1].split(",").map((n) => n.trim()).filter(Boolean);
+const packages = ["velune-ui", "velune-motion"].map((from) => [from, imported(from)]);
 
 const demos = source.split("// @demo ").slice(1).map((block) => {
   const [head, ...body] = block.trim().split("\n");
   const [name, ...rest] = head.split(" | ");
   const code = body.join("\n").replace(/^export /, "");
-  const used = names.filter((n) => new RegExp(`(<|\\b)${n}\\b(?=[\\s/>(])`).test(code));
-  const react = code.includes("useState") ? 'import { useState } from "react";\n' : "";
+  const imports = packages.map(([from, names]) => {
+    const used = names.filter((n) => new RegExp(`(<|\\b)${n}\\b(?=[\\s/>(.])`).test(code));
+    return used.length ? `import { ${used.join(", ")} } from "${from}";\n` : "";
+  }).join("");
+  const hooks = ["useRef", "useState"].filter((h) => code.includes(h));
+  const react = hooks.length ? `import { ${hooks.join(", ")} } from "react";\n` : "";
   return {
     name, group: rest[0].split("|"), desc: rest[1].split("|"),
     fn: code.match(/^function (\w+)/)[1],
-    code: `${react}import { ${used.join(", ")} } from "velune-ui";\n\n${code}`,
+    code: `${react}${imports}\n${code}`,
   };
 });
 
@@ -25,7 +30,7 @@ await build({
   bundle: true,
   minify: true,
   jsx: "automatic",
-  alias: { "velune-ui": at("../dist/index.js").pathname },
+  alias: { "velune-ui": at("../dist/index.js").pathname, "velune-motion": at("../motion/dist/index.js").pathname },
   define: { __DEMOS__: JSON.stringify(demos), "process.env.NODE_ENV": '"production"' },
   legalComments: "none",
 });

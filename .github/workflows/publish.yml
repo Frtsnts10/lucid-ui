@@ -1,6 +1,13 @@
 # Publishes the version in package.json to npm. Run it by hand from the Actions tab.
 name: Publish to npm
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      dir:
+        description: Package to publish
+        type: choice
+        options: [".", "motion"]
+        default: "."
 permissions:
   contents: read
   id-token: write # for npm provenance
@@ -17,5 +24,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm publish --provenance --access public
+        working-directory: ${{ inputs.dir }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
