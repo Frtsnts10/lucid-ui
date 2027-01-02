@@ -6,7 +6,8 @@ import {
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
   BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
   FeatureListInput, FormSection, ImageField, Logo, MetaBadge, Reveal, SectionHeader, StatusToggleRow,
-  AppSidebar, CtaBanner, FilterChips, Footer, IconLinkButton, LinkButton, ProductCard, ServiceCard, SiteNavbar, SortableList, TextLink, WorkCard, ThemeToggle } from "velune-ui";
+  AppSidebar, CtaBanner, FilterChips, Footer, IconLinkButton, LinkButton, ProductCard, ServiceCard, SiteNavbar, SortableList, TextLink, WorkCard, ThemeToggle,
+  AnnouncementBar, CopyButton, DateTimePicker, HeroBanner, ImagePositioner, LogoLoader, NotificationBell, Pager, positionStyle } from "velune-ui";
 
 // @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
 export function ButtonDemo() {
@@ -799,5 +800,88 @@ export function ThemeToggleDemo() {
       <div className="demo-row"><ThemeToggle variant="switch" label="Appearance" /><ThemeToggle variant="button" label="Appearance" /></div>
       <ThemeToggle label="Appearance" />
     </>
+  );
+}
+
+// @demo ImagePositioner | Form|Forms | Geser dan zoom foto; hasilnya posisi yang bisa disimpan.|Drag and zoom a photo; the result is a position you can save.
+export function ImagePositionerDemo() {
+  const photo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700"><rect width="900" height="700" fill="#9ad7e6"/><circle cx="680" cy="170" r="90" fill="#ffcf8a"/><path d="M0 700 260 300 470 620 640 420 900 700z" fill="#8a6fd1"/></svg>')}`;
+  const [position, setPosition] = useState({ x: 50, y: 50, zoom: 1.2 });
+  return (
+    <>
+      <ImagePositioner src={photo} alt="Mountain" value={position} onChange={setPosition} />
+      <div style={{ width: 96, height: 96, overflow: "hidden", borderRadius: 24 }}><img src={photo} alt="Result" style={positionStyle(position)} /></div>
+    </>
+  );
+}
+
+// @demo Pager | Navigasi|Navigation | Rentang data, baris per halaman, dan nomor halaman.|Range, rows per page and page numbers.
+export function PagerDemo() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  return <Pager page={page} pageSize={pageSize} total={47} onPageChange={setPage} onPageSizeChange={setPageSize} />;
+}
+
+// @demo CopyButton | Tombol|Buttons | Salin nominal atau link.|Copy an amount or a link.
+export function CopyButtonDemo() {
+  return (
+    <div className="demo-row">
+      <CopyButton text="150000" label="Copy Rp150.000" />
+      <CopyButton text="https://velune-ui.vercel.app" label="Copy link" variant="primary" />
+      <CopyButton text="INV-0042" iconOnly />
+    </div>
+  );
+}
+
+// @demo DateTimePicker | Form|Forms | Tanggal dan jam dalam satu kolom; tidak bisa mundur.|Date and time in one field; no going back.
+export function DateTimePickerDemo() {
+  return <DateTimePicker label="Pickup" />;
+}
+
+// @demo NotificationBell | Feedback|Feedback | Lonceng dengan jumlah belum dibaca.|A bell with an unread count.
+export function NotificationBellDemo() {
+  const [items, setItems] = useState([
+    { id: "1", title: "Payment received", description: "Rp150.000 from Nadia", time: "2 min", unread: true },
+    { id: "2", title: "New order", description: "INV-0042", time: "1 h", unread: true },
+    { id: "3", title: "Backup finished", time: "Yesterday" },
+  ]);
+  return (
+    <div className="demo-row" style={{ justifyContent: "flex-end" }}>
+      <NotificationBell items={items} onMarkAll={() => setItems(items.map((n) => ({ ...n, unread: false })))} />
+    </div>
+  );
+}
+
+// @demo AnnouncementBar | Feedback|Feedback | Pengumuman yang bisa ditutup.|An announcement you can close.
+export function AnnouncementBarDemo() {
+  const [round, setRound] = useState(0);
+  return (
+    <>
+      <AnnouncementBar key={round} action={<TextLink href="#/changelog">See more</TextLink>}>Free delivery this week</AnnouncementBar>
+      <AnnouncementBar key={`g${round}`} variant="glass" icon="info">Closed on Sunday</AnnouncementBar>
+      <div className="demo-row"><Button size="sm" onClick={() => setRound(round + 1)}>Show again</Button></div>
+    </>
+  );
+}
+
+// @demo HeroBanner | Tampilan|Display | Banner yang bergeser otomatis dan bisa dijeda.|A banner that slides on its own and can be paused.
+export function HeroBannerDemo() {
+  return (
+    <HeroBanner label="Promotions" interval={4000} slides={[
+      { title: "New arrivals", text: "Fresh this week", action: <Button size="sm" variant="primary">Shop</Button> },
+      { title: "Free delivery", text: "On orders above Rp200.000" },
+      { title: "Member deals", text: "Every Friday" },
+    ]} />
+  );
+}
+
+// @demo LogoLoader | Feedback|Feedback | Logo sendiri sebagai loader.|Your own logo as a loader.
+export function LogoLoaderDemo() {
+  return (
+    <div className="demo-row">
+      <LogoLoader src="logo.svg" />
+      <LogoLoader src="logo.svg" variant="ring" />
+      <LogoLoader src="logo.svg" variant="bounce" />
+    </div>
   );
 }

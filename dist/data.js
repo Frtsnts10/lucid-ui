@@ -157,11 +157,21 @@ export function Table({ columns, rows, rowKey, caption, emptyText = "No data", s
         return table;
     return (_jsxs("div", { className: "vl-datatable", children: [searchable && _jsx(Search, { label: searchLabel, value: query, onChange: (e) => { setQuery(e.target.value); setPage(1); } }), table, pages > 1 && _jsx(Pagination, { page: at, count: pages, onChange: setPage })] }));
 }
-export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide" }) {
+export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide", autoPlay, pauseLabel = "Pause", playLabel = "Play" }) {
     const track = useRef(null);
     const [index, setIndex] = useState(0);
     const go = (i) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    return (_jsxs("section", { className: cx("vl-carousel", zoom(size)), "aria-roledescription": "carousel", "aria-label": label, children: [_jsx("div", { ref: track, tabIndex: 0, onScroll: (e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth)), children: slides.map((s, i) => _jsx("div", { role: "group", "aria-label": `${i + 1} / ${slides.length}`, children: s }, i)) }), _jsx("button", { type: "button", className: "vl-glass vl-prev", "aria-label": prevLabel, disabled: index <= 0, onClick: () => go(index - 1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", className: "vl-glass vl-next", "aria-label": nextLabel, disabled: index >= slides.length - 1, onClick: () => go(index + 1), children: _jsx(Icon, { name: "right" }) }), _jsx("span", { "aria-hidden": true, children: slides.map((_, i) => _jsx("i", { className: cx(i === index && "vl-on") }, i)) })] }));
+    const [paused, setPaused] = useState(false);
+    const [held, setHeld] = useState(false); // pointer or keyboard is on the carousel
+    useEffect(() => setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+    useEffect(() => {
+        if (!autoPlay || paused || held || slides.length < 2)
+            return;
+        const t = setTimeout(() => { if (!document.hidden)
+            go((index + 1) % slides.length); }, autoPlay);
+        return () => clearTimeout(t);
+    }, [autoPlay, paused, held, index, slides.length]);
+    return (_jsxs("section", { className: cx("vl-carousel", zoom(size)), "aria-roledescription": "carousel", "aria-label": label, onMouseEnter: () => setHeld(true), onMouseLeave: () => setHeld(false), onFocus: (e) => setHeld(e.target.matches(":focus-visible")), onBlur: () => setHeld(false), children: [_jsx("div", { ref: track, tabIndex: 0, onScroll: (e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth)), children: slides.map((s, i) => _jsx("div", { role: "group", "aria-label": `${i + 1} / ${slides.length}`, children: s }, i)) }), _jsx("button", { type: "button", className: "vl-glass vl-prev", "aria-label": prevLabel, disabled: index <= 0, onClick: () => go(index - 1), children: _jsx(Icon, { name: "left" }) }), _jsx("button", { type: "button", className: "vl-glass vl-next", "aria-label": nextLabel, disabled: index >= slides.length - 1, onClick: () => go(index + 1), children: _jsx(Icon, { name: "right" }) }), !!autoPlay && _jsx("button", { type: "button", className: "vl-glass vl-play", "aria-label": paused ? playLabel : pauseLabel, onClick: () => setPaused(!paused), children: _jsx(Icon, { name: paused ? "play" : "pause", size: 16 }) }), _jsx("span", { "aria-hidden": true, children: slides.map((_, i) => _jsx("i", { className: cx(i === index && "vl-on") }, i)) })] }));
 }
 export function Countdown({ until, labels = ["days", "hours", "min", "sec"], onDone, size, variant = "boxes" }) {
     const [left, setLeft] = useState(null); // null on the server, avoids hydration mismatch

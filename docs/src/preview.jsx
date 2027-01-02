@@ -1,6 +1,7 @@
 // Example app page: a small shop back office built from every Velune UI component and icon.
 import { useState } from "react";
 import {
+  AnnouncementBar, CopyButton, DateTimePicker, HeroBanner, ImagePositioner, LogoLoader, NotificationBell, Pager,
   Accordion, Alert, Avatar, AvatarGroup, Badge, BottomBar, Breadcrumb, Button, Calendar, Card, Carousel, Checkbox, Chip,
   CircularProgress, Combobox, ConfirmDialog, Countdown, CurrencyInput, DatePicker, DateRangePicker, EmptyState, Icon, IconButton,
   Input, List, Menu, Modal, MultiSelect, Navbar, OtpInput, Pagination, Progress, RadioGroup, Search, Select, Sheet, Sidebar,
@@ -48,6 +49,11 @@ function Dashboard({ t }) {
         <h3><Icon name="lock" /> {t("Saldo toko", "Shop balance")}</h3>
         <Veil showLabel={t("Tampilkan", "Show")} hideLabel={t("Tutup", "Hide")}><h2>Rp 48.250.000</h2><small>BCA 8820 1145 903</small></Veil>
       </Card>
+      <HeroBanner label={t("Sorotan", "Highlights")} slides={[
+        { title: t("Menu baru", "New menu"), text: t("Es kopi aren", "Palm sugar coffee") },
+        { title: t("Gratis ongkir", "Free delivery"), text: t("Minimal Rp 50.000", "From Rp 50,000") },
+      ]} />
+      <div className="pv-row"><LogoLoader src="logo.svg" size="sm" label={t("Menyinkronkan", "Syncing")} /> <small>{t("Menyinkronkan data", "Syncing data")}</small></div>
       <Carousel label="Promo" slides={[[t("Promo akhir tahun", "Year-end sale"), "star"], [t("Gratis ongkir", "Free delivery"), "send"]].map(([text, icon]) => (
         <Card key={text} className="pv-slide"><Icon name={icon} size={32} /><strong>{text}</strong></Card>
       ))} />
@@ -85,7 +91,9 @@ function Orders({ t }) {
   const [status, setStatus] = useState("all");
   return (
     <>
+      <AnnouncementBar closeLabel={t("Tutup", "Close")}>{t("Hari ini buka sampai jam 22.00", "Open until 10 pm today")}</AnnouncementBar>
       <div className="pv-tools">
+        <NotificationBell label={t("Notifikasi", "Notifications")} items={[{ id: "1", title: t("Pembayaran masuk", "Payment received"), description: "Rp 48.000", unread: true }]} />
         <DateRangePicker label={t("Periode", "Period")} />
         <Button onClick={() => setFilters(true)}><Icon name="filter" /> Filter</Button>
         <Menu label={<><Icon name="more" /> {t("Aksi", "Actions")}</>} items={[
@@ -108,6 +116,8 @@ function Orders({ t }) {
       }))} />
       <div className="pv-pager"><Pagination page={page} count={Math.ceil(ORDERS.length / 3)} onChange={setPage} /></div>
       <Modal open={detail} onClose={() => setDetail(false)} title={t("Detail pesanan", "Order details")} closeLabel={t("Tutup", "Close")}>
+        <CopyButton size="sm" text="BCA 8820 1145 903" label={t("Salin rekening", "Copy account")} copiedLabel={t("Tersalin", "Copied")} />
+        <Pager page={page} pageSize={3} total={ORDERS.length} onPageChange={setPage} />
         <p><Icon name="pin" /> Jl. Melati 12, Medan</p>
         <p><Icon name="phone" /> 0812-0000-0000</p>
       </Modal>
@@ -158,6 +168,8 @@ function Products({ t }) {
         <MultiSelect label={t("Varian", "Variants")} options={opts(["Panas", "Dingin", "Less sugar"])} />
         <DatePicker label={t("Tayang mulai", "Available from")} />
         <TimePicker label={t("Jam buka", "Opens at")} />
+        <DateTimePicker label={t("Jadwal tayang", "Publish at")} />
+        <div className="pv-wide"><ImagePositioner src="social-preview.png" alt={t("Foto produk", "Product photo")} label={t("Posisi foto", "Photo position")} /></div>
         <div className="pv-row">{t("Stok awal", "Opening stock")} <Stepper label={t("Stok", "Stock")} defaultValue={10} /></div>
         <Slider label={t("Diskon", "Discount")} defaultValue={10} max={70} format={(v) => `${v}%`} />
         <div className="pv-row pv-wide">

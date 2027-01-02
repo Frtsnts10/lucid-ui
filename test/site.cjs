@@ -62,12 +62,12 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 86, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 94, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 86);
+  assert.equal(await page.locator(".appear").count(), 94);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -324,6 +324,63 @@ const { chromium } = require("playwright");
     assert.equal(await sw.getAttribute("aria-checked"), was, "back to the device setting");
   }
 
+  await page.goto(url + "#/components");
+  {
+    const open = async (id) => { const c = page.locator("#" + id); await c.scrollIntoViewIfNeeded(); await c.locator(".appear").waitFor(); return c; };
+    const pager = await open("Pager");
+    await pager.getByRole("button", { name: "Next" }).click();
+    assert.match(await pager.innerText(), /11–20 of 47/);
+    await pager.locator("select").selectOption("25");
+    assert.match(await pager.innerText(), /1–25 of 47/);
+
+    const photo = await open("ImagePositioner");
+    const frame = photo.getByRole("group", { name: "Photo position" });
+    const img = frame.locator("img");
+    await frame.scrollIntoViewIfNeeded();
+    const box = await frame.boundingBox();
+    const at = () => img.evaluate((e) => e.style.objectPosition);
+    const before = await at();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 2000, box.y - 2000);
+    await page.mouse.up();
+    assert.notEqual(await at(), before);
+    assert.equal(await at(), "100% 100%", "dragging stops at the edge of the photo");
+
+    // file:// cannot read the clipboard back, so record what is written
+    await page.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
+    const copy = await open("CopyButton");
+    await copy.getByRole("button", { name: "Copy link" }).click();
+    await copy.getByRole("button", { name: "Copied" }).waitFor();
+    assert.equal(await page.evaluate(() => window.copied), "https://velune-ui.vercel.app");
+
+    const when = await open("DateTimePicker");
+    const field = when.getByRole("button", { name: /Pickup/ });
+    await field.click();
+    const hours = when.getByRole("group", { name: "Hour" }).getByRole("button");
+    await when.locator('[aria-current="date"]').click();
+    const now = new Date().getHours();
+    if (now > 0) assert.ok(await hours.nth(now - 1).isDisabled(), "a past hour cannot be picked");
+    assert.match(await field.innerText(), /\d{2}[.:]\d{2}/);
+    await page.keyboard.press("Escape");
+
+    const bell = await open("NotificationBell");
+    await bell.getByRole("button", { name: "Notifications (2)" }).click();
+    await bell.getByRole("button", { name: "Mark all read" }).click();
+    await bell.getByRole("button", { name: "Notifications", exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+
+    const news = await open("AnnouncementBar");
+    await news.getByRole("button", { name: "Close" }).first().click();
+    await page.waitForFunction(() => document.querySelectorAll("#AnnouncementBar .vl-announcement").length === 1);
+
+    const hero = await open("HeroBanner");
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(() => document.querySelector("#HeroBanner .vl-carousel > div").scrollLeft > 50, null, { timeout: 8000 });
+    await hero.getByRole("button", { name: "Pause" }).click();
+    await hero.getByRole("button", { name: "Play" }).waitFor();
+  }
+
   await page.goto(url + "#/theme");
   // buttons, badge and chip in one row share one height
   const rowHeights = await page.locator(".theme-col .demo-row").filter({ hasText: "Publish" }).locator("> *").evaluateAll((l) => l.map((e) => e.offsetHeight));
@@ -565,7 +622,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.13\.0[\s\S]*0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 19);
+  assert.equal(await page.locator(".release").count(), 20);
   await noOverflow("changelog");
 
   { // 0.12 components
