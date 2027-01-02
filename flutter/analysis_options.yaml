@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+  errors:
+    # shortcut: flutter/material is marked deprecated from Flutter 3.47, but material_ui needs a newer SDK than we support; switch when 3.27 no longer matters
+    deprecated_member_use: ignore
