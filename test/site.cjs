@@ -186,6 +186,7 @@ const { chromium } = require("playwright");
   await card("Select").getByRole("option", { name: "Medan" }).click();
   assert.match(await city.innerText(), /Medan/);
   assert.equal(await native.inputValue(), await native.locator("option", { hasText: "Medan" }).getAttribute("value"));
+  await card("Select").getByRole("listbox").waitFor({ state: "detached" }); // still closing otherwise
   await city.press("ArrowDown"); // open, move to the next city, choose it
   await city.press("ArrowDown");
   await city.press("Enter");
@@ -305,7 +306,9 @@ const { chromium } = require("playwright");
   // the Velune touch: glass by default, then print, both and none
   const marks = async () => [await page.locator(".icon-grid .vl-shard").count(), await page.locator(".icon-grid .vl-print").count()];
   const n = await tiles.count();
-  for (const [label, want] of [[null, [n, 0]], ["Print", [0, n]], ["Both", [n, n]], ["Plain", [0, 0]]]) {
+  // social media marks take no touch unless asked
+  const plain = (await import("../dist/index.js")).socialIconNames.length;
+  for (const [label, want] of [[null, [n - plain, 0]], ["Print", [0, n]], ["Both", [n, n]], ["Plain", [0, 0]]]) {
     if (label) await page.locator(".icon-picks label").filter({ hasText: label }).click();
     assert.deepEqual(await marks(), want, `touch ${label ?? "default"}`);
   }

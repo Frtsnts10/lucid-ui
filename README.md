@@ -161,6 +161,8 @@ import Link from "next/link";
 
 The pack's own icons, drawn on a 24px grid. They follow the text colour.
 
+Social media icons (`socialIconNames`: `instagram`, `whatsapp`, `linkedin`, `threads`, `xSocial` and more) are drawn without the touch so the marks stay recognisable. The marks belong to their owners: use them to link to or name that service, and check the owner's brand rules before restyling one.
+
 ```tsx
 <Icon name="home" size={24} />
 <Icon name="alert" label="Warning" />
