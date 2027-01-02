@@ -3,6 +3,7 @@ import { Children, Fragment, isValidElement, useCallback, useEffect, useId, useL
 import { cx, Icon, zoom, type Size } from "./utils.js";
 import { Spinner } from "./basic.js";
 import { useDismiss, usePresence } from "./overlay.js";
+import { timeColumns } from "./time.js";
 
 export type Option = { value: string; label: string; disabled?: boolean; group?: string };
 type FieldProps = { label: string; error?: string; size?: Size };
@@ -422,7 +423,6 @@ export function CurrencyInput({ label, value, defaultValue = null, onChange, pre
   );
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /** 24-hour time as "HH:mm". */
 export function TimePicker({ label, value, defaultValue = "", onChange, step = 5, placeholder = "--:--", hourLabel = "Hour", minuteLabel = "Minute", size }:
@@ -435,11 +435,6 @@ export function TimePicker({ label, value, defaultValue = "", onChange, step = 5
   const ref = useDismiss(open, close);
   const pop = usePresence(open);
   const set = (v: string) => { setInner(v); onChange?.(v); };
-  const column = (title: string, list: string[], chosen: string | undefined, pick: (v: string) => void) => (
-    <div role="group" aria-label={title}>
-      {list.map((v) => <button type="button" key={v} aria-pressed={v === chosen} onClick={() => pick(v)}>{v}</button>)}
-    </div>
-  );
   return (
     <div className={cx("vl-datepicker", zoom(size))} ref={ref}>
       <button type="button" className="vl-glass vl-field vl-md" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -448,9 +443,8 @@ export function TimePicker({ label, value, defaultValue = "", onChange, step = 5
       </button>
       {pop.shown && (
         <div className={cx("vl-glass vl-pop vl-time", pop.leaving)} onAnimationEnd={pop.done}>
-          {column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`))}
-          {column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute,
-            (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })}
+          {timeColumns({ hour, minute, step, hourLabel, minuteLabel, onHour: (h) => set(`${h}:${minute ?? "00"}`),
+            onMinute: (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); } })}
         </div>
       )}
     </div>

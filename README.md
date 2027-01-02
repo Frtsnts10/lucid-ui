@@ -82,14 +82,14 @@ Light and dark follow the device setting. There is nothing to wire up.
 
 | Group | Components |
 |---|---|
-| Buttons | `Button` (`variant`: glass, primary, danger, ghost, outline, accent; `fullWidth`, `leftIcon`, `rightIcon`; `size`: sm, md, lg; `loading`), `IconButton` (`label` required), `LinkButton`, `IconLinkButton` |
-| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect`, `Rating`, `TagInput`, `ColorPicker`, `PhoneInput`, `FeatureListInput`, `ImageField`, `StatusToggleRow`, `FormSection` |
+| Buttons | `CopyButton`, `Button` (`variant`: glass, primary, danger, ghost, outline, accent; `fullWidth`, `leftIcon`, `rightIcon`; `size`: sm, md, lg; `loading`), `IconButton` (`label` required), `LinkButton`, `IconLinkButton` |
+| Forms | `Input`, `Textarea`, `Search`, `Select`, `Combobox`, `Checkbox`, `RadioGroup`, `Toggle`, `Slider`, `Stepper`, `OtpInput`, `Upload`, `CurrencyInput`, `TimePicker`, `MultiSelect`, `Rating`, `TagInput`, `ColorPicker`, `PhoneInput`, `FeatureListInput`, `ImageField`, `StatusToggleRow`, `FormSection`, `DateTimePicker`, `ImagePositioner` |
 | Overlays | `Modal`, `ConfirmDialog`, `Sheet`, `Menu`, `Tooltip`, `Popover`, `ContextMenu`, `CommandPalette` |
-| Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress`, `UploadList` |
-| Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Steps`, `Accordion` |
+| Feedback | `ToastProvider` + `useToast`, `Alert`, `Spinner`, `Skeleton`, `EmptyState`, `Progress`, `CircularProgress`, `UploadList`, `NotificationBell`, `AnnouncementBar`, `LogoLoader` |
+| Navigation | `Navbar`, `BottomBar`, `Sidebar`, `Tabs`, `Breadcrumb`, `Pagination`, `Pager`, `Steps`, `Accordion` |
 | Theme | `ThemeToggle`, `useThemeMode`, `makeTheme`, `themeScript` |
 | Data | `Calendar`, `DatePicker`, `DateRangePicker`, `Table` (search, row selection, pages), `StatCard`, `List`, `Timeline`, `Tree`, `BarChart`, `LineChart`, `DonutChart` |
-| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil`, `SectionHeader`, `Reveal`, `Logo`, `MetaBadge`, `ProductCard`, `ServiceCard`, `WorkCard`, `CtaBanner`, `Footer` |
+| Display | `Card`, `Avatar`, `AvatarGroup`, `Badge`, `Chip`, `Carousel`, `Countdown`, `Icon`, `Lightbox`, `ChatBubble`, `Divider`, `Kbd`, `Veil`, `SectionHeader`, `Reveal`, `Logo`, `MetaBadge`, `ProductCard`, `ServiceCard`, `WorkCard`, `CtaBanner`, `Footer`, `HeroBanner` |
 
 Every component takes `size="sm" | "md" | "lg"`, except `Skeleton`, which takes `width` and `height`. Variants:
 

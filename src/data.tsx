@@ -314,18 +314,28 @@ export function Table<T extends object>({ columns, rows, rowKey, caption, emptyT
   );
 }
 
-export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide" }:
-  { size?: Size; slides: ReactNode[]; label: string; prevLabel?: string; nextLabel?: string }) {
+export function Carousel({ size, slides, label, prevLabel = "Previous slide", nextLabel = "Next slide", autoPlay, pauseLabel = "Pause", playLabel = "Play" }:
+  { size?: Size; slides: ReactNode[]; label: string; prevLabel?: string; nextLabel?: string; /** milliseconds per slide */ autoPlay?: number; pauseLabel?: string; playLabel?: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const go = (i: number) => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false); // pointer or keyboard is on the carousel
+  useEffect(() => setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  useEffect(() => {
+    if (!autoPlay || paused || held || slides.length < 2) return;
+    const t = setTimeout(() => { if (!document.hidden) go((index + 1) % slides.length); }, autoPlay);
+    return () => clearTimeout(t);
+  }, [autoPlay, paused, held, index, slides.length]);
   return (
-    <section className={cx("vl-carousel", zoom(size))} aria-roledescription="carousel" aria-label={label}>
+    <section className={cx("vl-carousel", zoom(size))} aria-roledescription="carousel" aria-label={label}
+      onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={(e) => setHeld(e.target.matches(":focus-visible"))} onBlur={() => setHeld(false)}>
       <div ref={track} tabIndex={0} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((s, i) => <div key={i} role="group" aria-label={`${i + 1} / ${slides.length}`}>{s}</div>)}
       </div>
       <button type="button" className="vl-glass vl-prev" aria-label={prevLabel} disabled={index <= 0} onClick={() => go(index - 1)}><Icon name="left" /></button>
       <button type="button" className="vl-glass vl-next" aria-label={nextLabel} disabled={index >= slides.length - 1} onClick={() => go(index + 1)}><Icon name="right" /></button>
+      {!!autoPlay && <button type="button" className="vl-glass vl-play" aria-label={paused ? playLabel : pauseLabel} onClick={() => setPaused(!paused)}><Icon name={paused ? "play" : "pause"} size={16} /></button>}
       <span aria-hidden>{slides.map((_, i) => <i key={i} className={cx(i === index && "vl-on")} />)}</span>
     </section>
   );

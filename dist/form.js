@@ -4,6 +4,7 @@ import { Children, Fragment, isValidElement, useCallback, useEffect, useId, useL
 import { cx, Icon, zoom } from "./utils.js";
 import { Spinner } from "./basic.js";
 import { useDismiss, usePresence } from "./overlay.js";
+import { timeColumns } from "./time.js";
 function Field({ label, error, size = "md", id, className, children }) {
     return (_jsxs("div", { className: className, children: [_jsxs("label", { className: cx("vl-glass vl-field", `vl-${size}`, !!error && "vl-invalid"), children: [_jsx("span", { children: label }), children] }), error && _jsx("p", { className: "vl-error", id: id, children: error })] }));
 }
@@ -282,7 +283,6 @@ export function CurrencyInput({ label, value, defaultValue = null, onChange, pre
                             onChange?.(next);
                         } })] }), name && _jsx("input", { type: "hidden", name: name, value: current ?? "" })] }));
 }
-const pad = (n) => String(n).padStart(2, "0");
 /** 24-hour time as "HH:mm". */
 export function TimePicker({ label, value, defaultValue = "", onChange, step = 5, placeholder = "--:--", hourLabel = "Hour", minuteLabel = "Minute", size }) {
     const [inner, setInner] = useState(defaultValue);
@@ -293,8 +293,8 @@ export function TimePicker({ label, value, defaultValue = "", onChange, step = 5
     const ref = useDismiss(open, close);
     const pop = usePresence(open);
     const set = (v) => { setInner(v); onChange?.(v); };
-    const column = (title, list, chosen, pick) => (_jsx("div", { role: "group", "aria-label": title, children: list.map((v) => _jsx("button", { type: "button", "aria-pressed": v === chosen, onClick: () => pick(v), children: v }, v)) }));
-    return (_jsxs("div", { className: cx("vl-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "vl-glass vl-field vl-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [current || placeholder, _jsx(Icon, { name: "clock" })] })] }), pop.shown && (_jsxs("div", { className: cx("vl-glass vl-pop vl-time", pop.leaving), onAnimationEnd: pop.done, children: [column(hourLabel, Array.from({ length: 24 }, (_, i) => pad(i)), hour, (h) => set(`${h}:${minute ?? "00"}`)), column(minuteLabel, Array.from({ length: Math.ceil(60 / Math.max(1, step)) }, (_, i) => pad(i * Math.max(1, step))), minute, (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); })] }))] }));
+    return (_jsxs("div", { className: cx("vl-datepicker", zoom(size)), ref: ref, children: [_jsxs("button", { type: "button", className: "vl-glass vl-field vl-md", "aria-expanded": open, onClick: () => setOpen(!open), children: [_jsx("span", { children: label }), _jsxs("b", { children: [current || placeholder, _jsx(Icon, { name: "clock" })] })] }), pop.shown && (_jsx("div", { className: cx("vl-glass vl-pop vl-time", pop.leaving), onAnimationEnd: pop.done, children: timeColumns({ hour, minute, step, hourLabel, minuteLabel, onHour: (h) => set(`${h}:${minute ?? "00"}`),
+                    onMinute: (m) => { set(`${hour || "00"}:${m}`); close(); ref.current?.querySelector("button")?.focus(); } }) }))] }));
 }
 export function MultiSelect({ label, options, value, defaultValue = [], onChange, placeholder = "-", searchLabel = "Search", emptyText = "No results", size }) {
     const [inner, setInner] = useState(defaultValue);

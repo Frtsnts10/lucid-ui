@@ -85,12 +85,15 @@ export declare function Table<T extends object>({ columns, rows, rowKey, caption
     loading?: boolean; /** Shown when there are no rows; wins over `emptyText`. */
     empty?: ReactNode;
 }): import("react").JSX.Element;
-export declare function Carousel({ size, slides, label, prevLabel, nextLabel }: {
+export declare function Carousel({ size, slides, label, prevLabel, nextLabel, autoPlay, pauseLabel, playLabel }: {
     size?: Size;
     slides: ReactNode[];
     label: string;
     prevLabel?: string;
-    nextLabel?: string;
+    nextLabel?: string; /** milliseconds per slide */
+    autoPlay?: number;
+    pauseLabel?: string;
+    playLabel?: string;
 }): import("react").JSX.Element;
 export declare function Countdown({ until, labels, onDone, size, variant }: {
     size?: Size;

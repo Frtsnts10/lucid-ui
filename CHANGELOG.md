@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0 - 2027-01-02
+
+### Ditambah
+
+- ImagePositioner: geser dan zoom posisi foto
+- Pager: rentang data, baris per halaman, dan nomor halaman
+- CopyButton, DateTimePicker, NotificationBell, AnnouncementBar
+- HeroBanner dan autoPlay di Carousel, dengan tombol jeda
+- LogoLoader: logo sendiri sebagai loader beranimasi
+
 ## 0.15.0 - 2027-01-02
 
 ### Ditambah
