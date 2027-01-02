@@ -1,0 +1,21 @@
+name: velune_ui
+description: Glass UI components for Flutter. Light and dark follow the device, frosted surfaces, springy motion and 400 built-in icons.
+version: 0.1.0
+homepage: https://velune-ui.vercel.app
+repository: https://github.com/Frtsnts10/velune-ui/tree/master/flutter
+issue_tracker: https://github.com/Frtsnts10/velune-ui/issues
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
+
+flutter:

@@ -199,6 +199,10 @@ The website lives in `docs/`: edit `docs/src/`, then `npm run site`. Add a chang
 
 `npm test` checks the website in a browser and installs the package into an empty Next.js app (needs Playwright).
 
+## Flutter
+
+The same design for Android and iOS lives in [`flutter/`](flutter/README.md) (`velune_ui`).
+
 ## License
 
 [MIT](LICENSE)
