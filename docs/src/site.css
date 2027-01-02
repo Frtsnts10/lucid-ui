@@ -158,5 +158,11 @@ footer { padding: 48px 0 16px; text-align: center; font-size: 13px; color: var(-
 /* icon pickers: one row on wide screens, stacked on a phone */
 .icon-picks { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
 .icon-picks .vl-tabs { width: min(100%, 320px); }
-@media (min-width: 900px) { .icon-picks { grid-template-columns: 3fr 6fr 5fr 5fr; column-gap: 8px; } .icon-picks .vl-tabs { width: 100%; } .icon-picks .vl-tabs span { padding-inline: 2px; } }
+.icon-picks .vl-select { display: none; }
+@media (max-width: 600px) {
+  .icon-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; }
+  .icon-picks .vl-tabs { display: none; }
+  .icon-picks .vl-select { display: block; }
+}
+@media (min-width: 900px) { .icon-picks { grid-template-columns: 3fr 6fr 5fr 5fr; column-gap: 8px; justify-items: stretch; } .icon-picks .vl-tabs { width: 100%; } .icon-picks .vl-tabs span { padding-inline: 2px; } }
 .icon-grid { margin-top: 20px; }

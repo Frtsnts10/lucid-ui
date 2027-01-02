@@ -88,10 +88,21 @@ function Icons({ t }) {
       <p>{iconNames.length} {t("icon bawaan Velune UI. Klik untuk menyalin kodenya.", "built-in Velune UI icons. Click one to copy its code.")}</p>
       <Search label={t("Cari icon", "Search icons")} value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="icon-picks">
-        <Tabs label={t("Ukuran", "Size")} value={px} onChange={setPx} items={["16", "24", "32"].map((v) => ({ value: v, label: `${v}px` }))} />
-        <Tabs label={t("Gaya", "Style")} value={variant} onChange={setVariant} items={[["outline", "Outline"], ["duotone", "Duotone"], ["doodle", "Doodle"], ["sketch", "Sketch"], ["marker", "Marker"]].map(([value, label]) => ({ value, label }))} />
-        <Tabs label={t("Tebal", "Weight")} value={weight} onChange={setWeight} items={[["regular", "Regular"], ["medium", "Medium"], ["bold", "Bold"], ["heavy", "Heavy"]].map(([value, label]) => ({ value, label }))} />
-        <Tabs label={t("Sentuhan", "Touch")} value={touch} onChange={setTouch} items={[["glass", t("Kaca", "Glass")], ["print", t("Cetak", "Print")], ["both", t("Gabungan", "Both")], ["none", t("Polos", "Plain")]].map(([value, label]) => ({ value, label }))} />
+        {[
+          [t("Ukuran", "Size"), px, setPx, ["16", "24", "32"].map((v) => [v, `${v}px`])],
+          [t("Gaya", "Style"), variant, setVariant, [["outline", "Outline"], ["duotone", "Duotone"], ["doodle", "Doodle"], ["sketch", "Sketch"], ["marker", "Marker"]]],
+          [t("Tebal", "Weight"), weight, setWeight, [["regular", "Regular"], ["medium", "Medium"], ["bold", "Bold"], ["heavy", "Heavy"]]],
+          [t("Sentuhan", "Touch"), touch, setTouch, [["glass", t("Kaca", "Glass")], ["print", t("Cetak", "Print")], ["both", t("Gabungan", "Both")], ["none", t("Polos", "Plain")]]],
+        ].map(([label, value, set, options], i) => {
+          const items = options.map(([v, name]) => ({ value: v, label: name }));
+          // tabs from tablet up, a dropdown on a phone: CSS shows one of the two
+          return (
+            <div key={i}>
+              <Tabs label={label} value={value} onChange={set} items={items} />
+              <Select label={label} value={value} onChange={(e) => set(e.target.value)} options={items} />
+            </div>
+          );
+        })}
       </div>
       {/* fixed, so it shows wherever you are in the grid */}
       <div className="copy-alert" aria-live="polite">

@@ -381,6 +381,14 @@ const { chromium } = require("playwright");
     await hero.getByRole("button", { name: "Play" }).waitFor();
   }
 
+  await page.goto(url + "#/components");
+  {
+    const tabs = page.locator("#ThemeToggle");
+    await tabs.scrollIntoViewIfNeeded();
+    await tabs.locator(".appear").waitFor();
+    // an indicator shadow escaping the pill makes Safari draw a square behind it
+    assert.equal(await tabs.locator(".vl-tabs").evaluate((e) => getComputedStyle(e).overflow), "hidden");
+  }
   await page.goto(url + "#/theme");
   // buttons, badge and chip in one row share one height
   const rowHeights = await page.locator(".theme-col .demo-row").filter({ hasText: "Publish" }).locator("> *").evaluateAll((l) => l.map((e) => e.offsetHeight));
@@ -622,7 +630,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.13\.0[\s\S]*0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 20);
+  assert.equal(await page.locator(".release").count(), 21);
   await noOverflow("changelog");
 
   { // 0.12 components

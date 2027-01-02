@@ -695,6 +695,8 @@ a.vl-button.vl-primary { color: var(--velune-on-accent); }
 /* a badge beside buttons or chips takes their height; on its own it stays a small label */
 :is(.vl-button, .vl-chip) ~ .vl-badge, .vl-badge:has(~ :is(.vl-button, .vl-chip)) { box-sizing: border-box; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; }
 .vl-tabs { box-sizing: border-box; min-height: 44px; padding-block: 3px; }
+/* WebKit blurs the whole box a child's shadow reaches: keep it inside the padding, or a square shows behind the pill. */
+.vl-tabs > i { box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
 .vl-tabs > i { top: 3px; bottom: 3px; }
 .vl-tabs.vl-underline { padding-block: 3px 7px; }
 .vl-tabs.vl-underline > i { top: auto; bottom: 0; }
@@ -936,5 +938,11 @@ footer { padding: 48px 0 16px; text-align: center; font-size: 13px; color: var(-
 /* icon pickers: one row on wide screens, stacked on a phone */
 .icon-picks { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
 .icon-picks .vl-tabs { width: min(100%, 320px); }
-@media (min-width: 900px) { .icon-picks { grid-template-columns: 3fr 6fr 5fr 5fr; column-gap: 8px; } .icon-picks .vl-tabs { width: 100%; } .icon-picks .vl-tabs span { padding-inline: 2px; } }
+.icon-picks .vl-select { display: none; }
+@media (max-width: 600px) {
+  .icon-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: stretch; }
+  .icon-picks .vl-tabs { display: none; }
+  .icon-picks .vl-select { display: block; }
+}
+@media (min-width: 900px) { .icon-picks { grid-template-columns: 3fr 6fr 5fr 5fr; column-gap: 8px; justify-items: stretch; } .icon-picks .vl-tabs { width: 100%; } .icon-picks .vl-tabs span { padding-inline: 2px; } }
 .icon-grid { margin-top: 20px; }
