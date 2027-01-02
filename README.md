@@ -132,7 +132,7 @@ const css = makeTheme({ color: "#ffae93", shape: "round", density: "compact", fo
 // Render it once: <style>{css}</style>
 ```
 
-Light and dark accents are worked out from one color so text on them stays readable. `<ThemeToggle />` switches light, dark and system and remembers the choice; put `themeScript` in a `<script>` in `<head>` to avoid a flash on load.
+Light and dark accents are worked out from one color so text on them stays readable. `<ThemeToggle />` switches light, dark and system and remembers the choice (`variant="switch"` is a sliding sun and moon, `"button"` a single icon); put `themeScript` in a `<script>` in `<head>` to avoid a flash on load.
 
 ### Links, lists and site blocks
 

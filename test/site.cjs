@@ -62,12 +62,12 @@ const { chromium } = require("playwright");
   await page.setViewportSize({ width: 360, height: 740 });
 
   // demos mount only near the viewport
-  assert.ok((await page.locator(".appear").count()) < 85, "demos load lazily");
+  assert.ok((await page.locator(".appear").count()) < 86, "demos load lazily");
   for (const c of await page.locator(".grid > .vl-card").all()) {
     await c.scrollIntoViewIfNeeded();
     await c.locator(".appear").waitFor();
   }
-  assert.equal(await page.locator(".appear").count(), 85);
+  assert.equal(await page.locator(".appear").count(), 86);
 
   const email = card("Input").getByLabel("Email");
   assert.equal(await email.getAttribute("autocomplete"), "email");
@@ -306,6 +306,23 @@ const { chromium } = require("playwright");
   assert.equal(new Set(ids).size, ids.length, "every shard has its own gradient");
   await role("searchbox", "Search icons").fill("trash");
   assert.equal(await tiles.count(), 1);
+
+  await page.goto(url + "#/components");
+  { // the sun and moon switch shows what is on screen and flips it
+    const card = page.locator("#ThemeToggle");
+    await card.scrollIntoViewIfNeeded();
+    const sw = card.getByRole("switch", { name: "Appearance" });
+    const dark = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    // an earlier check left a mode chosen, so start from the device setting
+    await card.getByText("System", { exact: true }).click();
+    const [was, bg] = [await sw.getAttribute("aria-checked"), await dark()];
+    await sw.click();
+    assert.notEqual(await sw.getAttribute("aria-checked"), was);
+    assert.notEqual(await dark(), bg, "switch changes the page");
+    assert.equal(await sw.evaluate((e) => e.offsetHeight), 44);
+    await card.getByText("System", { exact: true }).click();
+    assert.equal(await sw.getAttribute("aria-checked"), was, "back to the device setting");
+  }
 
   await page.goto(url + "#/theme");
   // buttons, badge and chip in one row share one height
@@ -548,7 +565,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.13\.0[\s\S]*0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 18);
+  assert.equal(await page.locator(".release").count(), 19);
   await noOverflow("changelog");
 
   { // 0.12 components

@@ -6,8 +6,7 @@ import {
   Table, Tabs, Textarea, Toggle, Tooltip, Upload, useToast,
   BarChart, ChatBubble, ColorPicker, CommandPalette, ContextMenu, Divider, DonutChart, Kbd, Lightbox, LineChart, PhoneInput, Popover, Rating, TagInput, Timeline, Tree, UploadList, Veil,
   FeatureListInput, FormSection, ImageField, Logo, MetaBadge, Reveal, SectionHeader, StatusToggleRow,
-  AppSidebar, CtaBanner, FilterChips, Footer, IconLinkButton, LinkButton, ProductCard, ServiceCard, SiteNavbar, SortableList, TextLink, WorkCard,
-} from "velune-ui";
+  AppSidebar, CtaBanner, FilterChips, Footer, IconLinkButton, LinkButton, ProductCard, ServiceCard, SiteNavbar, SortableList, TextLink, WorkCard, ThemeToggle } from "velune-ui";
 
 // @demo Button | Tombol|Buttons | Variant, ukuran, dan status loading.|Variants, sizes and loading state.
 export function ButtonDemo() {
@@ -791,4 +790,14 @@ export function WorkCardDemo() {
 export function CtaBannerDemo() {
   return <CtaBanner title="Have a project?" description="Tell us about it."
     actions={<><Button variant="primary">Contact us</Button><Button>See work</Button></>} />;
+}
+
+// @demo ThemeToggle | Form|Forms | Ganti terang dan gelap: switch, tombol, atau tabs.|Switch light and dark: switch, button or tabs.
+export function ThemeToggleDemo() {
+  return (
+    <>
+      <div className="demo-row"><ThemeToggle variant="switch" label="Appearance" /><ThemeToggle variant="button" label="Appearance" /></div>
+      <ThemeToggle label="Appearance" />
+    </>
+  );
 }
