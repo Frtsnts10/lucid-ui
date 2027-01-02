@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.1 - 2027-01-02
+
+### Diperbarui
+
+- Tabs tidak lagi menampilkan kotak samar di belakang pil di Safari
+
 ## 0.16.0 - 2027-01-02
 
 ### Ditambah

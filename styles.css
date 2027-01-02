@@ -695,6 +695,8 @@ a.vl-button.vl-primary { color: var(--velune-on-accent); }
 /* a badge beside buttons or chips takes their height; on its own it stays a small label */
 :is(.vl-button, .vl-chip) ~ .vl-badge, .vl-badge:has(~ :is(.vl-button, .vl-chip)) { box-sizing: border-box; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; }
 .vl-tabs { box-sizing: border-box; min-height: 44px; padding-block: 3px; }
+/* WebKit blurs the whole box a child's shadow reaches: keep it inside the padding, or a square shows behind the pill. */
+.vl-tabs > i { box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
 .vl-tabs > i { top: 3px; bottom: 3px; }
 .vl-tabs.vl-underline { padding-block: 3px 7px; }
 .vl-tabs.vl-underline > i { top: auto; bottom: 0; }
