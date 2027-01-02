@@ -38,6 +38,9 @@ main.home { display: flex; flex-direction: column; min-height: 100vh; min-height
 .hero p { max-width: 480px; margin: 0 auto 24px; color: var(--velune-muted); }
 .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 4px; }
 .center { justify-content: center; }
+.home-platform { margin-top: 20px; }
+.home-platform + .cmd { margin-top: 10px; }
+.platform-row { display: flex; justify-content: center; margin-bottom: 16px; }
 .cmd { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-top: 20px; padding: 4px 4px 4px 18px; border-radius: 99px; font: 13px ui-monospace, monospace; }
 .cmd > span { min-width: 0; overflow-x: auto; white-space: nowrap; }
 .cmd .vl-button { flex: none; }

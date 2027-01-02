@@ -8,6 +8,9 @@ import releases from "../releases.json";
 
 const REPO = "https://github.com/Frtsnts10/velune-ui";
 const INSTALL = "npm install velune-ui";
+// from GitHub until velune_ui is on pub.dev
+const FLUTTER_INSTALL = `flutter pub add velune_ui --git-url=${REPO}.git --git-path=flutter`;
+const PLATFORMS = [{ value: "next", label: "Next.js" }, { value: "flutter", label: "Flutter" }];
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
@@ -49,19 +52,21 @@ function Lazy({ children, zoom }) {
   return <div className="stage" ref={ref}>{seen ? <div className={`appear vl-z-${zoom}`}>{children}</div> : <Skeleton height={60} />}</div>;
 }
 
-function Home({ t }) {
+function Home({ t, platform, setPlatform }) {
+  const install = platform === "flutter" ? FLUTTER_INSTALL : INSTALL;
   return (
     <>
       <section className="hero">
-        <Badge>v{releases[0].version} · Next.js</Badge>
+        <Badge>v{releases[0].version} · Next.js & Flutter</Badge>
         <h1>{t("Jernih di mata,", "Clear to the eye,")}<br />{t("ringan di kode.", "light in code.")}</h1>
-        <p>{t("Komponen glass untuk app kamu sendiri. Satu package, light dan dark, tanpa library UI tambahan.",
-          "Glass components for your own apps. One package, light and dark, no extra UI libraries.")}</p>
+        <p>{t("Komponen glass untuk web dan mobile. Satu desain, light dan dark, tanpa library UI tambahan.",
+          "Glass components for web and mobile. One design, light and dark, no extra UI libraries.")}</p>
         <div className="demo-row center">
           <a className="vl-glass vl-button vl-primary vl-md" href="#/components">{t("Lihat komponen", "See components")}</a>
           <a className="vl-glass vl-button vl-md" href={REPO} target="_blank" rel="noopener">GitHub <Icon name="external" size={14} /></a>
         </div>
-        <div className="vl-glass cmd"><span>npm i velune-ui</span><Copy text={INSTALL} t={t} /></div>
+        <div className="home-platform"><Tabs label="Platform" value={platform} onChange={setPlatform} items={PLATFORMS} /></div>
+        <div className="vl-glass cmd"><span>{platform === "flutter" ? FLUTTER_INSTALL : "npm i velune-ui"}</span><Copy text={install} t={t} /></div>
       </section>
     </>
   );
@@ -124,15 +129,23 @@ function Icons({ t }) {
   );
 }
 
-function Install({ t }) {
+function Install({ t, platform, setPlatform }) {
+  const flutter = platform === "flutter";
+  const steps = flutter
+    ? [["1 · Install", FLUTTER_INSTALL],
+      [t("2 · Tema", "2 · Theme"), "import 'package:velune_ui/velune_ui.dart';\n\nMaterialApp(\n  theme: veluneTheme(),\n  darkTheme: veluneTheme(\n    brightness: Brightness.dark,\n  ),\n  home: const Home(),\n);"],
+      [t("3 · Pakai", "3 · Use it"), "VeluneButton(\n  label: 'Publish',\n  variant: VeluneButtonVariant.primary,\n  onPressed: publish,\n)"]]
+    : [["1 · Install", INSTALL], ["2 · Style", 'import "velune-ui/styles.css";'],
+      [t("3 · Pakai", "3 · Use it"), 'import { Button } from "velune-ui";\n\n<Button variant="primary">\n  Publish\n</Button>']];
   return (
     <>
       <h1>{t("Pasang dalam 3 langkah", "Install in 3 steps")}</h1>
+      <div className="platform-row"><Tabs label="Platform" value={platform} onChange={setPlatform} items={PLATFORMS} /></div>
       <div className="grid">
-        {[["1 · Install", INSTALL], ["2 · Style", 'import "velune-ui/styles.css";'],
-          [t("3 · Pakai", "3 · Use it"), 'import { Button } from "velune-ui";\n\n<Button variant="primary">\n  Publish\n</Button>']]
-          .map(([title, text]) => <Card key={title}><small>{title}</small><Code text={text} t={t} /></Card>)}
+        {steps.map(([title, text]) => <Card key={platform + title}><small>{title}</small><Code text={text} t={t} /></Card>)}
       </div>
+      {flutter && <p>{t("Demo di halaman Komponen adalah versi web. Daftar komponen Flutter ada di ", "The demos on the Components page are the web version. The Flutter components are listed in the ")}
+        <a href={`${REPO}/tree/master/flutter#readme`} target="_blank" rel="noopener">{t("README Flutter", "Flutter README")}</a>.</p>}
       <p className="demo-row center">
         <a className="vl-glass vl-button vl-primary vl-md" href={REPO} target="_blank" rel="noopener">{t("Buka repo GitHub", "Open GitHub repo")} <Icon name="external" size={14} /></a>
         <a className="vl-glass vl-button vl-md" href={`${REPO}/archive/refs/heads/master.zip`}>Download ZIP</a>
@@ -256,6 +269,7 @@ const Changelog = ({ t }) => (
 function App() {
   const [lang, setLang] = useState(store.get("lang") === "en" ? "en" : "id");
   const [route, setRoute] = useState(location.hash);
+  const [platform, setPlatform] = useState("next");
   const [theme, setTheme] = useState(() => { try { return JSON.parse(store.get("theme-options")) ?? {}; } catch { return {}; } });
   const [blur, setBlur] = useState(true);
   const t = (id, en) => (lang === "id" ? id : en);
@@ -329,7 +343,7 @@ function App() {
         </header>
         {shown !== route
           ? <PageSkeleton route={route} label={t("Memuat", "Loading")} />
-          : <div className="page" key={shown}><Page {...{ t, theme, setTheme, blur, setBlur }} /></div>}
+          : <div className="page" key={shown}><Page {...{ t, theme, setTheme, blur, setBlur, platform, setPlatform }} /></div>}
         <footer>Velune UI · <a href={REPO}>GitHub</a> · <a href="#/changelog">Changelog</a></footer>
       </main>
     </ToastProvider>

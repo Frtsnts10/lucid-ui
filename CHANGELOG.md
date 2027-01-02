@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 - 2027-01-02
+
+### Ditambah
+
+- velune_ui untuk Flutter (Android dan iOS): tema ikut device, efek kaca, 400 icon, form, navigasi, overlay, dan komponen tampilan
+
+### Diperbarui
+
+- Website: pilihan Next.js atau Flutter di halaman utama dan halaman Pasang
+
 ## 0.17.0 - 2027-01-02
 
 ### Ditambah
