@@ -40,6 +40,11 @@ const { chromium } = require("playwright");
   await page.goto(url + "#/install");
   assert.equal(await page.locator("pre").count(), 3);
   await noOverflow("install");
+  await page.getByRole("radio", { name: "Flutter" }).check({ force: true });
+  assert.match(await page.locator("pre").first().innerText(), /flutter pub add velune_ui --git-url=/);
+  assert.equal(await page.locator("pre").count(), 3);
+  await noOverflow("install flutter");
+  await page.getByRole("radio", { name: "Next.js" }).check({ force: true });
 
   await page.goto(url + "#/components");
   await noOverflow("components");
@@ -712,7 +717,7 @@ const { chromium } = require("playwright");
 
   await page.goto(url + "#/changelog");
   assert.match(await page.locator("main").innerText(), /0\.13\.0[\s\S]*0\.12\.0[\s\S]*0\.11\.0[\s\S]*0\.10\.0[\s\S]*0\.9\.0[\s\S]*0\.8\.1[\s\S]*0\.8\.0[\s\S]*0\.7\.2[\s\S]*0\.7\.1[\s\S]*0\.7\.0[\s\S]*0\.6\.0[\s\S]*0\.5\.0[\s\S]*0\.4\.0[\s\S]*0\.3\.0[\s\S]*Added[\s\S]*0\.2\.0[\s\S]*0\.1\.0/);
-  assert.equal(await page.locator(".release").count(), 21);
+  assert.equal(await page.locator(".release").count(), 22);
   await noOverflow("changelog");
 
   { // 0.12 components

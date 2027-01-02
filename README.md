@@ -2,7 +2,7 @@
 
 <h1 align="center">Velune UI</h1>
 
-<p align="center">Glass-style UI components for Next.js: light and dark, no UI library beyond React.</p>
+<p align="center">Glass-style UI components for <b>Next.js</b> and <b>Flutter</b>: one design, light and dark, no extra UI library.</p>
 
 <p align="center"><a href="https://velune-ui.vercel.app">Website</a> · <a href="https://velune-ui.vercel.app/#/preview">Example page</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -10,7 +10,14 @@
 - `Veil`, a Velune original: sensitive content behind frosted glass, peeked at through a moving "moon" lens
 - Light and dark follow the device setting
 - Theme each project: color, corners, density, font and blur
-- Works with React 18 or later
+- Works with React 18 or later, and Flutter 3.27 or later
+
+| Platform | Package | Docs |
+|---|---|---|
+| Next.js and React | [`velune-ui`](https://www.npmjs.com/package/velune-ui) | this page |
+| Flutter (Android, iOS) | `velune_ui` | [`flutter/README.md`](flutter/README.md) |
+
+The Flutter edition is newer and has fewer components than the web one.
 
 ## Motion
 
@@ -201,7 +208,11 @@ The website lives in `docs/`: edit `docs/src/`, then `npm run site`. Add a chang
 
 ## Flutter
 
-The same design for Android and iOS lives in [`flutter/`](flutter/README.md) (`velune_ui`).
+```bash
+flutter pub add velune_ui --git-url=https://github.com/Frtsnts10/velune-ui.git --git-path=flutter
+```
+
+Usage and the component list are in [`flutter/README.md`](flutter/README.md).
 
 ## License
 
