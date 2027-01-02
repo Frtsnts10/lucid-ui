@@ -5,6 +5,7 @@
 ### Diperbarui
 
 - Tabs tidak lagi menampilkan kotak samar di belakang pil di Safari
+- Website: pilihan di halaman Icon jadi dropdown di HP
 
 ## 0.16.0 - 2027-01-02
 
